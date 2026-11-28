@@ -173,7 +173,7 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
               <h3>Need help with this in person?</h3>
               <p>
                 {relatedService.summary} Every session is delivered by {article.author}, the same
-                HCPC-registered physiotherapist, online across the UK.
+                HCPC-registered physiotherapist, at home around Glasgow or by video across the UK.
               </p>
               <Link className="button primary" href={`/services/${relatedService.slug}`} prefetch>
                 Explore {relatedService.title}

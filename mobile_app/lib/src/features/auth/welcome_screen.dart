@@ -130,7 +130,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                         SizedBox(width: 10),
                         _TrustChip(
                           icon: Icons.language_rounded,
-                          label: 'UK-wide Online',
+                          label: 'Home & video',
                         ),
                       ],
                     ),

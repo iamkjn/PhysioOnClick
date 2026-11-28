@@ -26,7 +26,7 @@ const iconProps = {
 export const metadata: Metadata = {
   alternates: { canonical: "/contact" },
   title: "Contact | PhysioOnClick",
-  description: "Get in touch with PhysioOnClick to book an appointment, ask a question or enquire about our online physiotherapy services across the UK today."
+  description: "Get in touch with PhysioOnClick to book an appointment, ask a question or enquire about physiotherapy home visits around Glasgow or video appointments UK-wide."
 };
 
 export default function ContactPage() {

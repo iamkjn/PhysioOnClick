@@ -66,6 +66,9 @@ export type Testimonial = {
 
 export { exercises, type Exercise } from "./exercises";
 
+/** Header line on every email and invoice. Home visits lead, video second. */
+export const BRAND_TAGLINE = "Home Visits Around Glasgow · Video UK-Wide";
+
 export const founder = {
   name: "Shivaliba Zala",
   credentials: [

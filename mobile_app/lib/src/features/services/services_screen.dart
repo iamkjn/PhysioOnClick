@@ -128,7 +128,7 @@ class ServicesScreen extends StatelessWidget {
           Text('Our Services', style: theme.textTheme.headlineMedium),
           const SizedBox(height: 6),
           Text(
-            'Evidence-based physiotherapy online across the UK.',
+            'Evidence-based physiotherapy at home around Glasgow, or by video across the UK.',
             style: theme.textTheme.bodyLarge,
           ),
           const SizedBox(height: 20),

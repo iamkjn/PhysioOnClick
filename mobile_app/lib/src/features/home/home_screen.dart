@@ -40,9 +40,9 @@ class HomeScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 14),
                   const _FeatureCard(
-                    title: 'Online across the UK',
+                    title: 'Home visits or video',
                     body:
-                        'Remote assessments, exercise progression and guided rehab — from anywhere in the UK.',
+                        'Home visits around Glasgow, or video appointments from anywhere in the UK.',
                     icon: Icons.videocam_rounded,
                     color: Color(0xFF0891B2),
                     bgColor: Color(0xFFD8F3F9),
@@ -190,7 +190,7 @@ class _HeroBanner extends StatelessWidget {
               border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
             ),
             child: const Text(
-              'Online physiotherapy across the UK',
+              'Home visits in Glasgow · video UK-wide',
               style: TextStyle(
                 color: Colors.white,
                 fontWeight: FontWeight.w600,
@@ -209,7 +209,7 @@ class _HeroBanner extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           Text(
-            'Evidence-based physiotherapy. Initial assessments, rehab programmes and injury guidance — online, anywhere in the UK.',
+            'Evidence-based physiotherapy. Initial assessments, rehab programmes and injury guidance — at home around Glasgow, or by video anywhere in the UK.',
             style: TextStyle(
               color: Colors.white.withValues(alpha: 0.82),
               fontSize: 14,
@@ -304,7 +304,7 @@ class _TrustBar extends StatelessWidget {
           ),
           _TrustDivider(),
           _TrustItem(
-            label: 'UK-wide\nOnline',
+            label: 'Home visits\n& video',
             icon: Icons.language_rounded,
             color: const Color(0xFF0891B2),
           ),
@@ -440,7 +440,7 @@ class _QuickBookCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    'Online sessions · across the UK',
+                    'Home visits · video UK-wide',
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: const Color(0xFF0E7490),
                     ),

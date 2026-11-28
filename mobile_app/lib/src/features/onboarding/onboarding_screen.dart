@@ -35,7 +35,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       icon: Icons.health_and_safety_rounded,
       iconBg: Color(0xFF1A4A62),
       title: 'Expert physio,\none tap away',
-      subtitle: 'Online consultations across the UK — with a fully HCPC registered physiotherapist.',
+      subtitle: 'Home visits around Glasgow or video across the UK — with a fully HCPC registered physiotherapist.',
     ),
     _OnboardingPage(
       gradient: [Color(0xFF0E5C3C), Color(0xFF16834E)],

@@ -29,7 +29,7 @@ describe("buildSystemPrompt - exercise library awareness", () => {
   });
 
   it("sets a premium platform tone for the assistant", () => {
-    expect(prompt).toMatch(/UK online physiotherapy platform/i);
-    expect(prompt).toMatch(/trusted UK online physiotherapy service/i);
+    expect(prompt).toMatch(/home visits in the Glasgow area and video appointments UK-wide/i);
+    expect(prompt).toMatch(/trusted UK physiotherapy practice/i);
   });
 });

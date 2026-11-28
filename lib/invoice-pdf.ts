@@ -1,5 +1,5 @@
 import { PDFDocument, rgb, StandardFonts, type PDFFont, type PDFPage } from "pdf-lib";
-import { invoiceIssuer, founder } from "@/lib/site-data";
+import { invoiceIssuer, founder, BRAND_TAGLINE } from "@/lib/site-data";
 import { PRACTICE_PHONE } from "@/lib/structured-data";
 import { formatGbp, issuerField } from "@/lib/invoice";
 import { INVOICE_AVATAR_PNG_BASE64 } from "@/lib/invoice-avatar";
@@ -160,7 +160,7 @@ export async function generateInvoicePdf(input: InvoicePdfInput): Promise<Uint8A
   page.drawImage(avatarImage, { x: MARGIN, y: pageHeight - 74, width: 34, height: 34 });
 
   textAt("PhysioOnClick", MARGIN + 46, pageHeight - 54, { f: bold, size: 22, color: WHITE });
-  textAt("Online Physiotherapy Across the UK", MARGIN + 46, pageHeight - 74, { size: 11, color: TAGLINE });
+  textAt(BRAND_TAGLINE, MARGIN + 46, pageHeight - 74, { size: 11, color: TAGLINE });
   textRight("RECEIPT", right, pageHeight - 50, { f: bold, size: 20, color: SKY });
   textRight(input.invoiceNumber, right, pageHeight - 72, { size: 11, color: TAGLINE });
 

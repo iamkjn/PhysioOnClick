@@ -196,8 +196,8 @@ class _ChatPageState extends State<ChatPage> {
 
   void _tapLocation(BuildContext _) {
     _botReply(
-      'We\'re based in Glasgow, UK and also offer online physiotherapy across the whole UK via secure video call.\n\n'
-      'Appointments are available Monday–Saturday. No GP referral is required — you can self-refer directly.',
+      'We\'re based in Glasgow, UK and offer home visits around Glasgow, plus video appointments across the whole UK.\n\n'
+      'Appointments are available every day, 9am–9pm. No GP referral is required — you can self-refer directly.',
       chips: _backChips(),
     );
   }

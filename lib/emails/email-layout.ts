@@ -1,4 +1,4 @@
-import { founder, invoiceIssuer } from "@/lib/site-data";
+import { BRAND_TAGLINE, founder, invoiceIssuer } from "@/lib/site-data";
 import { PRACTICE_PHONE } from "@/lib/structured-data";
 
 /**
@@ -50,7 +50,7 @@ export function renderEmailLayout(input: {
                     </td>
                     <td style="vertical-align:middle; padding-left:12px;">
                       <div style="color:#ffffff; font-weight:700; font-size:18px; letter-spacing:-0.01em;">PhysioOnClick</div>
-                      <div style="color:rgba(255,255,255,0.85); font-size:12.5px; margin-top:2px;">Online Physiotherapy Across the UK</div>
+                      <div style="color:rgba(255,255,255,0.85); font-size:12.5px; margin-top:2px;">${BRAND_TAGLINE}</div>
                     </td>
                   </tr>
                 </table>

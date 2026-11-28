@@ -9,7 +9,7 @@ import { homeVisitPrices } from "@/lib/home-visit-pricing";
 export const metadata: Metadata = {
   alternates: { canonical: "/terms" },
   title: "Terms & Conditions | PhysioOnClick",
-  description: "Terms and conditions for using PhysioOnClick's online physiotherapy services."
+  description: "Terms and conditions for using PhysioOnClick's home-visit and video physiotherapy services."
 };
 
 // Body text inherits `a { color: inherit; text-decoration: none; }` globally,

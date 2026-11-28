@@ -521,7 +521,7 @@ export function ChatWidget() {
           <div className="chat-header">
             <div className="chat-header-avatar">P</div>
             <div>
-              <div className="chat-header-eyebrow">Online physiotherapy across the UK</div>
+              <div className="chat-header-eyebrow">Home visits in Glasgow · video UK-wide</div>
               <div className="chat-header-title">PhysioOnClick Assistant</div>
               <div className="chat-header-status">
                 <span className="chat-header-status-dot" />

@@ -17,7 +17,7 @@ export function SiteFooter() {
           <Link className="footer-brand-link" href="/">
             <h3>PhysioOnClick</h3>
           </Link>
-          <p>Evidence-based physiotherapy by video across the UK, with home visits in the Glasgow area. HCPC registered, CSP member.</p>
+          <p>Evidence-based physiotherapy at home around Glasgow, or by video across the UK. HCPC registered, CSP member.</p>
         </div>
         <div>
           <h4>Quick links</h4>
