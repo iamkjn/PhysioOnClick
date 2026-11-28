@@ -93,6 +93,13 @@ describe("POST /api/visit-request", () => {
     expect(addMock.mock.calls[0][0]).toMatchObject({ service: "Quick query", email: "a@example.com" });
   });
 
+  it("takes a quick query with only a name and number, with no reply-to", async () => {
+    const res = await POST(req({ quick: true, name: "Ann Lee", phone: "07700900123", email: "", consent: true }));
+    expect(await res.json()).toMatchObject({ ok: true, saved: true, emailSent: true });
+    expect(addMock.mock.calls[0][0]).toMatchObject({ service: "Quick query", email: "" });
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).not.toHaveProperty("reply_to");
+  });
+
   it("requires an email, gender and date of birth", async () => {
     for (const gap of [{ email: "" }, { gender: "" }, { dateOfBirth: "" }]) {
       expect((await POST(req({ ...valid, ...gap }))).status).toBe(400);

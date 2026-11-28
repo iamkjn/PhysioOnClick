@@ -18456,6 +18456,10 @@ body:has(.contact-bar):has(.exlib-tray) .chat-drawer {
 .request-actions .primary { width: 100%; max-width: 340px; }
 .request-back { background: none; border: 0; font: inherit; color: var(--color-text-secondary); cursor: pointer; padding: 0.4rem 1rem; }
 .request-below { max-width: 640px; margin: 2rem auto 0; display: flex; flex-direction: column; gap: 1rem; text-align: left; }
+.request-intro { max-width: 640px; margin: 0 0 2rem; display: flex; flex-direction: column; gap: 0.8rem; }
+.request-intro h1 { margin: 0; font-size: clamp(1.6rem, 3vw, 2.1rem); }
+.request-intro .contact-options { margin: 0; }
+.request-layout--callback-first { grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); }
 @media (max-width: 900px) { .request-layout { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 520px) {
   .request-card { padding: 1.1rem; }

@@ -7,7 +7,7 @@ describe("visitRequestErrorFields", () => {
   const fields = (input: typeof ok & { note?: string }) => visitRequestErrorFields(input, visitRequestErrors(input));
 
   it("lists each blocked field as missing or not accepted, in form order, without the values", () => {
-    expect(fields({ ...ok, name: "", phone: "12345", email: "" })).toBe("name:missing,phone:invalid,email:missing");
+    expect(fields({ ...ok, name: "", phone: "12345", email: "" })).toBe("name:missing,phone:invalid");
   });
 
   it("is empty when nothing is wrong", () => {
@@ -60,7 +60,15 @@ describe("visit request rules", () => {
       ["dateOfBirth", "email", "gender", "name", "phone", "postcode", "preferredDate", "preferredTime", "town"],
     );
     expect(Object.keys(visitRequestErrors({ name: "", phone: "", email: "", quick: true })).sort()).toEqual(
-      ["email", "name", "phone"],
+      ["name", "phone"],
     );
+  });
+});
+
+describe("quick query email", () => {
+  const quick = { name: "Ann Lee", phone: "07700 900123", quick: true };
+  it("is optional, but must be valid if given", () => {
+    expect(visitRequestErrors({ ...quick, email: "" })).toEqual({});
+    expect(visitRequestErrors({ ...quick, email: "nope" }).email).toBeTruthy();
   });
 });

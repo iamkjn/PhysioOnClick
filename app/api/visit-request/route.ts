@@ -70,7 +70,7 @@ async function sendRequestEmail(request: VisitRequest, channel: string, suspect:
     body: JSON.stringify({
       from,
       to: [to],
-      reply_to: request.email,
+      ...(request.email ? { reply_to: request.email } : {}),
       subject: `${suspect ? "[Possible spam] " : ""}${kind}: ${request.name}${request.postcode ? `, ${request.postcode}` : ""}${when ? `, ${when}` : ""}`,
       html: `
         <div style="font-family: Arial, Helvetica, sans-serif; color: #10233a; line-height: 1.6;">

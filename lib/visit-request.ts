@@ -138,8 +138,10 @@ export function visitRequestErrors(input: RequestInput) {
   if (!phone) errors.phone = "Add a phone number so we can call you back.";
   else if (phone.length > 20 || !UK_PHONE_RE.test(phone)) errors.phone = "Enter a UK phone number, e.g. 07123 456789.";
   const email = input.email.trim();
-  if (!email) errors.email = "Add your email address.";
-  else if (email.length > 120 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) errors.email = "Enter a valid email address.";
+  if (!email) {
+    // A call-back only needs a name and number.
+    if (!input.quick) errors.email = "Add your email address.";
+  } else if (email.length > 120 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) errors.email = "Enter a valid email address.";
   if ((input.note ?? "").length > VISIT_NOTE_MAX) errors.note = `Keep this under ${VISIT_NOTE_MAX} characters.`;
   if (input.quick) return errors;
 

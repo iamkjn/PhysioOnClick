@@ -4,7 +4,8 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { ContactOptions } from "@/components/contact-options";
-import { BookingRequest } from "@/components/booking-request";
+import { QuickQueryForm } from "@/components/quick-query-form";
+import { VisitRequestForm } from "@/components/visit-request-form";
 import { APPOINTMENT_HOURS } from "@/lib/appointment-hours";
 import { HOME_VISIT_PRICE_NOTE, homeVisitPrices } from "@/lib/home-visit-pricing";
 import { PRACTICE_PHONE, PRACTICE_PHONE_HREF } from "@/lib/practice-contact";
@@ -34,8 +35,11 @@ export default function RequestVisitPage() {
   return (
     <div className="site-shell">
       <section className="page-section">
-        <BookingRequest source="request_visit_page" />
-        <div className="request-below">
+        {/* Most people arrive here cold from a post, so: who, what it costs and
+            the easiest ways to ask come before the full form. */}
+        <div className="request-intro">
+          <span className="eyebrow">Pay after your session, cash accepted for home visits</span>
+          <h1>Request an appointment</h1>
           <div className="visit-request-physio">
             <Image
               src="/images/shivaliba-zala-portrait.webp"
@@ -43,12 +47,35 @@ export default function RequestVisitPage() {
               width={120}
               height={160}
               className="visit-request-photo"
+              priority
             />
             <div>
               <strong>{founder.name}</strong>
-              <p className="muted">HCPC-registered physiotherapist, visiting homes across Glasgow and the surrounding area.</p>
+              <p className="muted">HCPC-registered physiotherapist. Home visits across Glasgow and nearby.</p>
+              <p>
+                Home visits <NoSnippet>{homeVisitPrices.initial}</NoSnippet>. {HOME_VISIT_PRICE_NOTE}
+              </p>
             </div>
           </div>
+          <ContactOptions topic="home-visit" source="request_visit_page" />
+        </div>
+        <div className="request-layout request-layout--callback-first">
+          <div className="request-col">
+            <h2>Ask us to call you</h2>
+            <p>Leave your name and number. We usually call within a day.</p>
+            <div className="request-card request-card--quick">
+              <QuickQueryForm />
+            </div>
+          </div>
+          <div className="request-col">
+            <h2>Or send a full request</h2>
+            <p>Tell us what you need and when suits you. We call you to confirm the time.</p>
+            <div className="request-card">
+              <VisitRequestForm source="request_visit_page" />
+            </div>
+          </div>
+        </div>
+        <div className="request-below">
           <div>
             <h2 className="visit-request-subhead">What happens next</h2>
             <ol className="visit-request-steps" data-contact-source="request_visit_steps">
@@ -65,7 +92,6 @@ export default function RequestVisitPage() {
               </li>
             </ol>
           </div>
-          <ContactOptions topic="home-visit" source="request_visit_page" lead="Rather message us?" />
           <p className="visit-request-small">
             Prefer to lock in your time and pay online now? <Link href="/book?pay=online">Book and pay online</Link>
           </p>

@@ -9,7 +9,7 @@ import { visitRequestErrors, type RequestField } from "@/lib/visit-request";
 // Kept in this tab so reading the privacy policy and pressing back loses nothing.
 const DRAFT_KEY = "poc-quick-query";
 
-/** Name, phone and email only: the practice calls back. */
+/** Name and number (email optional): the practice calls back. */
 export function QuickQueryForm() {
   const [values, setValues] = useState({ name: "", phone: "", email: "", note: "" });
   const [consent, setConsent] = useState(false);
@@ -19,12 +19,18 @@ export function QuickQueryForm() {
   const honeypot = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
+    let draft: Partial<typeof values> | null = null;
     try {
-      const draft = JSON.parse(window.sessionStorage.getItem(DRAFT_KEY) ?? "null");
-      if (draft) setValues((current) => ({ ...current, ...draft }));
+      draft = JSON.parse(window.sessionStorage.getItem(DRAFT_KEY) ?? "null");
     } catch {
       // Storage blocked or unreadable: start empty.
     }
+    // ?about= (service, price and exercise pages) says what the call is about.
+    const about = new URLSearchParams(window.location.search).get("about")?.trim().slice(0, 120);
+    setValues((current) => {
+      const next = { ...current, ...draft };
+      return { ...next, note: next.note || (about ? `About: ${about}\n` : "") };
+    });
   }, []);
 
   function change(key: "name" | "phone" | "email" | "note", value: string) {
@@ -79,9 +85,9 @@ export function QuickQueryForm() {
     );
   }
 
-  const field = (key: "name" | "phone" | "email", label: string, type: string, autoComplete: string) => (
+  const field = (key: "name" | "phone" | "email", label: React.ReactNode, type: string, autoComplete: string) => (
     <label htmlFor={`quick-${key}`}>
-      {label}
+      <span>{label}</span>
       <input
         id={`quick-${key}`}
         type={type}
@@ -102,7 +108,14 @@ export function QuickQueryForm() {
       </div>
       {field("name", "Full name", "text", "name")}
       {field("phone", "Contact number", "tel", "tel")}
-      {field("email", "Email address", "email", "email")}
+      {field(
+        "email",
+        <>
+          Email address <span className="muted">(optional)</span>
+        </>,
+        "email",
+        "email",
+      )}
       <label htmlFor="quick-note">
         <span>
           Your question <span className="muted">(optional)</span>
