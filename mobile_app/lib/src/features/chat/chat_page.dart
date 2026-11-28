@@ -74,8 +74,8 @@ String chatPricingText() {
       '• Initial Online Assessment (${initial.minutes} min) — ${online(initial)}\n'
       '• Online Follow-Up (${followUp.minutes} min) — ${online(followUp)}\n\n'
       'Home visits (your price is shown before you book):\n'
-      '• Initial Assessment at home (${sessionMinutes(initial, VisitType.home)} min) — from ${home(initial)}\n'
-      '• Follow-Up at home (${sessionMinutes(followUp, VisitType.home)} min) — from ${home(followUp)}\n'
+      '• Initial Assessment at home (${sessionMinutes(initial, VisitType.home)} min) — starting from ${home(initial)}\n'
+      '• Follow-Up at home (${sessionMinutes(followUp, VisitType.home)} min) — starting from ${home(followUp)}\n'
       'For a home visit you can pay after your session in cash or by secure link.\n\n'
       'No GP referral required — you can self-refer.';
 }

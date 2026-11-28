@@ -154,7 +154,7 @@ describe("home visit pricing and coverage copy", () => {
 
   it("the chat prompt states the whole home-visit prices and the covered area", () => {
     const prompt = buildSystemPrompt();
-    expect(prompt).toContain("Home visits start from £80 for the initial assessment and £70 for a follow-up");
+    expect(prompt).toContain("Home visit prices are starting from £80 for the initial assessment and £70 for a follow-up");
     expect(prompt).not.toMatch(/£95|£110|£120/);
     expect(prompt).toContain(HOME_VISIT_AREA_LABEL);
     expect(prompt).not.toMatch(/confirm by email/i);

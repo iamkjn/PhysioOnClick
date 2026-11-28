@@ -34,12 +34,12 @@ describe("home-visit price by postcode (owner decision 2026-11-27)", () => {
 
   it("quotes the starting price when the postcode is unknown", () => {
     expect(price("")).toEqual([8000, 7000]);
-    expect(homeVisitPrices).toEqual({ initial: "from £80", followUp: "from £70" });
+    expect(homeVisitPrices).toEqual({ initial: "starting from £80", followUp: "starting from £70" });
   });
 
   it("describes a town that spans two bands from its lowest price", () => {
-    expect(homeVisitPriceRange(["ML1", "ML2"])).toEqual({ initial: "from £80", followUp: "from £70" });
-    expect(homeVisitPriceRange(["KA1", "KA3"])).toEqual({ initial: "£110", followUp: "£100" });
+    expect(homeVisitPriceRange(["ML1", "ML2"])).toEqual({ initial: "starting from £80", followUp: "starting from £70" });
+    expect(homeVisitPriceRange(["KA1", "KA3"])).toEqual({ initial: "starting from £110", followUp: "starting from £100" });
   });
 
   it("leaves video prices alone whatever the postcode", () => {

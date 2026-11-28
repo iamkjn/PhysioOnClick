@@ -17,7 +17,7 @@ describe("pricing page home visits", () => {
     // Scoped to the full price list: the "Which one do I need?" chooser above it repeats £80 / £70.
     const list = within(document.querySelector(".pricing-sections") as HTMLElement);
     for (const id of ["initial-assessment", "follow-up"] as const) {
-      expect(list.getByText(`from ${formatPounds(homeVisitPricePence(id))}*`)).toBeInTheDocument();
+      expect(list.getByText(`starting from ${formatPounds(homeVisitPricePence(id))}*`)).toBeInTheDocument();
     }
     expect(screen.getByRole("link", { name: /Book a home visit/ })).toHaveAttribute("href", "/book?visit=home");
   });
@@ -39,7 +39,7 @@ describe("pricing page home visits", () => {
     for (const card of homeCards) expect(card.querySelectorAll("strong")).toHaveLength(1);
     expect(homeCards.map((card) => card.querySelector("strong")?.textContent)).toEqual(
       (["initial-assessment", "follow-up"] as const).map((id) =>
-        `from ${formatPounds(sessionPricePence(id, "home"))}*`,
+        `starting from ${formatPounds(sessionPricePence(id, "home"))}*`,
       ),
     );
   });

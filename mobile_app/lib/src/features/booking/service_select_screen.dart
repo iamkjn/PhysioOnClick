@@ -434,7 +434,7 @@ class _ServiceSelectScreenState extends State<ServiceSelectScreen> {
                       Text(s.description, style: theme.textTheme.bodyMedium),
                       const SizedBox(height: 8),
                       Text(
-                        '${_visit == VisitType.home && _homePrice == null ? 'from ' : ''}'
+                        '${_visit == VisitType.home && _homePrice == null ? 'starting from ' : ''}'
                         '${formatPounds(sessionPricePence(s, _visit, home: _homePrice))} · ${s.duration}',
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: AppColors.textSecondary,

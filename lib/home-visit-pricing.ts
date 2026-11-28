@@ -45,24 +45,23 @@ export function formatPounds(pence: number): string {
   return pence % 100 === 0 ? `£${pence / 100}` : `£${(pence / 100).toFixed(2)}`;
 }
 
-/** Starting home-visit prices for marketing copy ("from £80"). */
+/** Starting home-visit prices for marketing copy ("starting from £80"). */
 export const homeVisitPrices = {
-  initial: `from ${formatPounds(HOME_VISIT_BANDS[0].initial)}`,
-  followUp: `from ${formatPounds(HOME_VISIT_BANDS[0].followUp)}`,
+  initial: `starting from ${formatPounds(HOME_VISIT_BANDS[0].initial)}`,
+  followUp: `starting from ${formatPounds(HOME_VISIT_BANDS[0].followUp)}`,
 };
 
-/** Price wording for a set of districts: one figure, or "from" the lowest. */
+/** Price wording for a set of districts: always "starting from" the lowest (owner, 2026-11-28). */
 export function homeVisitPriceRange(districts: readonly string[]): { initial: string; followUp: string } {
   const bands = [...new Set(districts.map((d) => homeVisitBandOfDistrict(d) ?? 0))].sort();
   const lowest = HOME_VISIT_BANDS[bands[0] ?? 0];
-  const prefix = bands.length > 1 ? "from " : "";
   return {
-    initial: prefix + formatPounds(lowest.initial),
-    followUp: prefix + formatPounds(lowest.followUp),
+    initial: `starting from ${formatPounds(lowest.initial)}`,
+    followUp: `starting from ${formatPounds(lowest.followUp)}`,
   };
 }
 
-/** The one sentence that explains "from". */
+/** The one sentence that explains "starting from". */
 export const HOME_VISIT_PRICE_NOTE = "Your price is confirmed before you book.";
 
 /** How to pay. Cash is for home visits only (owner decision 2026-11-27). */

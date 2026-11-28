@@ -55,10 +55,10 @@ String serviceLabelFor(ResolvedService s, VisitType v) {
   };
 }
 
-/// "from £80 home visit" before the postcode is checked, "£95 home visit" after.
+/// "starting from £80 home visit" before the postcode is checked, "£95 home visit" after.
 String homeVisitPriceLabel(ResolvedService s, {HomeVisitPrice? home}) {
   final price = formatPounds(sessionPricePence(s, VisitType.home, home: home));
-  return '${home == null ? 'from ' : ''}$price home visit';
+  return '${home == null ? 'starting from ' : ''}$price home visit';
 }
 
 /// "g31  4hs" -> "G31 4HS". Too-short input is only trimmed/upper-cased.

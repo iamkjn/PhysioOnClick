@@ -5,8 +5,8 @@ import { formatPounds, homeVisitPricePence, sessionPricePence } from "@/lib/home
 
 // A home visit has one whole price (lib/home-visit-pricing), never a fee on top.
 const video = formatPounds(sessionPricePence("initial-assessment"));
-const home = `from ${formatPounds(homeVisitPricePence("initial-assessment"))}`;
-const homeFollowUp = `from ${formatPounds(homeVisitPricePence("follow-up"))}`;
+const home = `starting from ${formatPounds(homeVisitPricePence("initial-assessment"))}`;
+const homeFollowUp = `starting from ${formatPounds(homeVisitPricePence("follow-up"))}`;
 
 describe("glasgow-physiotherapist metadata", () => {
   it("targets Glasgow home visits within length limits", () => {

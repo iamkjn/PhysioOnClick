@@ -9,8 +9,8 @@ import { formatPounds, homeVisitPricePence } from "@/lib/home-visit-pricing";
 // Techniques confirmed by Shivaliba on 2026-11-15. Adding any other technique
 // needs her sign-off first.
 const TECHNIQUES = ["Joint mobilisation", "Soft tissue work", "Stretching and muscle energy techniques"];
-const home = `from ${formatPounds(homeVisitPricePence("initial-assessment"))}`;
-const homeFollowUp = `from ${formatPounds(homeVisitPricePence("follow-up"))}`;
+const home = `starting from ${formatPounds(homeVisitPricePence("initial-assessment"))}`;
+const homeFollowUp = `starting from ${formatPounds(homeVisitPricePence("follow-up"))}`;
 
 function jsonLd(container: HTMLElement) {
   return [...container.querySelectorAll('script[type="application/ld+json"]')].map((s) => JSON.parse(s.textContent ?? "{}"));

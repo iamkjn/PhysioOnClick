@@ -199,7 +199,7 @@ describe("app/exercises/for/[condition] page", () => {
     expect(container.querySelector('a[href="/book"]')).not.toBeNull();
     // Cheapest online item (the follow-up), same derivation as the page.
     const from = Math.min(...pricing.filter((item) => item.mode === "Online").map((item) => item.price));
-    expect(container).toHaveTextContent(`from £${from}`);
+    expect(container).toHaveTextContent(`starting from £${from}`);
   });
 
   it("renders a ConditionPdfForm with an email field and a honeypot", async () => {

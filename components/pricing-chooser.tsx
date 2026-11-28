@@ -20,7 +20,7 @@ export function PricingChooser({
   homeFollowUp,
   videoInitial,
 }: {
-  /** e.g. "from £80" */
+  /** e.g. "starting from £80" */
   homeInitial: string;
   homeFollowUp: string;
   videoInitial: string;

@@ -102,7 +102,7 @@ export default async function ConditionHubPage({
   const related = (condition.relatedConditionSlugs ?? [])
     .map((relatedSlug) => getCondition(relatedSlug))
     .filter((item): item is NonNullable<typeof item> => item !== null);
-  const priceLabel = `from £${ONLINE_FROM_PRICE}`;
+  const priceLabel = `starting from £${ONLINE_FROM_PRICE}`;
   const onlinePhysio = onlinePhysioPageForHub(condition.slug);
 
   return (

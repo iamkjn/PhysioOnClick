@@ -23,7 +23,7 @@ void main() {
     expect(sessionPricePence(initial, VisitType.home, home: price), 11000);
     expect(sessionPricePence(svc(BookServiceId.followUp), VisitType.home, home: price), 10000);
     expect(sessionPricePence(initial, VisitType.video, home: price), 5000);
-    expect(homeVisitPriceLabel(initial), 'from £80 home visit');
+    expect(homeVisitPriceLabel(initial), 'starting from £80 home visit');
     expect(homeVisitPriceLabel(initial, home: price), '£110 home visit');
   });
 

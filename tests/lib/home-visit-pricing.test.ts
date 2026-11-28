@@ -41,8 +41,8 @@ describe("homeVisitPricePence", () => {
 describe("homeVisitPrices", () => {
   it("advertises the starting prices", () => {
     expect(homeVisitPrices).toEqual({
-      initial: `from ${formatPounds(homeVisitPricePence("initial-assessment"))}`,
-      followUp: `from ${formatPounds(homeVisitPricePence("follow-up"))}`,
+      initial: `starting from ${formatPounds(homeVisitPricePence("initial-assessment"))}`,
+      followUp: `starting from ${formatPounds(homeVisitPricePence("follow-up"))}`,
     });
   });
 });

@@ -4,8 +4,8 @@ import Page, { metadata } from "@/app/physiotherapy-home-visits-glasgow/page";
 import { formatPounds, homeVisitPricePence, sessionPricePence } from "@/lib/home-visit-pricing";
 
 // A home visit has one whole price (lib/home-visit-pricing), never a fee on top.
-const home = `from ${formatPounds(homeVisitPricePence("initial-assessment"))}`;
-const homeFollowUp = `from ${formatPounds(homeVisitPricePence("follow-up"))}`;
+const home = `starting from ${formatPounds(homeVisitPricePence("initial-assessment"))}`;
+const homeFollowUp = `starting from ${formatPounds(homeVisitPricePence("follow-up"))}`;
 const video = formatPounds(sessionPricePence("initial-assessment"));
 
 describe("physiotherapy-home-visits-glasgow", () => {
