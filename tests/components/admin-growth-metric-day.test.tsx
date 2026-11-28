@@ -79,4 +79,10 @@ describe("Growth detail pages by day", () => {
     );
     expect(screen.getByText(/From: Google \(google\.com\)/)).toBeInTheDocument();
   });
+
+  it("counts UK visitors as people", async () => {
+    render(<AdminGrowthMetricGate metric="uk-visitors" day="2026-11-22" />);
+    expect(await screen.findByLabelText("1 yesterday")).toBeInTheDocument();
+    expect(screen.getByText(/Hamilton \(ML3\), Scotland/)).toBeInTheDocument();
+  });
 });

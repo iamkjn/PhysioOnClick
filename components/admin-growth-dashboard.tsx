@@ -3,11 +3,12 @@
 import { collection, limit, onSnapshot, orderBy, query, where } from "firebase/firestore";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { Activity, ArrowDownRight, BookmarkCheck, CalendarCheck2, Dumbbell, Globe2, MessageSquare, MousePointerClick, PhoneCall, Send } from "lucide-react";
+import { Activity, ArrowDownRight, BookmarkCheck, CalendarCheck2, Dumbbell, Flag, Globe2, MessageSquare, MousePointerClick, PhoneCall, Send } from "lucide-react";
 
 import { db } from "@/lib/firebase";
 import { SkeletonStatGrid } from "@/components/skeleton";
 import { AdminGrowthDayPicker, dayPhrase, useGrowthDay } from "@/components/admin-growth-day-picker";
+import { pageBreakdown, splitVisitors } from "@/lib/growth-breakdown";
 import { contactEventTitle } from "@/lib/growth-event-labels";
 import { londonDayRange } from "@/lib/growth-day";
 import { channelLabel, eventChannel, eventSourceLabel } from "@/lib/traffic-source";
@@ -47,6 +48,10 @@ function countryLabel(event: GrowthEvent) {
 /** "Glasgow (G72), Scotland", or the country when no town was captured. */
 function placeDisplay(event: GrowthEvent) {
   return visitorPlace(event) || countryLabel(event) || "Location not captured";
+}
+
+function plural(count: number, one: string, many = `${one}s`) {
+  return `${count} ${count === 1 ? one : many}`;
 }
 
 function formatLabel(value: string) {
@@ -205,7 +210,6 @@ export function AdminGrowthDashboard() {
     const pages = new Map<string, Ranked>();
     const services = new Map<string, Ranked>();
     const exercises = new Map<string, Ranked>();
-    const countrySessions = new Map<string, Set<string>>();
     const sourceSessions = new Map<string, Set<string>>();
     const areaSessions = new Map<string, { label: string; ids: Set<string>; districts: Set<string> }>();
     const chatQuestions: GrowthEvent[] = [];
@@ -220,12 +224,6 @@ export function AdminGrowthDashboard() {
         stringParam(event, "exercise_slug") ||
         (event.event === "library_view" || event.event === "page_view" ? exerciseSlugFromPath(event.path) : "");
       if (exerciseSlug) bump(exercises, exerciseSlug, stringParam(event, "exercise_title"), "Views, saves and booking clicks");
-      const country = countryLabel(event);
-      if (country && event.sessionId) {
-        const set = countrySessions.get(country) ?? new Set<string>();
-        set.add(event.sessionId);
-        countrySessions.set(country, set);
-      }
       if (event.sessionId) {
         const channel = eventChannel(event);
         const set = sourceSessions.get(channel) ?? new Set<string>();
@@ -249,24 +247,19 @@ export function AdminGrowthDashboard() {
       bookClicks: counts.get("book_now_click") ?? 0,
       checkouts: counts.get("checkout_started") ?? 0,
       bookings: counts.get("booking_confirmed") ?? 0,
-      exerciseViews: counts.get("library_view") ?? 0,
+      visitors: splitVisitors(list),
+      breakdown: pageBreakdown(list),
       exerciseSaves: counts.get("exercise_plan_saved") ?? 0,
       chatLeads: (counts.get("chat_booking_intent") ?? 0) + (counts.get("chat_message_sent") ?? 0),
       contactTaps:
         (counts.get("call_click") ?? 0) + (counts.get("whatsapp_click") ?? 0) + (counts.get("email_click") ?? 0),
       visitRequests: counts.get("visit_request_sent") ?? 0,
       visitRequestsStarted: counts.get("visit_request_started") ?? 0,
-      // Different countries, not visitors: three people from Glasgow are one country.
-      countries: countrySessions.size,
       funnel: FUNNEL.map((step) => ({ ...step, count: counts.get(step.event) ?? 0 })),
       exerciseConversion: EXERCISE_CONVERSION.map((step) => ({ ...step, count: counts.get(step.event) ?? 0 })),
       pages: top(pages),
       services: top(services),
       exercises: top(exercises),
-      countryReach: [...countrySessions.entries()]
-        .map(([country, ids]) => ({ country, count: ids.size }))
-        .sort((a, b) => b.count - a.count)
-        .slice(0, 6),
       chatQuestions: chatQuestions.slice(0, 6),
       ukAreas: [...areaSessions.entries()]
         .map(([key, row]) => ({
@@ -326,7 +319,34 @@ export function AdminGrowthDashboard() {
           <Activity aria-hidden="true" />
           <span>People who visited {phrase}</span>
           <strong>{stats.trackedSessions}</strong>
-          <small>{stats.pageViews === 1 ? "1 page view" : `${stats.pageViews} page views`} · see each visit</small>
+          <small>
+            {plural(stats.pageViews, "page view")}
+            {stats.visitors.unknown.people ? ` · ${stats.visitors.unknown.people} with no country` : ""} · see each visit
+          </small>
+        </Link>
+        <Link className="admin-growth-stat admin-growth-stat-link" href={forDay("/admin/growth/uk-visitors")}>
+          <Flag aria-hidden="true" />
+          <span>Visitors from the UK</span>
+          <strong>{stats.visitors.uk.people}</strong>
+          <small>{plural(stats.visitors.uk.pageViews, "page view")}</small>
+        </Link>
+        <Link className="admin-growth-stat admin-growth-stat-link" href={forDay("/admin/growth/other-countries")}>
+          <Globe2 aria-hidden="true" />
+          <span>Visitors from other countries</span>
+          <strong>{stats.visitors.other.people}</strong>
+          <small>
+            {stats.visitors.otherCountries[0]
+              ? `${plural(stats.visitors.otherCountries.length, "country", "countries")} · most from ${stats.visitors.otherCountries[0].country}`
+              : "None yet"}
+          </small>
+        </Link>
+        <Link className="admin-growth-stat admin-growth-stat-link" href={forDay("/admin/growth/exercise-pages")}>
+          <Dumbbell aria-hidden="true" />
+          <span>Exercise page views</span>
+          <strong>{stats.breakdown.exercise}</strong>
+          <small>
+            of {plural(stats.breakdown.total, "page view")} · {stats.breakdown.elsewhere} on other pages
+          </small>
         </Link>
         <Link className="admin-growth-stat admin-growth-stat-link" href={forDay("/admin/growth/book-clicks")}>
           <MousePointerClick aria-hidden="true" />
@@ -345,12 +365,6 @@ export function AdminGrowthDashboard() {
           <span>Confirmed</span>
           <strong>{stats.bookings}</strong>
           <small>Open confirmed records</small>
-        </Link>
-        <Link className="admin-growth-stat admin-growth-stat-link" href={forDay("/admin/growth/exercise-views")}>
-          <Dumbbell aria-hidden="true" />
-          <span>Exercise views</span>
-          <strong>{stats.exerciseViews}</strong>
-          <small>Open view records</small>
         </Link>
         <Link className="admin-growth-stat admin-growth-stat-link" href={forDay("/admin/growth/saved-exercises")}>
           <BookmarkCheck aria-hidden="true" />
@@ -380,12 +394,6 @@ export function AdminGrowthDashboard() {
           <strong>{stats.contactTaps}</strong>
           <small>Open tap records</small>
         </Link>
-        <Link className="admin-growth-stat admin-growth-stat-link" href={forDay("/admin/growth/countries")}>
-          <Globe2 aria-hidden="true" />
-          <span>Countries visitors came from</span>
-          <strong>{stats.countries}</strong>
-          <small>{stats.countryReach[0] ? `Most from ${stats.countryReach[0].country}` : "Open country records"}</small>
-        </Link>
       </div>
 
       <section className="admin-growth-card admin-growth-recent">
@@ -414,6 +422,19 @@ export function AdminGrowthDashboard() {
       </section>
 
       <div className="admin-growth-grid">
+        <InsightCard title="Where page views went" href={forDay("/admin/growth/page-views")}>
+          <RankedList
+            items={
+              stats.breakdown.total
+                ? [
+                    ...stats.breakdown.rows.map((row) => ({ key: row.key, label: row.label, note: "Page views", count: row.count })),
+                    { key: "total", label: "All page views", note: "The rows above added up", count: stats.breakdown.total },
+                  ]
+                : []
+            }
+            empty="No page views recorded yet."
+          />
+        </InsightCard>
         <InsightCard title="Where visitors came from" href={forDay("/admin/growth/sources")}>
           <RankedList
             items={stats.sources.map((row) => ({ key: row.channel, label: channelLabel(row.channel), note: `Visitors ${phrase}`, count: row.count }))}
@@ -429,11 +450,14 @@ export function AdminGrowthDashboard() {
         <InsightCard title="Top pages" href={forDay("/admin/growth/page-views")}>
           <RankedList items={stats.pages} empty="No page views recorded yet." />
         </InsightCard>
-        <InsightCard title="Country reach" href={forDay("/admin/growth/countries")}>
+        <InsightCard title="Other countries" href={forDay("/admin/growth/other-countries")}>
           <RankedList
-            items={stats.countryReach.map((row) => ({ key: row.country, label: row.country, note: "Unique visitor sessions", count: row.count }))}
-            empty="Country appears for new visits once captured."
+            items={stats.visitors.otherCountries.slice(0, 10).map((row) => ({ key: row.country, label: row.country, note: "People", count: row.count }))}
+            empty={`No visitors from outside the UK ${phrase}.`}
           />
+          {stats.visitors.otherCountries.length > 10 ? (
+            <p className="muted">And {plural(stats.visitors.otherCountries.length - 10, "more country", "more countries")}.</p>
+          ) : null}
         </InsightCard>
         <InsightCard title="UK towns and areas" href={forDay("/admin/growth/areas")}>
           <RankedList

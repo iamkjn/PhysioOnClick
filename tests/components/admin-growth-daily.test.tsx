@@ -66,12 +66,33 @@ describe("AdminGrowthDashboard daily counts", () => {
     expect(screen.getByText("Live")).toBeInTheDocument();
   });
 
-  it("counts different countries, not visitors", () => {
+  it("counts UK visitors and visitors from other countries separately", () => {
     render(<AdminGrowthDashboard />);
-    const card = screen.getByRole("link", { name: /countries visitors came from/i });
-    expect(within(card).getByText("2")).toBeInTheDocument();
-    expect(within(card).getByText("Most from United Kingdom")).toBeInTheDocument();
-    expect(card).toHaveAttribute("href", "/admin/growth/countries");
+    const uk = screen.getByRole("link", { name: /visitors from the uk/i });
+    expect(within(uk).getByText("2")).toBeInTheDocument();
+    expect(within(uk).getByText("3 page views")).toBeInTheDocument();
+    expect(uk).toHaveAttribute("href", "/admin/growth/uk-visitors");
+
+    const other = screen.getByRole("link", { name: /visitors from other countries/i });
+    expect(within(other).getByText("1")).toBeInTheDocument();
+    expect(within(other).getByText("1 country · most from Türkiye")).toBeInTheDocument();
+    expect(other).toHaveAttribute("href", "/admin/growth/other-countries");
+
+    const list = screen.getByRole("heading", { name: "Other countries" }).closest("section")!;
+    expect(within(list).getByText("Türkiye")).toBeInTheDocument();
+    expect(within(list).queryByText("United Kingdom")).not.toBeInTheDocument();
+  });
+
+  it("shows page counts that add up to the total", () => {
+    render(<AdminGrowthDashboard />);
+    const card = screen.getByRole("link", { name: /exercise page views/i });
+    expect(within(card).getByText("0")).toBeInTheDocument();
+    expect(within(card).getByText("of 3 page views · 3 on other pages")).toBeInTheDocument();
+    expect(card).toHaveAttribute("href", "/admin/growth/exercise-pages");
+
+    const where = screen.getByRole("heading", { name: "Where page views went" }).closest("section")!;
+    expect(within(where).getByText("Home page").closest("li")).toHaveTextContent("2");
+    expect(within(where).getByText("All page views").closest("li")).toHaveTextContent("3");
   });
 
   it("ranks UK towns by visitors, with the postcode areas seen", () => {

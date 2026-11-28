@@ -11,6 +11,7 @@ import { AdminShell } from "@/components/admin-shell";
 import { AdminSignIn } from "@/components/admin-sign-in";
 import { SkeletonRow, SkeletonStatGrid } from "@/components/skeleton";
 import { AdminGrowthDayPicker, dayPhrase, useGrowthDay } from "@/components/admin-growth-day-picker";
+import { isExercisePage, isOtherCountryVisit, isUkVisit } from "@/lib/growth-breakdown";
 import { contactEventTitle } from "@/lib/growth-event-labels";
 import { londonDayRange } from "@/lib/growth-day";
 import { eventSourceLabel } from "@/lib/traffic-source";
@@ -128,6 +129,24 @@ const METRICS: Record<string, MetricConfig> = {
     description: "Visits from the UK with the visitor's approximate town and postcode area, so you can see which nearby areas the website reaches. It comes from their internet connection, so it's approximate: people on mobile data often show the city their network goes through. Search a town or a postcode area such as G72. Recorded from 23 Nov 2026.",
     filter: (event) => ukAreaOf(event) !== null,
     empty: "No UK towns have been captured yet.",
+  },
+  "uk-visitors": {
+    title: "Visitors from the UK",
+    description: "Everything visitors in the UK did. The number is people; the list below is each page they opened or button they pressed.",
+    filter: (event) => Boolean(event.sessionId) && isUkVisit(event),
+    empty: "No UK visitors have been tracked yet.",
+  },
+  "other-countries": {
+    title: "Visitors from other countries",
+    description: "Everything visitors outside the UK did. The number is people; search a country's name to see only its visits.",
+    filter: (event) => Boolean(event.sessionId) && isOtherCountryVisit(event),
+    empty: "No visitors from other countries have been tracked yet.",
+  },
+  "exercise-pages": {
+    title: "Exercise page views",
+    description: "Every view of a single exercise page, an exercise list or a self-test. The number matches the Exercise page views card.",
+    filter: (event) => event.event === "page_view" && isExercisePage(event.path),
+    empty: "No exercise page views have been tracked yet.",
   },
   countries: {
     title: "Countries visitors came from",
@@ -418,7 +437,7 @@ function AdminGrowthMetric({ metric, initialDay }: { metric: string; initialDay?
   const phrase = dayPhrase(day, today);
   // Counted like the Growth tab: people once per browser, countries and towns once each; the rest count records.
   const headCount =
-    metric === "sessions"
+    metric === "sessions" || metric === "uk-visitors" || metric === "other-countries"
       ? new Set(metricEvents.map((event) => event.sessionId)).size
       : metric === "countries"
         ? new Set(metricEvents.map(countryDisplay)).size
