@@ -45,9 +45,10 @@ describe("visit statistics honour the cookie banner", () => {
     expect(window.localStorage.getItem("poc-growth-session-id")).toBeNull();
   });
 
-  it("tells visitors on the banner that Reject analytics turns the statistics off", () => {
+  it("tells visitors on the short banner about the statistics and offers Reject", () => {
     render(createElement(CookieConsent));
-    expect(screen.getByText(/simple visit statistics/)).toBeInTheDocument();
-    expect(screen.getByText(/turns both off/)).toBeInTheDocument();
+    expect(screen.getByText(/visit statistics, plus Google cookies if you accept/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Privacy" })).toHaveAttribute("href", "/privacy-policy");
+    expect(screen.getByRole("button", { name: "Reject analytics" })).toBeInTheDocument();
   });
 });

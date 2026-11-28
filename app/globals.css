@@ -10035,13 +10035,13 @@ textarea:focus {
   right: 16px;
   bottom: 16px;
   margin: 0 auto;
-  max-width: 640px;
+  max-width: 760px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 14px 20px;
-  padding: 16px 20px;
+  gap: 8px 16px;
+  padding: 10px 14px;
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 16px;
@@ -10051,8 +10051,8 @@ textarea:focus {
 .cookie-consent-text {
   flex: 1 1 260px;
   margin: 0;
-  font-size: 0.85rem;
-  line-height: 1.5;
+  font-size: 0.82rem;
+  line-height: 1.4;
   color: var(--muted);
 }
 
@@ -10064,12 +10064,13 @@ textarea:focus {
 
 .cookie-consent-actions {
   display: flex;
-  gap: 10px;
+  gap: 8px;
   flex-shrink: 0;
+  margin-left: auto;
 }
 
 .cookie-consent-btn {
-  padding: 9px 16px;
+  padding: 7px 12px;
   border-radius: 10px;
   font-size: 0.82rem;
   font-weight: 600;
@@ -18529,6 +18530,12 @@ body:has(.contact-bar):has(.exlib-tray) .chat-drawer {
 /* Where the chat button is on (not prod at the moment), sit above it. */
 body:has(.chat-trigger) .quick-chat {
   bottom: calc(var(--contact-bar-h, 0px) + 84px + env(safe-area-inset-bottom, 0px));
+}
+
+/* Above the unanswered cookie banner (which sits 12-16px off the bottom). Stays
+   after the chat-button rule so that it wins. */
+body:has(.cookie-consent) .quick-chat {
+  bottom: calc(var(--contact-bar-h, 0px) + var(--cookie-consent-h, 0px) + 24px + env(safe-area-inset-bottom, 0px));
 }
 
 @keyframes quick-chat-in {

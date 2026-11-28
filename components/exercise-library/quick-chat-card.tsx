@@ -36,7 +36,8 @@ function remember(storage: () => Storage, key: string, value: string) {
  * Small corner card on the exercise library and exercise pages offering a free 10-minute chat. UK
  * visitors only; appears after 10 seconds, or sooner once they scroll past the
  * steps. It never covers or dims the page, shows once per visit, and stays away
- * for a week once closed or used.
+ * for a week once closed or used. While the cookie banner is unanswered the card
+ * sits just above it (CSS) rather than waiting: most readers never answer it.
  */
 /** Leave `exerciseTitle` out on the library page, where no one exercise is open. */
 export function QuickChatCard({ exerciseTitle }: { exerciseTitle?: string }) {
@@ -45,22 +46,14 @@ export function QuickChatCard({ exerciseTitle }: { exerciseTitle?: string }) {
 
   useEffect(() => {
     if (region !== "uk" || alreadyHandled()) return;
-    let retry: number | undefined;
     let done = false;
     const stop = () => {
       done = true;
       window.clearTimeout(timer);
-      window.clearTimeout(retry);
       window.removeEventListener("scroll", onScroll);
     };
     const show = () => {
       if (done) return;
-      window.clearTimeout(retry);
-      // The cookie banner sits in the same corner: wait for that choice first.
-      if (document.querySelector(".cookie-consent")) {
-        retry = window.setTimeout(show, 1_000);
-        return;
-      }
       stop();
       setOpen(true);
       remember(() => window.sessionStorage, SEEN_KEY, "1");

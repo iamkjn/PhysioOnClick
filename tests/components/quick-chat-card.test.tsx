@@ -50,14 +50,11 @@ describe("QuickChatCard", () => {
     expect(card()).toBeNull();
   });
 
-  it("waits while the cookie banner is still open", () => {
+  it("does not wait for the cookie banner to be answered", () => {
     const banner = document.body.appendChild(document.createElement("div"));
     banner.className = "cookie-consent";
     render(<QuickChatCard exerciseTitle="Clamshell" />);
-    wait(15_000);
-    expect(card()).toBeNull();
-    banner.remove();
-    wait(1_000);
+    wait(10_000);
     expect(card()).toBeInTheDocument();
   });
 

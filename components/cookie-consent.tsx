@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -25,6 +25,18 @@ export function CookieConsent() {
   // to avoid a flash and SSR mismatch.
   const [visible, setVisible] = useState(false);
   const isAdminRoute = pathname?.startsWith("/admin");
+  const bannerRef = useRef<HTMLDivElement>(null);
+
+  // Publishes the banner's height so the free-chat card can sit above it.
+  useEffect(() => {
+    const banner = bannerRef.current;
+    if (!banner || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(() => {
+      document.documentElement.style.setProperty("--cookie-consent-h", `${banner.offsetHeight}px`);
+    });
+    observer.observe(banner);
+    return () => observer.disconnect();
+  }, [visible, isAdminRoute]);
 
   useEffect(() => {
     if (isAdminRoute) {
@@ -59,12 +71,10 @@ export function CookieConsent() {
   }
 
   return (
-    <div className="cookie-consent" role="dialog" aria-live="polite" aria-label="Cookie consent">
+    <div ref={bannerRef} className="cookie-consent" role="dialog" aria-live="polite" aria-label="Cookie consent">
       <p className="cookie-consent-text">
-        We use essential cookies to run this site. To improve it we also keep simple visit statistics (pages
-        viewed, where you came from, your approximate area) and, if you accept, Google Analytics cookies.
-        &ldquo;Reject analytics&rdquo; turns both off. See our{" "}
-        <Link href="/privacy-policy">Privacy Policy</Link>.
+        We keep visit statistics, plus Google cookies if you accept.{" "}
+        <Link href="/privacy-policy">Privacy</Link>
       </p>
       <div className="cookie-consent-actions">
         <button type="button" className="cookie-consent-btn secondary" onClick={() => choose(false)}>
