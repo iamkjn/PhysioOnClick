@@ -216,7 +216,7 @@ export default async function SelfTestPage({
             event="library_selftest_cta_click"
             params={{ slug: test.slug }}
           >
-            Book an online assessment
+            Book an assessment
           </TrackedBookLink>
         </div>
       </section>
@@ -226,8 +226,8 @@ export default async function SelfTestPage({
           <span className="eyebrow">Not sure what your result means?</span>
           <h2>Get it checked properly</h2>
           <p>
-            Book a <NoSnippet>£{initialAssessmentPrice}</NoSnippet> online assessment with an
-            HCPC-registered physiotherapist and get a clear answer and a plan
+            Book a <NoSnippet>£{initialAssessmentPrice}</NoSnippet> video assessment, or a home visit around
+            Glasgow, with an HCPC-registered physiotherapist and get a clear answer and a plan
             matched to your problem.
           </p>
           <TrackedBookLink

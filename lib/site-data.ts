@@ -420,7 +420,7 @@ export const services: Service[] = [
       }
     ],
     relatedConditionSlugs: ["falls-prevention"],
-    seoTitle: "Online Gait & Mobility Assessment | PhysioOnClick",
+    seoTitle: "Gait & Mobility Assessment at Home or Online | PhysioOnClick",
     seoDescription:
       "Video walking, balance and falls-risk assessment to rebuild confidence, function and independence."
   },

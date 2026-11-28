@@ -61,8 +61,8 @@ export default function TermsPage() {
         <article className="panel stack" style={{ maxWidth: "70ch", lineHeight: 1.6 }}>
           <h2>Nature of the service</h2>
           <p>
-            PhysioOnClick provides physiotherapy consultations online across the UK, and home visits in the
-            covered area ({HOME_VISIT_AREA_LABEL}). Booking a consultation creates a professional clinical relationship. The standard of care provided
+            PhysioOnClick provides physiotherapy home visits in the covered area ({HOME_VISIT_AREA_LABEL}), and
+            video consultations across the UK. Booking a consultation creates a professional clinical relationship. The standard of care provided
             online is equal to that of an in-person consultation. A lower standard of care is not acceptable
             simply because the interaction is remote.
           </p>

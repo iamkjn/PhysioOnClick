@@ -421,8 +421,8 @@ export default async function ExerciseDetailPage({
             <aside className="exlib-next-step" aria-label="Book an assessment">
               <p>
                 <strong>Not getting better, or not sure this is the right exercise for you?</strong>{" "}
-                A <NoSnippet>£{initialAssessmentPrice}</NoSnippet> online assessment with an HCPC-registered
-                physiotherapist gets you a plan matched to your condition and stage.
+                A <NoSnippet>£{initialAssessmentPrice}</NoSnippet> video assessment, or a home visit around Glasgow, with an
+                HCPC-registered physiotherapist gets you a plan matched to your condition and stage.
                 {neuroLocal}
               </p>
               <TrackedBookLink

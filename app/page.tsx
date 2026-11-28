@@ -207,11 +207,11 @@ export default async function HomePage() {
       <section className="page-section simple-section">
         <Reveal direction="up">
           <div className="site-shell section-heading">
-            <span className="eyebrow">Video anywhere in the UK, home visits in Glasgow</span>
-            <h2>How online physiotherapy works</h2>
+            <span className="eyebrow">Home visits in Glasgow, video anywhere in the UK</span>
+            <h2>How your physiotherapy works</h2>
             <p>
-              A full assessment, a real diagnosis and a plan you can act on the same day &mdash; over
-              video anywhere in the UK, or as a home visit in the Glasgow area, with the same physiotherapist
+              A full assessment, a real diagnosis and a plan you can act on the same day &mdash; as a
+              home visit in the Glasgow area, or over video anywhere in the UK, with the same physiotherapist
               reviewing your progress every session.
             </p>
           </div>
@@ -225,8 +225,8 @@ export default async function HomePage() {
           </Reveal>
           <Reveal direction="up" delay={75}>
             <article className="simple-service-card">
-              <h3>2. Video assessment</h3>
-              <p>A 60-minute guided assessment: history, a movement or functional screen (talked through over video, or done at your home for a Glasgow-area home visit), and red-flag screening to confirm this kind of care is the right fit.</p>
+              <h3>2. Your assessment</h3>
+              <p>A 60-minute guided assessment: history, a movement or functional screen (done at your home on a Glasgow-area home visit, or talked through over video), and red-flag screening to confirm this kind of care is the right fit.</p>
             </article>
           </Reveal>
           <Reveal direction="up" delay={150}>

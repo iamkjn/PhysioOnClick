@@ -38,7 +38,7 @@ export function SiteFooter() {
           <Link href="/services/neurological-rehabilitation">Neurological Rehab</Link>
           <Link href="/services/paediatric-physiotherapy">Paediatric Physio</Link>
           <Link href="/services/gait-and-mobility-assessment">Gait & Mobility Assessment</Link>
-          <Link href="/services/online-rehab-programmes">Online Consultations</Link>
+          <Link href="/services/online-rehab-programmes">Online Rehab Programmes</Link>
         </div>
         <div>
           <h4>Contact</h4>

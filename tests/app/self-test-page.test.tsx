@@ -130,10 +130,10 @@ describe("app/exercises/tests/[slug] page", () => {
     expect(container.querySelector('a[href="/book"]')).not.toBeNull();
   });
 
-  it("wires the primary 'Book an online assessment' CTA to the library_selftest_cta_click event", async () => {
+  it("wires the primary 'Book an assessment' CTA to the library_selftest_cta_click event", async () => {
     const { container } = await renderPage(SLUG);
     const cta = [...container.querySelectorAll('a[href="/book"]')].find((a) =>
-      /Book an online assessment/i.test(a.textContent ?? ""),
+      /^\s*Book an assessment\s*$/i.test(a.textContent ?? ""),
     );
     expect(cta).toBeTruthy();
     expect(cta?.getAttribute("data-event")).toBe("library_selftest_cta_click");
