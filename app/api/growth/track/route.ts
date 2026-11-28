@@ -140,18 +140,31 @@ function countryFromHeaders(headers: Headers) {
   }
 }
 
+/** What Cloudflare knows about the request. Outside a Worker (next dev, tests) there is nothing. */
+function cloudflareProperties() {
+  try {
+    return getCloudflareContext().cf as Record<string, unknown> | undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+// Meta checks every link posted on Facebook from its own data centres (Clonee,
+// Prineville) with a browser that looks like the Facebook app and runs the page.
+// People reach us through their own broadband or mobile network, never Meta's.
+const META_NETWORKS = new Set([32934, 63293]);
+
+function fromMetaNetwork() {
+  return META_NETWORKS.has(Number(cloudflareProperties()?.asn));
+}
+
 /**
  * The visitor's approximate town, region and UK postcode district from
  * Cloudflare's IP geolocation. The IP address itself is never stored.
  * Outside a Worker (next dev, tests) there is no location.
  */
 function areaFromCloudflare(countryCode: string) {
-  let cf: Record<string, unknown> | undefined;
-  try {
-    cf = getCloudflareContext().cf as Record<string, unknown> | undefined;
-  } catch {
-    cf = undefined;
-  }
+  const cf = cloudflareProperties();
   return cleanVisitorArea({ city: cf?.city, region: cf?.region, postalCode: cf?.postalCode, countryCode, network: cf?.asOrganization });
 }
 
@@ -184,6 +197,9 @@ export async function POST(request: Request) {
   const path = cleanPath(body.path);
   if (shouldIgnorePath(path)) {
     return NextResponse.json({ ok: true, saved: false, reason: "internal-path" });
+  }
+  if (fromMetaNetwork()) {
+    return NextResponse.json({ ok: true, saved: false, reason: "meta-network" });
   }
 
   const db = getAdminDb();

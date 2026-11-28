@@ -70,3 +70,26 @@ describe("POST /api/growth/track visitor area", () => {
     expect(addMock.mock.calls[0][0]).toMatchObject({ city: "", region: "", postalDistrict: "" });
   });
 });
+
+describe("POST /api/growth/track Meta's own link checks", () => {
+  beforeEach(() => {
+    resetRateLimitMemory();
+    addMock.mockClear();
+    cfMock.value = undefined;
+  });
+
+  const facebookApp = "Mozilla/5.0 (iPhone) Mobile/15E148 [FBAN/FBIOS;FBAV/530.0]";
+
+  it.each([32934, 63293])("does not count a visit from Meta's network (AS%i)", async (asn) => {
+    cfMock.value = { asn, city: "Clonee" };
+    const response = await POST(req(base, facebookApp));
+    expect(await response.json()).toMatchObject({ ok: true, saved: false, reason: "meta-network" });
+    expect(addMock).not.toHaveBeenCalled();
+  });
+
+  it("still counts a person using the Facebook app on their own connection", async () => {
+    cfMock.value = { asn: 2856, city: "Paisley" };
+    await POST(req(base, facebookApp));
+    expect(addMock).toHaveBeenCalledTimes(1);
+  });
+});
