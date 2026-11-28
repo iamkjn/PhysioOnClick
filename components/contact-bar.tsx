@@ -22,6 +22,7 @@ const BAR_PATHS = new Set([
   "/services",
   "/glasgow-physiotherapist",
   "/physiotherapy-home-visits-glasgow",
+  "/locations",
   "/manual-therapy-glasgow",
   "/falls-prevention-physiotherapy-glasgow",
   "/elderly-physiotherapy-glasgow",
@@ -37,7 +38,7 @@ const BAR_PATHS = new Set([
   "/guides",
 ]);
 
-const BAR_PREFIXES = ["/services/", "/exercises/", "/blog/", "/guides/", "/online-physiotherapy-for/", "/pay/"];
+const BAR_PREFIXES = ["/locations/", "/services/", "/exercises/", "/blog/", "/guides/", "/online-physiotherapy-for/", "/pay/"];
 
 function isExercisePath(pathname: string): boolean {
   return pathname === "/exercises" || pathname.startsWith("/exercises/");

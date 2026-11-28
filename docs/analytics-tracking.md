@@ -95,6 +95,8 @@ Below, "custom events" means events beyond these three sitewide ones.
 | `app/glasgow-physiotherapist/page.tsx` | `page_view`. Hero CTA: `book_now_click` `{ source: "glasgow_page" }`. |
 | `app/physiotherapy-home-visits-glasgow/page.tsx` | `page_view`. Hero CTA: `book_now_click` `{ source: "home_visits_page" }`. |
 | `app/physiotherapy-home-visits/[town]/page.tsx` | `page_view`. One statically generated page per town in `lib/home-visit-towns.ts`. Hero CTAs: `book_now_click` `{ source: "home_visits_town_<slug>" }` (request a visit) and `{ source: "home_visits_town_<slug>_online" }` (book and pay online), with `-` in the slug written as `_`. Contact buttons: `contact_click` with the same `source`. |
+| `app/locations/page.tsx` | `page_view`. Closing CTAs are plain links. The area search runs in the browser and records nothing. |
+| `app/locations/[area]/page.tsx` | `page_view`. One statically generated page per area in `lib/locations.ts`. Hero CTAs: `book_now_click` `{ source: "locations_<slug>" }` (request a visit) and `{ source: "locations_<slug>_online" }` (book and pay online), with `-` in the slug written as `_`. Contact buttons: `contact_click` with the same `source`. |
 | `app/manual-therapy-glasgow/page.tsx` | `page_view`. Hero CTA: `book_now_click` `{ source: "manual_therapy_page" }`. |
 | `app/falls-prevention-physiotherapy-glasgow/page.tsx` | `page_view`. Hero CTA: `book_now_click` `{ source: "falls_prevention_physiotherapy_glasgow_page" }`. Contact options use topic `condition`. |
 | `app/elderly-physiotherapy-glasgow/page.tsx` | `page_view`. Hero CTA: `book_now_click` `{ source: "elderly_physiotherapy_glasgow_page" }`. Contact options use topic `condition`. |

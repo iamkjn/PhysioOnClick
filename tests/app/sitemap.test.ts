@@ -6,6 +6,7 @@ import { blogArticles } from "@/lib/blog";
 import { guides } from "@/lib/guides";
 import { onlinePhysioPages } from "@/lib/online-physio-pages";
 import { homeVisitTowns } from "@/lib/home-visit-towns";
+import { locationAreas } from "@/lib/locations";
 import { services } from "@/lib/site-data";
 import {
   allBodyAreaKeys,
@@ -20,7 +21,7 @@ const BASE = "https://physioonclick.co.uk";
 
 // Keep in sync with the `routes` array in app/sitemap.ts. A new static route
 // should be a deliberate change that also updates this count.
-const STATIC_ROUTE_COUNT = 21;
+const STATIC_ROUTE_COUNT = 22;
 
 async function loadSitemap() {
   vi.resetModules();
@@ -133,7 +134,8 @@ describe("app/sitemap.ts", () => {
         1 +
         guides.length +
         onlinePhysioPages.length +
-        homeVisitTowns.length,
+        homeVisitTowns.length +
+        locationAreas.length,
     );
   });
 });

@@ -97,6 +97,7 @@ export function emailHref(topic: ContactTopic): string {
 /** Which topic fits a page, so the prefilled message matches what the visitor was reading. */
 export function topicForPath(pathname: string): ContactTopic {
   if (pathname === "/physiotherapy-home-visits-glasgow" || pathname === "/glasgow-physiotherapist") return "home-visit";
+  if (pathname === "/locations" || pathname.startsWith("/locations/")) return "home-visit";
   if (pathname === "/services/neurological-rehabilitation") return "neuro";
   if (pathname === "/manual-therapy-glasgow") return "manual-therapy";
   if (pathname.endsWith("-physiotherapy-glasgow")) return "condition";

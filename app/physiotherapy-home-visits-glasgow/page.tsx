@@ -202,6 +202,9 @@ export default function HomeVisitsGlasgowPage() {
           </p>
           <HomeVisitTownLinks />
           <p>
+            <Link className="inline-link" href="/locations">See every area and postcode we cover</Link>
+          </p>
+          <p>
             Outside these areas? <Link href="/online-physiotherapy-scotland">Online physiotherapy in Scotland</Link>{" "}
             and video appointments across the UK are available, or read about{" "}
             <Link href="/glasgow-physiotherapist">physiotherapy in Glasgow</Link> by home visit or video.

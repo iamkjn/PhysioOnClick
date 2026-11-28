@@ -44,6 +44,7 @@ export function SiteFooter() {
           <h4>Contact</h4>
           <Link href="/glasgow-physiotherapist">Glasgow home visits and online physio</Link>
           <Link href="/physiotherapy-home-visits-glasgow">Physio home visits: Glasgow &amp; surrounding areas</Link>
+          <Link href="/locations">Areas we cover</Link>
           <Link href="/manual-therapy-glasgow">Manual therapy at home in Glasgow</Link>
           <Link href="/falls-prevention-physiotherapy-glasgow">Falls prevention physio, Glasgow</Link>
           <Link href="/elderly-physiotherapy-glasgow">Physio for older adults, Glasgow</Link>

@@ -7081,12 +7081,16 @@ textarea:focus {
   }
 }
 
-/* Nine nav items (incl. Self-checks) overlap the brand and Book Now between
-   the 960px column breakpoint and ~1180px; tighten link spacing there only. Must come after the 1240px rule. */
+/* Ten nav items overlap the brand and Book Now between the 960px column
+   breakpoint and ~1180px; tighten link spacing there only. Must come after the 1240px rule. */
 @media (min-width: 961px) and (max-width: 1180px) {
+  .simple-nav-links {
+    gap: 0;
+  }
+
   .simple-nav-links a {
-    padding: 0.55rem 0.5rem;
-    font-size: 0.9rem;
+    padding: 0.55rem 0.35rem;
+    font-size: 0.86rem;
   }
 }
 
@@ -18556,3 +18560,46 @@ body:has(.chat-trigger) .quick-chat {
 .owner-appointments { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-3); }
 .owner-appointments li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-3); border-bottom: 1px solid var(--color-border); padding-bottom: var(--space-3); }
 .owner-appointments li > div:first-child { display: flex; flex-direction: column; gap: 0.25rem; }
+
+/* /locations: search box, picture cards and place lists. */
+.location-art { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: var(--radius-panel); border: 1px solid var(--line); box-shadow: var(--shadow); }
+.location-search { width: 100%; max-width: 34rem; display: flex; flex-direction: column; gap: 0.5rem; text-align: left; }
+.location-search label { font-weight: 600; }
+.location-search input { width: 100%; padding: 0.85rem 1rem; border: 1px solid var(--line); border-radius: var(--radius-panel); background: var(--color-surface); font: inherit; font-size: 1rem; }
+.location-results, .location-grid, .location-places { list-style: none; margin: 0; padding: 0; }
+.location-results { background: var(--color-surface); border: 1px solid var(--line); border-radius: var(--radius-panel); overflow: hidden; }
+.location-results li + li { border-top: 1px solid var(--line); }
+.location-results a { display: flex; flex-direction: column; gap: 0.15rem; padding: 0.7rem 1rem; }
+.location-results a:hover { background: var(--color-primary-light); }
+.location-results span { font-size: 0.85rem; color: var(--color-text-secondary); }
+.location-no-match { margin: 0; }
+.location-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem; }
+.location-card { display: flex; flex-direction: column; height: 100%; overflow: hidden; background: var(--color-surface); border: 1px solid var(--line); border-radius: var(--radius-panel); transition: transform 0.2s ease, box-shadow 0.2s ease; }
+.location-card:hover, .location-card:focus-visible { transform: translateY(-3px); box-shadow: var(--shadow); }
+.location-card img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
+.location-card-body { flex: 1; display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; padding: 1rem 1.15rem 1.15rem; }
+.location-card-body > span { display: flex; flex-direction: column; gap: 0.35rem; }
+.location-card-body > span > span { font-size: 0.85rem; color: var(--color-text-secondary); }
+.location-card-body svg { flex-shrink: 0; }
+.location-places { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.location-places li { display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.55rem 0.9rem; background: var(--color-surface); border: 1px solid var(--line); border-radius: 999px; }
+.location-places svg { color: var(--primary); flex-shrink: 0; }
+.location-places span { font-size: 0.8rem; color: var(--color-text-secondary); }
+.location-crumbs { font-size: 0.85rem; }
+.location-banner { position: relative; isolation: isolate; overflow: hidden; margin-top: 1.25rem; border-radius: var(--radius-panel); color: #fff; background: var(--color-primary-dark); }
+.location-banner > img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: center top; }
+.location-banner::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(6, 40, 60, 0.62), rgba(6, 40, 60, 0.74)); }
+.location-banner-text { display: flex; flex-direction: column; align-items: center; gap: 0.9rem; max-width: 48rem; margin: 0 auto; padding: 3.5rem 1.25rem; text-align: center; }
+.location-banner-text h1, .location-banner-text p { margin: 0; color: #fff; }
+.location-banner-text a:not(.button) { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+.location-banner-text .button-row { justify-content: center; }
+.location-pin { display: inline-flex; padding: 0.7rem; border-radius: 999px; background: rgba(255, 255, 255, 0.16); }
+.location-features { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; list-style: none; margin: 1.5rem 0 0; padding: 0; }
+.location-features li { display: flex; flex-direction: column; align-items: center; gap: 0.35rem; text-align: center; }
+.location-features svg { color: var(--primary); }
+.location-features span { font-size: 0.85rem; color: var(--color-text-secondary); }
+.location-about { display: grid; grid-template-columns: 1.6fr 1fr; gap: 2rem; align-items: start; }
+.location-about h2, .location-about h3, .location-about p { margin: 0; }
+@media (max-width: 800px) { .location-about { grid-template-columns: 1fr; } .location-features { grid-template-columns: repeat(2, 1fr); } }
+@media (prefers-reduced-motion: reduce) { .location-card { transition: none; } .location-card:hover { transform: none; } }
+.location-banner-text h1 { text-wrap: balance; }

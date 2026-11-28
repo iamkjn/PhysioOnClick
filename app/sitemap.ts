@@ -5,6 +5,7 @@ import { blogArticles } from "@/lib/blog";
 import { guides } from "@/lib/guides";
 import { onlinePhysioPages } from "@/lib/online-physio-pages";
 import { homeVisitTownPath, homeVisitTowns } from "@/lib/home-visit-towns";
+import { locationAreaPath, locationAreas } from "@/lib/locations";
 import {
   allBodyAreaKeys,
   allConditionSlugs,
@@ -24,6 +25,7 @@ const routes = [
   "/how-online-physiotherapy-works",
   "/glasgow-physiotherapist",
   "/physiotherapy-home-visits-glasgow",
+  "/locations",
   "/manual-therapy-glasgow",
   "/falls-prevention-physiotherapy-glasgow",
   "/elderly-physiotherapy-glasgow",
@@ -133,6 +135,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     ...staticEntries,
     ...homeVisitTownEntries,
+    ...locationAreas.map((a) => ({ url: `${base}${locationAreaPath(a.slug)}` })),
     ...serviceEntries,
     ...blogEntries,
     ...guideEntries,
