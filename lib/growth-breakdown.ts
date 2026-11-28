@@ -56,7 +56,7 @@ export function splitVisitors(events: VisitEvent[]) {
 
 const PAGE_GROUPS = [
   { key: "exercise", label: "Single exercise pages" },
-  { key: "exercise-list", label: "Exercise lists (library and body areas)" },
+  { key: "exercise-list", label: "Exercise lists (library, body areas, conditions)" },
   { key: "self-test", label: "Exercise self-tests" },
   { key: "home", label: "Home page" },
   { key: "services", label: "Services and local area pages" },
