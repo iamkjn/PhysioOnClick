@@ -9,7 +9,7 @@ import { curatedReviewsForServicesOverview } from "@/lib/trustpilot-curated";
 
 import { medicalImagePlaceholder } from "@/lib/image-placeholders";
 import { getPublicServices } from "@/lib/public-content";
-import { pricing } from "@/lib/site-data";
+import { initialAssessmentPrice } from "@/lib/site-data";
 import { specialtyImagePath, specialtyPages } from "@/lib/specialty-pages";
 import { formatCurrency } from "@/lib/utils";
 import { Reveal } from "@/components/reveal";
@@ -26,9 +26,6 @@ export const dynamic = "force-static";
 
 export default function ServicesPage() {
   const services = getPublicServices();
-  const minOnlinePrice = Math.min(
-    ...pricing.filter((item) => item.mode === "Online").map((item) => item.price)
-  );
 
   return (
     <div className="site-shell">
@@ -134,7 +131,7 @@ export default function ServicesPage() {
                   Book Assessment
                   <span className="sr-only"> for {service.title}</span>
                 </TrackedBookLink>
-                <p className="muted">From <NoSnippet>{formatCurrency(minOnlinePrice)}</NoSnippet> online</p>
+                <p className="muted">Video assessment <NoSnippet>{formatCurrency(initialAssessmentPrice)}</NoSnippet></p>
               </div>
             </div>
           </article>

@@ -10,7 +10,7 @@ import { articlesForServiceSlug } from "@/lib/blog";
 import { getCondition } from "@/lib/exercise-library";
 import { getOnlinePhysioPage } from "@/lib/online-physio-pages";
 import { medicalImagePlaceholder } from "@/lib/image-placeholders";
-import { founder, initialAssessmentPrice, pricing, services } from "@/lib/site-data";
+import { founder, initialAssessmentPrice, services } from "@/lib/site-data";
 import { APPOINTMENT_HOURS_SENTENCE, HOME_VISIT_NOTICE_SENTENCE } from "@/lib/appointment-hours";
 import { HOME_VISIT_AREA_LABEL, HOME_VISIT_TOWNS } from "@/lib/home-visit";
 import { homeVisitPrices } from "@/lib/home-visit-pricing";
@@ -76,9 +76,6 @@ export default async function ServiceDetailPage({
 
   const relatedArticles = articlesForServiceSlug(service.slug, 4);
   const half = Math.ceil(service.conditions.length / 2);
-  const minOnlinePrice = Math.min(
-    ...pricing.filter((item) => item.mode === "Online").map((item) => item.price)
-  );
 
   return (
     <div className="site-shell">
@@ -200,7 +197,7 @@ export default async function ServiceDetailPage({
                   Book Assessment
                   <span className="sr-only"> for {service.title}</span>
                 </TrackedBookLink>
-                <p className="muted">From <NoSnippet>{formatCurrency(minOnlinePrice)}</NoSnippet> online</p>
+                <p className="muted">Video assessment <NoSnippet>{formatCurrency(initialAssessmentPrice)}</NoSnippet></p>
               </div>
               <ContactOptions
                 topic={topicForPath(`/services/${service.slug}`)}
