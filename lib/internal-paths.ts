@@ -4,13 +4,23 @@
 // of the site that isn't the live one (dev.physioonclick.co.uk, localhost). These
 // must not count in Google Analytics, and admin URLs carry patient and booking ids.
 //
+// Payment and receipt pages are left out too: their address is a private code
+// (lib/private-paths.ts), and Google's tag would send the whole address.
+//
 // Shared by lib/analytics.ts (Firebase Analytics calls) and components/analytics.tsx
 // (the gtag.js tag, which sends its own automatic page views).
+
+import { isPrivateLinkPath } from "./private-paths";
 
 const LIVE_HOSTNAME = "physioonclick.co.uk";
 
 export function isInternalLocation({ hostname, pathname }: Pick<Location, "hostname" | "pathname">): boolean {
-  return hostname !== LIVE_HOSTNAME || pathname === "/admin" || pathname.startsWith("/admin/");
+  return (
+    hostname !== LIVE_HOSTNAME ||
+    pathname === "/admin" ||
+    pathname.startsWith("/admin/") ||
+    isPrivateLinkPath(pathname)
+  );
 }
 
 /**
@@ -26,10 +36,18 @@ export function internalVisitGuardScript(measurementIds: string[]): string {
   return `
     (function () {
       var ids = ${JSON.stringify(measurementIds)};
+      function isPrivate(path) {
+        return path === '/book/success' || path.indexOf('/pay/') === 0 || path.indexOf('/book/receipt/') === 0;
+      }
+      // Once a private link has been on screen, stay off until the next full page
+      // load: Google also sends the previous page's address.
+      var seenPrivate = false;
+      try { seenPrivate = isPrivate(new URL(document.referrer).pathname); } catch (e) {}
       function sync() {
         var path = window.location.pathname;
+        seenPrivate = seenPrivate || isPrivate(path);
         var off = window.location.hostname !== ${JSON.stringify(LIVE_HOSTNAME)} ||
-          path === '/admin' || path.indexOf('/admin/') === 0;
+          path === '/admin' || path.indexOf('/admin/') === 0 || seenPrivate;
         ids.forEach(function (id) { window['ga-disable-' + id] = off; });
       }
       sync();

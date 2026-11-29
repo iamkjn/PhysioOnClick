@@ -37,3 +37,10 @@ describe("pageLabel", () => {
     expect(pageLabel("/glasgow-physiotherapist")).toBe("Glasgow Physiotherapist");
   });
 });
+
+describe("pageLabel for masked private links", () => {
+  it("names the page without a code", () => {
+    expect(pageLabel("/pay")).toBe("Payment");
+    expect(pageLabel("/book/receipt")).toBe("Booking Receipt");
+  });
+});

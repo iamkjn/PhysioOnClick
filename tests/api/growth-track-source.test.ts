@@ -93,3 +93,16 @@ describe("POST /api/growth/track Meta's own link checks", () => {
     expect(addMock).toHaveBeenCalledTimes(1);
   });
 });
+
+describe("POST /api/growth/track private links", () => {
+  beforeEach(() => {
+    resetRateLimitMemory();
+    addMock.mockClear();
+    cfMock.value = undefined;
+  });
+
+  it("never stores a payment or receipt code, even from an older cached page", async () => {
+    await POST(req({ ...base, path: "/pay/af911369026f49f88069ee6901e9e15e", referrer: "/book/receipt/cs_live_abc123" }));
+    expect(addMock.mock.calls[0][0]).toMatchObject({ path: "/pay", referrer: "/book/receipt" });
+  });
+});

@@ -1,5 +1,6 @@
 "use client";
 
+import { maskPrivatePath } from "@/lib/private-paths";
 import { classifyTrafficSource, type TrafficSource } from "@/lib/traffic-source";
 
 export type GrowthEventName =
@@ -106,9 +107,9 @@ export function currentVisitSource(): TrafficSource {
 function cleanPath(path: string) {
   if (!path) return "/";
   try {
-    return new URL(path, window.location.origin).pathname || "/";
+    return maskPrivatePath(new URL(path, window.location.origin).pathname || "/");
   } catch {
-    return path.split("?")[0]?.slice(0, 160) || "/";
+    return maskPrivatePath(path.split("?")[0] ?? "").slice(0, 160) || "/";
   }
 }
 

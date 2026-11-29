@@ -12,6 +12,7 @@ import { AdminSignIn } from "@/components/admin-sign-in";
 import { SkeletonRow, SkeletonStatGrid } from "@/components/skeleton";
 import { AdminGrowthDayPicker, dayPhrase, useGrowthDay } from "@/components/admin-growth-day-picker";
 import { isExercisePage, isOtherCountryVisit, isUkVisit } from "@/lib/growth-breakdown";
+import { withMaskedPaths } from "@/lib/private-paths";
 import { contactEventTitle } from "@/lib/growth-event-labels";
 import { londonDayRange } from "@/lib/growth-day";
 import { eventSourceLabel } from "@/lib/traffic-source";
@@ -201,7 +202,8 @@ function countryDisplay(event: GrowthEvent) {
 function pageLabel(path: string) {
   const segments = path.split("/").filter(Boolean);
   if (!segments.length) return "Home";
-  if (segments[0] === "book") return "Booking";
+  if (segments[0] === "pay") return "Payment";
+  if (segments[0] === "book") return segments[1] === "receipt" ? "Receipt" : "Booking";
   if (segments[0] === "pricing") return "Pricing";
   if (segments[0] === "services") return segments[1] ? `Service: ${formatLabel(segments[1])}` : "Services";
   if (segments[0] === "exercises") {
@@ -358,7 +360,7 @@ function AdminGrowthMetric({ metric, initialDay }: { metric: string; initialDay?
           ),
         );
         if (cancelled) return;
-        setLoaded({ day, events: snap.docs.map((doc) => ({ id: doc.id, ...(doc.data() as Omit<GrowthEvent, "id">) })) });
+        setLoaded({ day, events: snap.docs.map((doc) => withMaskedPaths({ id: doc.id, ...(doc.data() as Omit<GrowthEvent, "id">) })) });
         setError("");
       } catch {
         if (cancelled) return;

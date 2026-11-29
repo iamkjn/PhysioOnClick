@@ -2,6 +2,7 @@ import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { NextResponse } from "next/server";
 
 import { FieldValue, getAdminDb } from "@/lib/firebase-admin";
+import { maskPrivatePath } from "@/lib/private-paths";
 import { clientIp, isRateLimited } from "@/lib/rate-limit";
 import { classifyTrafficSource, cleanChannel, cleanReferrerHost } from "@/lib/traffic-source";
 import { cleanVisitorArea } from "@/lib/visitor-area";
@@ -88,7 +89,7 @@ function cleanPath(value: unknown) {
   const raw = cleanString(value, 220);
   if (!raw) return "/";
   if (!raw.startsWith("/")) return "/";
-  return raw.split("?")[0]?.slice(0, 180) || "/";
+  return maskPrivatePath(raw.split("?")[0] ?? "").slice(0, 180) || "/";
 }
 
 function cleanSessionId(value: unknown) {

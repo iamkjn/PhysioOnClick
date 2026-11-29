@@ -9,6 +9,7 @@ import { db } from "@/lib/firebase";
 import { SkeletonStatGrid } from "@/components/skeleton";
 import { AdminGrowthDayPicker, dayPhrase, useGrowthDay } from "@/components/admin-growth-day-picker";
 import { pageBreakdown, splitVisitors } from "@/lib/growth-breakdown";
+import { withMaskedPaths } from "@/lib/private-paths";
 import { contactEventTitle } from "@/lib/growth-event-labels";
 import { londonDayRange } from "@/lib/growth-day";
 import { channelLabel, eventChannel, eventSourceLabel } from "@/lib/traffic-source";
@@ -78,6 +79,7 @@ function stringParam(event: GrowthEvent, key: string) {
 export function pageLabel(path: string) {
   const segments = path.split("/").filter(Boolean);
   if (!segments.length) return "Home";
+  if (segments[0] === "pay") return "Payment";
   if (segments[0] === "book") {
     if (segments[1] === "success") return "Booking Success";
     if (segments[1] === "receipt") return "Booking Receipt";
@@ -191,7 +193,7 @@ export function AdminGrowthDashboard() {
     return onSnapshot(
       q,
       (snapshot) => {
-        setLoaded({ day, events: snapshot.docs.map((doc) => ({ id: doc.id, ...(doc.data() as Omit<GrowthEvent, "id">) })) });
+        setLoaded({ day, events: snapshot.docs.map((doc) => withMaskedPaths({ id: doc.id, ...(doc.data() as Omit<GrowthEvent, "id">) })) });
         setError("");
       },
       () => {
