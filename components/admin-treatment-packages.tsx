@@ -3,7 +3,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { CalendarCheck, CalendarPlus, Copy, Link2, Mail, Package, Pencil, Plus } from "lucide-react";
-import { auth } from "@/lib/firebase";
+import { adminFetch } from "@/lib/admin-fetch";
 import { formatPounds } from "@/lib/home-visit-pricing";
 import {
   PAYMENT_STATUS_LABEL,
@@ -25,6 +25,8 @@ interface Props {
   onVisitRecorded?: () => void;
   /** Reports the loaded packages (admin summary: planned visits, amount due). */
   onPackagesChange?: (packages: TreatmentPackage[]) => void;
+  /** Bumped when a package changes elsewhere on the record. */
+  refreshKey?: number;
 }
 
 type FormState = {
@@ -49,18 +51,6 @@ const EMPTY_FORM: FormState = {
   notes: "",
 };
 
-async function adminFetch(path: string, init?: RequestInit) {
-  const token = await auth?.currentUser?.getIdToken().catch(() => null);
-  if (!token) throw new Error("You're signed out. Sign in again.");
-  const res = await fetch(path, {
-    ...init,
-    headers: { ...(init?.headers ?? {}), Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-  });
-  const json = (await res.json().catch(() => ({}))) as Record<string, unknown>;
-  if (!res.ok) throw new Error(typeof json.error === "string" ? json.error : "Something went wrong.");
-  return json;
-}
-
 function toForm(p: TreatmentPackage): FormState {
   return {
     title: p.title,
@@ -82,7 +72,7 @@ function suggestion(form: FormState): number {
   });
 }
 
-export function AdminTreatmentPackages({ patientUid, personId, patientName, onVisitRecorded, onPackagesChange }: Props) {
+export function AdminTreatmentPackages({ patientUid, personId, patientName, onVisitRecorded, onPackagesChange, refreshKey = 0 }: Props) {
   const toast = useToast();
   const [packages, setPackages] = useState<TreatmentPackage[] | null>(null);
   const [loadError, setLoadError] = useState(false);
@@ -115,6 +105,10 @@ export function AdminTreatmentPackages({ patientUid, personId, patientName, onVi
     setRecording(null);
     void load();
   }, [load]);
+
+  useEffect(() => {
+    if (refreshKey) void load();
+  }, [refreshKey, load]);
 
   async function run(key: string, fn: () => Promise<void>) {
     setBusy(key);
@@ -243,8 +237,14 @@ export function AdminTreatmentPackages({ patientUid, personId, patientName, onVi
                     </div>
 
                     <div className="admin-package-card__stats">
-                      <span><strong>{p.usedSessions}</strong> of {p.totalSessions} done</span>
-                      <span><strong>{p.remainingSessions}</strong> remaining</span>
+                      {p.chargeOnly ? (
+                        <span>Payment only</span>
+                      ) : (
+                        <>
+                          <span><strong>{p.usedSessions}</strong> of {p.totalSessions} done</span>
+                          <span><strong>{p.remainingSessions}</strong> remaining</span>
+                        </>
+                      )}
                       <span><strong>{p.pricePence ? formatPounds(p.pricePence) : "No charge"}</strong></span>
                       <span className={`admin-package-pay admin-package-pay--${p.paymentStatus}`}>
                         {p.paidMethod === "no-charge" ? "No charge" : PAYMENT_STATUS_LABEL[p.paymentStatus]}
@@ -300,14 +300,16 @@ export function AdminTreatmentPackages({ patientUid, personId, patientName, onVi
                       />
                     ) : (
                       <div className="admin-package-card__actions">
-                        <button
-                          type="button"
-                          className="button small primary"
-                          disabled={p.remainingSessions <= 0}
-                          onClick={() => setRecording(p.id)}
-                        >
-                          <CalendarCheck aria-hidden="true" /> {p.remainingSessions <= 0 ? "All sessions recorded" : "Record visit done"}
-                        </button>
+                        {!p.chargeOnly && (
+                          <button
+                            type="button"
+                            className="button small primary"
+                            disabled={p.remainingSessions <= 0}
+                            onClick={() => setRecording(p.id)}
+                          >
+                            <CalendarCheck aria-hidden="true" /> {p.remainingSessions <= 0 ? "All sessions recorded" : "Record visit done"}
+                          </button>
+                        )}
                         {p.remainingSessions > 0 && (
                           <button type="button" className="button small secondary" onClick={() => setPlanning(p.id)}>
                             <CalendarPlus aria-hidden="true" /> Plan a visit date

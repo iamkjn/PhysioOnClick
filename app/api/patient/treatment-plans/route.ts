@@ -21,6 +21,7 @@ export async function GET(request: Request) {
       id: p.id,
       title: p.title,
       visitType: p.visitType,
+      chargeOnly: p.chargeOnly,
       totalSessions: p.totalSessions,
       usedSessions: p.usedSessions,
       datesLine: formatDateRange(p.startDate, p.endDate),

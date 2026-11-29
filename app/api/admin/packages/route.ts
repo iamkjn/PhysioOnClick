@@ -60,6 +60,9 @@ export async function POST(request: Request) {
     patientName = String(dep.data()?.name ?? patientName);
   }
 
+  // A charge only collects money: it has no visits to count or record.
+  const chargeOnly = body.chargeOnly === true;
+
   const ref = await db.collection("sessionPackages").add({
     ownerUid: uid,
     patientId: personId,
@@ -67,8 +70,9 @@ export async function POST(request: Request) {
     email: typeof patient.email === "string" ? patient.email : "",
     ...fields,
     usedSessions: 0,
-    remainingSessions: fields.totalSessions,
-    status: "active",
+    remainingSessions: chargeOnly ? 0 : fields.totalSessions,
+    status: chargeOnly ? "complete" : "active",
+    ...(chargeOnly ? { chargeOnly: true } : {}),
     manual: true,
     paymentStatus: (fields.pricePence ?? 0) > 0 ? "unpaid" : "paid",
     ...((fields.pricePence ?? 0) > 0 ? {} : { paidMethod: "no-charge" }),

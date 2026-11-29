@@ -95,7 +95,12 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     const patientName = String(data.patientName || patient.displayName || "");
     const contact = readCarerContact(patient);
     const recipients: { email: string; name: string; patientName?: string }[] = [];
-    if (patientEmail) recipients.push({ email: patientEmail, name: firstName(patientName) });
+    // For a family member's plan the account holder is greeted, not the patient.
+    const holderName = String(patient.displayName || patientName);
+    const forFamily = Boolean(data.patientId) && data.patientId !== data.ownerUid;
+    if (patientEmail) {
+      recipients.push({ email: patientEmail, name: firstName(holderName), patientName: forFamily ? patientName : undefined });
+    }
     for (const email of readCarerEmails(patient)) {
       if (email === patientEmail) continue;
       const name = contact && contact.email === email ? firstName(contact.name) : "";

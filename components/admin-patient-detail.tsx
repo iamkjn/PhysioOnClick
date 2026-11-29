@@ -29,6 +29,7 @@ import { AdminExerciseAssigner } from "@/components/admin-exercise-assigner";
 import { AdminAssessmentReview } from "@/components/admin-assessment-review";
 import { AdminPatientDocuments } from "@/components/admin-patient-documents";
 import { AdminPrintPlanButton } from "@/components/admin-print-plan-button";
+import { AdminPaymentLink } from "@/components/admin-payment-link";
 import { AdminTreatmentPackages } from "@/components/admin-treatment-packages";
 import { formatPounds } from "@/lib/home-visit-pricing";
 import { isPhysioManagedAccount, type TreatmentPackage } from "@/lib/treatment-packages";
@@ -152,6 +153,7 @@ export function AdminPatientDetail({ patientUid, initialPersonId }: Props) {
   // Physio-arranged packages (admin-created accounts only), reported up by
   // AdminTreatmentPackages: remaining visits count as upcoming, and the
   // amount / payment status shows in the summary.
+  const [packagesVersion, setPackagesVersion] = useState(0);
   const [managedPackages, setManagedPackages] = useState<TreatmentPackage[]>([]);
 
   useEffect(() => {
@@ -403,6 +405,15 @@ export function AdminPatientDetail({ patientUid, initialPersonId }: Props) {
         </div>
       </section>
 
+      <AdminPaymentLink
+        patientUid={patientUid}
+        personId={person.id}
+        patientName={activePersonName}
+        holderName={patient.displayName}
+        holderPhone={patient.phoneNumber}
+        onChanged={() => setPackagesVersion((v) => v + 1)}
+      />
+
       <section className="admin-patient-kpis" aria-label="Patient summary">
         <div className="admin-patient-kpi">
           <CalendarDays aria-hidden="true" />
@@ -529,6 +540,7 @@ export function AdminPatientDetail({ patientUid, initialPersonId }: Props) {
           patientName={activePersonName}
           onVisitRecorded={() => setBookingsVersion((v) => v + 1)}
           onPackagesChange={setManagedPackages}
+          refreshKey={packagesVersion}
         />
       ) : null}
 

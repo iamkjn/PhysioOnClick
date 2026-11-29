@@ -26,7 +26,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   const used = Number(data.usedSessions ?? 0);
   const update: Record<string, unknown> = { ...fields, updatedAt: FieldValue.serverTimestamp() };
 
-  if (fields.totalSessions !== undefined) {
+  if (fields.totalSessions !== undefined && data.chargeOnly !== true) {
     if (fields.totalSessions < used) {
       return NextResponse.json({ error: `${used} sessions are already recorded.` }, { status: 400 });
     }

@@ -45,6 +45,8 @@ export interface TreatmentPackage {
   paidMethod: string;
   notes: string;
   patientId: string;
+  /** Only collects money: no visits to count or record. */
+  chargeOnly: boolean;
 }
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -160,6 +162,7 @@ export function readTreatmentPackage(id: string, data: Record<string, unknown>):
     paidMethod: str("paidMethod"),
     notes: str("notes"),
     patientId: str("patientId"),
+    chargeOnly: data.chargeOnly === true,
   };
 }
 

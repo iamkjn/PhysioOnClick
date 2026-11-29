@@ -18619,3 +18619,14 @@ body:has(.cookie-consent) .quick-chat {
 @media (max-width: 800px) { .location-about { grid-template-columns: 1fr; } .location-features { grid-template-columns: repeat(2, 1fr); } }
 @media (prefers-reduced-motion: reduce) { .location-card { transition: none; } .location-card:hover { transform: none; } }
 .location-banner-text h1 { text-wrap: balance; }
+
+/* Admin patient record: payment link button and panel */
+.admin-pay { display: grid; gap: var(--space-3); justify-items: start; }
+.admin-pay__toggle { display: inline-flex; align-items: center; gap: 0.35rem; }
+.admin-pay__toggle svg { width: 15px; height: 15px; }
+.admin-pay__panel { justify-self: stretch; gap: var(--space-4); }
+.admin-pay__item { display: grid; gap: var(--space-3); justify-items: start; }
+.admin-pay__item p, .admin-pay__done { margin: 0; }
+.admin-pay__item code { overflow-wrap: anywhere; font-size: var(--text-sm); }
+.admin-pay__paid { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); font-size: var(--text-sm); }
+.admin-pay__paid .input { width: auto; }

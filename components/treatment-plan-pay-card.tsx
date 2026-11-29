@@ -11,6 +11,7 @@ type Plan = {
   visitType: "home" | "video";
   totalSessions: number;
   usedSessions: number;
+  chargeOnly?: boolean;
   datesLine: string;
   amountPence: number;
   paid: boolean;
@@ -94,12 +95,13 @@ export function TreatmentPlanPayCard({ ownerUid, returnPath }: Props) {
         return (
           <article key={plan.id} className={`plan-pay__card${plan.paid ? " is-paid" : ""}`}>
             <div className="plan-pay__info">
-              <span className="plan-pay__eyebrow">Your treatment plan</span>
+              <span className="plan-pay__eyebrow">{plan.chargeOnly ? "Payment due" : "Your treatment plan"}</span>
               <h3>{plan.title}</h3>
               <p>
                 {plan.totalSessions} {kind}
                 {plan.totalSessions === 1 ? "" : "s"}
-                {plan.datesLine ? ` · ${plan.datesLine}` : ""} · {plan.usedSessions} done
+                {plan.datesLine ? ` · ${plan.datesLine}` : ""}
+                {plan.chargeOnly ? "" : ` · ${plan.usedSessions} done`}
               </p>
             </div>
             <div className="plan-pay__total">
