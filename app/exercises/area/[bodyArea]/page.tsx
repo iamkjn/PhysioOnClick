@@ -17,6 +17,7 @@ import { ExerciseCard } from "@/components/exercise-library/exercise-card";
 import { ExerciseSafetyNote } from "@/components/exercise-library/exercise-safety-note";
 import { TrackedBookLink } from "@/components/tracked-book-link";
 import { TrackView } from "@/components/track-view";
+import { shareDefaults } from "@/lib/share-meta";
 
 // One statically-exported page per curated body area. Same reasoning as the
 // exercise and condition detail routes: without force-static the Worker re-runs
@@ -72,6 +73,7 @@ export async function generateMetadata({
     // "Alternative page with proper canonical tag".
     alternates: { canonical: path },
     openGraph: {
+      ...shareDefaults,
       type: "website",
       title,
       description,

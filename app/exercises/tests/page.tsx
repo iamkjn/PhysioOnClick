@@ -7,6 +7,7 @@ import type { SelfTest } from "@/lib/exercise-library";
 import { breadcrumbs } from "@/lib/structured-data";
 import { TrackedBookLink } from "@/components/tracked-book-link";
 import { TrackView } from "@/components/track-view";
+import { shareDefaults } from "@/lib/share-meta";
 
 // The self-check index is one static page: it reads only the static records, so
 // without force-static the Worker would re-run every lookup per request.
@@ -24,6 +25,7 @@ export function generateMetadata(): Metadata {
     description: DESCRIPTION,
     alternates: { canonical: "/exercises/tests" },
     openGraph: {
+      ...shareDefaults,
       type: "website",
       title,
       description: DESCRIPTION,

@@ -5,6 +5,7 @@ import { EXERCISE_LIBRARY_REVIEWED_ON } from "@/lib/exercise-library";
 import { invoiceIssuer } from "@/lib/site-data";
 import { ByLine } from "@/components/exercise-library/by-line";
 import { TrackedBookLink } from "@/components/tracked-book-link";
+import { shareDefaults } from "@/lib/share-meta";
 
 // A single static methodology page. Same force-static reasoning as the rest of
 // the library; no params, so no generateStaticParams. Deliberately no
@@ -20,6 +21,7 @@ export const metadata: Metadata = {
   description: DESCRIPTION,
   alternates: { canonical: "/exercises/how-we-make-this" },
   openGraph: {
+    ...shareDefaults,
     type: "website",
     title: TITLE,
     description: DESCRIPTION,

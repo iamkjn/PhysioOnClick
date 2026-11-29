@@ -20,6 +20,7 @@ import { ByLine } from "@/components/exercise-library/by-line";
 import { FaqAccordion } from "@/components/exercise-library/faq-accordion";
 import { InlineText } from "@/components/inline-text";
 import { TrackedBookLink } from "@/components/tracked-book-link";
+import { shareDefaults } from "@/lib/share-meta";
 
 // Statically generated per condition. Deliberately no `dynamicParams = false` -
 // on OpenNext that 404s every path on deploy (known repo hazard).
@@ -57,6 +58,7 @@ export async function generateMetadata({
     description: page.seoDescription,
     alternates: { canonical: url },
     openGraph: {
+      ...shareDefaults,
       type: "website",
       title: page.seoTitle,
       description: page.seoDescription,

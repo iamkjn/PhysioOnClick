@@ -15,6 +15,7 @@ import { founder } from "@/lib/site-data";
 import { breadcrumbs, practiceRef } from "@/lib/structured-data";
 import { curatedReviewsForServicesOverview } from "@/lib/trustpilot-curated";
 import { VISIT_REQUEST_PATH } from "@/lib/visit-request";
+import { shareDefaults } from "@/lib/share-meta";
 
 // One page per town we visit (data and the rules for adding a town live in
 // lib/home-visit-towns.ts). Prices, hours and the signed-off clearance
@@ -45,7 +46,7 @@ export async function generateMetadata({
     title,
     description,
     alternates: { canonical: homeVisitTownPath(town.slug) },
-    openGraph: { type: "website", title, description, url: homeVisitTownPath(town.slug) },
+    openGraph: { ...shareDefaults, type: "website", title, description, url: homeVisitTownPath(town.slug) },
   };
 }
 

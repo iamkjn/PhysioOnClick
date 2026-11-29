@@ -27,6 +27,7 @@ import { QuickChatCard } from "@/components/exercise-library/quick-chat-card";
 import { SavedPlanList } from "@/components/exercise-library/saved-plan-list";
 import { TrackedBookLink } from "@/components/tracked-book-link";
 import { TrackView } from "@/components/track-view";
+import { shareDefaults } from "@/lib/share-meta";
 
 // The library index is one static page: it reads only the static catalogue, so
 // without force-static the Worker would re-run every lookup per request.
@@ -44,6 +45,7 @@ export function generateMetadata(): Metadata {
     description: DESCRIPTION,
     alternates: { canonical: "/exercises" },
     openGraph: {
+      ...shareDefaults,
       type: "website",
       title,
       description: DESCRIPTION,

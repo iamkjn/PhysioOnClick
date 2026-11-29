@@ -26,6 +26,7 @@ import { TrackGrowthView } from "@/components/track-view";
 import { TrackedBookLink } from "@/components/tracked-book-link";
 import { VISIT_REQUEST_PATH } from "@/lib/visit-request";
 import { TrackedContentLink } from "@/components/tracked-content-link";
+import { shareDefaults } from "@/lib/share-meta";
 
 // Same reasoning as /blog/[slug]: build the six service pages once so the
 // route never re-runs the (static) content lookup per-request.
@@ -54,6 +55,7 @@ export async function generateMetadata({
     description,
     alternates: { canonical: `/services/${slug}` },
     openGraph: {
+      ...shareDefaults,
       type: "website",
       title: service.seoTitle,
       description,

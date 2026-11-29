@@ -18,6 +18,7 @@ import { PRACTICE_PHONE, PRACTICE_PHONE_HREF } from "@/lib/practice-contact";
 import { breadcrumbs, practiceRef } from "@/lib/structured-data";
 import { curatedReviewsForServicesOverview } from "@/lib/trustpilot-curated";
 import { VISIT_REQUEST_PATH } from "@/lib/visit-request";
+import { shareDefaults } from "@/lib/share-meta";
 
 // Statically generated per area. Deliberately no `dynamicParams = false` -
 // on OpenNext that 404s every path on deploy (known repo hazard).
@@ -69,7 +70,7 @@ export async function generateMetadata({ params }: { params: Promise<{ area: str
     title,
     description,
     alternates: { canonical: locationAreaPath(area.slug) },
-    openGraph: { type: "website", title, description, url: locationAreaPath(area.slug) },
+    openGraph: { ...shareDefaults, type: "website", title, description, url: locationAreaPath(area.slug) },
   };
 }
 
