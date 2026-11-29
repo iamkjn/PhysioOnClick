@@ -86,6 +86,14 @@ export default function AboutPage() {
           Learn more about {founder.name}, the clinical background behind PhysioOnClick and the specialist areas that
           shape every treatment plan.
         </p>
+        <div className="button-row">
+          <Link className="button primary" href="/request-visit">
+            Ask us to call you
+          </Link>
+          <Link className="button secondary" href="/book">
+            Book Assessment
+          </Link>
+        </div>
       </section>
 
       <Reveal direction="up">
@@ -107,14 +115,6 @@ export default function AboutPage() {
                 {item}
               </span>
             ))}
-          </div>
-          <div className="button-row">
-            <Link className="button primary" href="/book">
-              Book Assessment
-            </Link>
-            <Link className="button secondary" href="/services">
-              Explore Services
-            </Link>
           </div>
         </article>
 

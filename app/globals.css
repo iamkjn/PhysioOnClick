@@ -1672,6 +1672,11 @@ p {
   text-wrap: pretty;
 }
 
+.about-page-hero .button-row {
+  justify-content: center;
+  margin-top: var(--space-4);
+}
+
 .about-page-hero h1 {
   max-width: 24ch;
   margin-left: auto;
