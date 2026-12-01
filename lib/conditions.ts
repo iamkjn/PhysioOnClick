@@ -18,6 +18,8 @@
  * characters only (enforced by tests/lib/conditions.test.ts).
  */
 
+import { exercises } from "@/lib/exercises";
+
 export type ConditionStage = {
   stage: string;
   blurb: string;
@@ -1950,3 +1952,19 @@ export const conditions: Condition[] = [
     reviewedOn: REVIEWED_ON,
   },
 ];
+
+// 2026-11-24 expansion hub links. A link is added only when its exercise is in
+// `exercises`, so a draft never shows on a prod hub and sign-off turns the
+// link on without another edit. Appended last in the stage.
+const EXPANSION_HUB_LINKS: [condition: string, stage: string, exercise: string][] = [
+  ["frozen-shoulder", "Restore range", "assisted-shoulder-external-rotation-stick"],
+  ["low-back-pain", "Settle the flare", "supine-knee-rolls"],
+  ["after-knee-replacement", "First days and weeks", "heel-prop-knee-extension"],
+];
+const servedSlugs = new Set(exercises.map((e) => e.slug));
+for (const [condition, stage, slug] of EXPANSION_HUB_LINKS) {
+  if (!servedSlugs.has(slug)) continue;
+  const target = conditions.find((c) => c.slug === condition)?.program.find((s) => s.stage === stage);
+  if (!target) throw new Error(`no stage "${stage}" on ${condition}`);
+  target.exerciseSlugs.push(slug);
+}

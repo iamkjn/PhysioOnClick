@@ -103,6 +103,7 @@ const MUSCLE_TABLE = {
   brachioradialis: { label: "Brachioradialis", plain: "thumb side of your forearm, helping bend your elbow", source: "base", parts: [/brachioradialis/i], view: "front" },
   triceps: { label: "Triceps", plain: "back of your upper arm", source: "base", parts: [/triceps brachii/i], view: "back" },
   "wrist-extensors": { label: "Wrist extensors", plain: "top of your forearm, bending your wrist back", source: "base", parts: [/extensor carpi (radialis longus|radialis brevis|ulnaris)/i], view: "back" },
+  "thumb-extensors": { label: "Thumb extensors", plain: "the muscles from your forearm that straighten your thumb and move it away from your fingers", source: "base", parts: [/extensor pollicis (longus|brevis)/i], view: "back" },
   "finger-extensors": {
     label: "Finger and thumb extensors",
     plain: "top of your forearm and back of your hand, straightening your fingers and thumb",

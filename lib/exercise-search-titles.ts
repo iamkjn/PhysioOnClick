@@ -4,6 +4,8 @@
 // "ankle pumps after surgery", "banded terminal knee extension". The catalogue
 // title (H1, cards) is untouched; only <title> and the schema name use these.
 // Re-pull GSC queries before adding to or changing this list.
+import { exercises } from "@/lib/exercises";
+
 export const EXERCISE_SEARCH_TITLES: Record<string, string> = {
   "spanish-squat": "Spanish Squat Hold (Isometric)",
   "quad-sets": "Quad Sets Exercise",
@@ -26,6 +28,25 @@ export const EXERCISE_SEARCH_TITLES: Record<string, string> = {
   "terminal-knee-extension-band": "Banded Terminal Knee Extension",
   "scapular-retraction-band-row": "Banded Scapular Retraction",
 };
+
+// 2026-11-24 expansion: not yet in Search Console, so these use the common
+// name for each movement. Keyed in only once the record is in `exercises`
+// (drafts are dev-only), so nothing here reaches prod before sign-off.
+const NEW_EXERCISE_SEARCH_TITLES: Record<string, string> = {
+  "assisted-shoulder-external-rotation-stick": "Shoulder External Rotation with Stick",
+  "wrist-radial-ulnar-deviation": "Wrist Radial and Ulnar Deviation",
+  "thumb-extension-table": "Thumb Extension Exercise",
+  "isolated-finger-dip-flexion-extension": "DIP Joint Blocking Exercise",
+  "piriformis-crossed-leg-stretch": "Seated Piriformis Stretch",
+  "standing-adductor-stretch": "Standing Adductor (Groin) Stretch",
+  "supine-knee-rolls": "Knee Rolls (Lower Trunk Rotation)",
+  "standing-trunk-side-flexion": "Standing Side Bend Exercise",
+  "heel-prop-knee-extension": "Heel Props for Knee Extension",
+  "jaw-lateral-movement": "Side-to-Side Jaw Exercise",
+};
+for (const { slug } of exercises) {
+  if (slug in NEW_EXERCISE_SEARCH_TITLES) EXERCISE_SEARCH_TITLES[slug] = NEW_EXERCISE_SEARCH_TITLES[slug];
+}
 
 /** The name to lead the search title with: the searched phrasing when we
  *  have it, else the catalogue title (+ "Exercise" for short bare names). */

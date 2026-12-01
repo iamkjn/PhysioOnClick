@@ -3,6 +3,7 @@
 // muscle group lights (the practice owner requires every lit structure to be
 // exactly the structure named). Change it, or the patterns in
 // lib/exercise-anatomy/muscles.ts that feed it, only with clinical sign-off.
+// "thumb-extensors" (ex-196) approved with that exercise on 2026-12-01.
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";

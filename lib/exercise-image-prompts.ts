@@ -233,6 +233,17 @@ export const exerciseImagePrompts: Record<string, string> = {
   "ex-191": "a seated person with hands lightly behind the head taking the elbows back to open the chest, the chest muscles highlighted",
   "ex-192": "a seated person with hooked fingers in front of the chest and elbows out, pulling the hands apart, the shoulder muscles highlighted",
   "ex-193": "a seated person with one fist stacked on the other in front of the chest, pressing them together, the chest and shoulder muscles highlighted",
+  // 2026-11-24 expansion: describe the supplied illustrations (ex-201 v2).
+  "ex-194": "a seated person turning one shoulder outwards with a stick pushed by the other hand, elbows close to the sides",
+  "ex-195": "two overhead views of a hand and forearm flat, bent towards the thumb side and the little finger side",
+  "ex-196": "a hand palm down on a table with the thumb moved out to the side",
+  "ex-197": "one hand supporting a finger just below the end joint while only the fingertip bends",
+  "ex-198": "a person sitting on a mat with one leg straight and the other crossed over it, hugging the bent knee, the buttock highlighted",
+  "ex-199": "a person with feet wide and hands on a table shifting to one side, the opposite inner thigh highlighted",
+  "ex-200": "a person lying on their back with knees bent rolling both knees to one side, shoulders down",
+  "ex-201": "a person standing and bending the trunk to one side",
+  "ex-202": "a person lying with a rolled towel under the heel so the knee rests straight",
+  "ex-203": "a close-up face with the lower jaw moved slightly to one side",
 
   // Face (adapt the suffix mentally: close-up, both sides shown, no movement arrow)
   "face-smile": "close-up medical illustration of a face gently raising both corners of the mouth into a smile, both sides shown for symmetry, the muscles around the mouth and cheeks working",
@@ -471,6 +482,17 @@ export const uploadedImageIds: ReadonlySet<string> = new Set<string>([
   "ex-191",
   "ex-192",
   "ex-193",
+  // 2026-11-24 expansion, via scripts/upload-exercise-images-expansion-2026-11-24.ts.
+  "ex-194",
+  "ex-195",
+  "ex-196",
+  "ex-197",
+  "ex-198",
+  "ex-199",
+  "ex-200",
+  "ex-201",
+  "ex-202",
+  "ex-203",
 ]);
 
 export function hasUploadedImage(id: string): boolean {

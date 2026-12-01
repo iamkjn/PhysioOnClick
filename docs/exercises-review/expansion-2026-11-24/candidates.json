@@ -1,0 +1,135 @@
+{
+  "reviewDate": "2026-11-24",
+  "status": "research-shortlist-needs-clinical-review-not-importable",
+  "scope": "New exercise candidates; no production records, patient plans or website content changed.",
+  "baseline": {
+    "liveUrl": "https://physioonclick.co.uk/exercises",
+    "liveExerciseCount": 194,
+    "localExerciseCount": 174,
+    "previousProposalCount": 16,
+    "method": "Read the public page's 194 embedded exercise records, including steps and aliases; compare with lib/exercises.ts and the 22 November proposal pack. Compare movement and purpose as well as slug. Public catalogue only; unpublished private admin drafts were not inspected.",
+    "warning": "The local checkout is behind the live catalogue. Reconcile with the deployed source before implementing. Previous proposal slugs differ from several published slugs; never import the old pack blindly."
+  },
+  "candidates": [
+    {
+      "slug": "assisted-shoulder-external-rotation-stick",
+      "title": "Assisted shoulder external rotation with a stick",
+      "category": "Shoulder",
+      "purpose": "Assisted shoulder rotation mobility",
+      "closestExisting": ["shoulder-external-rotation-band", "passive-shoulder-flexion-assisted"],
+      "distinction": "The other arm assists rotation range; the existing rotation record resists movement for strengthening, while assisted flexion lifts the arm in a different plane.",
+      "clinicalReview": "Check instability, recent surgery and permitted external rotation range. No forced end-range stretching.",
+      "source": "https://www.leedsth.nhs.uk/patients/resources/shoulder-exercises/"
+    },
+    {
+      "slug": "wrist-radial-ulnar-deviation",
+      "title": "Wrist side-to-side movement",
+      "category": "Wrist and hand",
+      "aliases": ["radial and ulnar deviation"],
+      "purpose": "Wrist mobility in the side-to-side plane",
+      "closestExisting": ["forearm-pronation-supination", "wrist-extension-isotonic"],
+      "distinction": "Moves the wrist towards thumb and little-finger sides; not forearm rotation or wrist bending up and down. Keep both directions in one record.",
+      "clinicalReview": "Respect fracture, ligament-repair and immobilisation restrictions.",
+      "source": "https://www.cuh.nhs.uk/patient-information/hand-therapy-active-wrist-exercises/"
+    },
+    {
+      "slug": "thumb-extension-table",
+      "title": "Thumb extension on a table",
+      "category": "Wrist and hand",
+      "purpose": "Thumb movement away from the fingers in the plane of the palm",
+      "closestExisting": ["thumb-palmar-abduction", "thumb-opposition"],
+      "distinction": "Different movement plane from lifting the thumb away from the palm, and different from touching fingertips. Clinical illustration must make the plane unambiguous.",
+      "clinicalReview": "Hand therapist to verify terminology and movement; respect tendon repair restrictions and painful inflammation.",
+      "source": "https://www.uhsussex.nhs.uk/resources/range-of-movement-exercises-if-you-have-osteoarthritis-of-the-hand/"
+    },
+    {
+      "slug": "isolated-finger-dip-flexion-extension",
+      "title": "Isolated fingertip joint bending",
+      "category": "Wrist and hand",
+      "aliases": ["DIP blocking exercise"],
+      "purpose": "Isolated distal finger-joint mobility",
+      "closestExisting": ["tendon-glide-exercises"],
+      "distinction": "Stabilises the middle joint to isolate the fingertip joint; existing tendon glides use whole-hand shapes. Do not duplicate each finger as a new record.",
+      "clinicalReview": "Hand-therapy prescription required after tendon injury or repair; not a generic early post-operative exercise.",
+      "source": "https://www.cuh.nhs.uk/patient-information/hand-therapy-active-finger-exercises/"
+    },
+    {
+      "slug": "piriformis-crossed-leg-stretch",
+      "title": "Crossed-leg buttock stretch",
+      "category": "Hip and groin",
+      "aliases": ["piriformis stretch"],
+      "purpose": "Posterior hip flexibility",
+      "closestExisting": ["standing-hip-flexor-stretch", "lumbar-flexion-in-lying"],
+      "distinction": "Uses a crossed-leg position to target the buttock region rather than front-of-hip stretching or a straight knee-to-chest lumbar movement.",
+      "clinicalReview": "Check hip replacement precautions and nerve symptoms. Do not claim that all sciatica is piriformis-related.",
+      "source": "https://www.cuh.nhs.uk/patient-information/stretches-for-the-hip/"
+    },
+    {
+      "slug": "standing-adductor-stretch",
+      "title": "Standing inner-thigh stretch",
+      "category": "Hip and groin",
+      "aliases": ["adductor stretch", "side-lunge groin stretch"],
+      "purpose": "Inner-thigh flexibility",
+      "closestExisting": ["adductor-squeeze", "copenhagen-adductor", "split-squat"],
+      "distinction": "A supported lateral weight shift to stretch the opposite inner thigh, rather than an adductor strength hold or forward split-squat repetition.",
+      "clinicalReview": "Assess acute groin injury and hip restrictions; use stable support and an appropriate range.",
+      "source": "https://www.cuh.nhs.uk/patient-information/stretches-for-the-hip/"
+    },
+    {
+      "slug": "supine-knee-rolls",
+      "title": "Lying knee rolls",
+      "category": "Lower back",
+      "aliases": ["lower trunk rotation"],
+      "purpose": "Gentle lower-trunk rotational mobility",
+      "closestExisting": ["trunk-rotation-in-sitting", "thoracic-rotation-open-book", "segmental-rolling"],
+      "distinction": "The knees and pelvis rotate while the shoulders remain supported; seated trunk rotation and open-book rotate the upper trunk, while rolling records practise whole-body turning.",
+      "clinicalReview": "Check spinal or abdominal surgery restrictions and symptom response.",
+      "source": "https://www.nhsinform.scot/illnesses-and-conditions/muscle-bone-and-joints/neck-and-back-problems-and-conditions/exercises-for-back-pain"
+    },
+    {
+      "slug": "standing-trunk-side-flexion",
+      "title": "Standing trunk side bend",
+      "category": "Lower back",
+      "purpose": "Trunk movement in the side-bending plane",
+      "closestExisting": ["standing-extension", "neck-side-flexion-stretch", "trunk-rotation-in-sitting"],
+      "distinction": "Side bends the trunk, rather than extending the back, stretching the neck or rotating. Not a directional lumbar side-glide correction.",
+      "clinicalReview": "Clinician to select range and suitability, especially with spinal fragility or radiating symptoms.",
+      "source": "https://elht.nhs.uk/services/integrated-msk-pain-and-rheumatology-service/patient-information/exercises/spinal-exercises"
+    },
+    {
+      "slug": "heel-prop-knee-extension",
+      "title": "Supported heel-prop knee straightening",
+      "category": "Knee",
+      "purpose": "Passive knee extension mobility",
+      "closestExisting": ["quad-sets", "static-quadriceps", "last-degree-knee-extension", "high-sitting-knee-extension"],
+      "distinction": "Relaxes the leg with the heel supported to allow knee straightening; existing records actively contract quadriceps or lift the heel. Keep optional quad contraction linked to the existing record.",
+      "clinicalReview": "Use only within the treating team's postoperative or injury-specific restrictions; no added weights or forced pressure in the base illustration.",
+      "source": "https://www.uhcw.nhs.uk/download/clientfiles/files/Patient%20Information%20Leaflets/Trauma%20and%20Neuro%20services/Trauma%20and%20Orthopaedics/Unicompartmental%20Knee%20Replacement.pdf"
+    },
+    {
+      "slug": "jaw-lateral-movement",
+      "title": "Gentle side-to-side jaw movement",
+      "category": "Jaw — specialist review",
+      "purpose": "Lateral jaw range of movement",
+      "closestExisting": ["controlled-jaw-opening"],
+      "distinction": "Side-to-side jaw motion rather than vertical opening. One record for both directions.",
+      "clinicalReview": "Source addresses trismus; do not generalise to every TMD presentation. Dental, maxillofacial or appropriate therapist review before publication; avoid forcing a locked jaw.",
+      "source": "https://www.cuh.nhs.uk/patient-information/jaw-stretching-exercises/"
+    }
+  ],
+  "excludedOrReuse": [
+    {"candidate": "Short-foot, toe yoga, ankle inversion/dorsiflexion, soleus stretch, adductor squeeze, hamstring heel dig/curl, VOR x1 and pursed-lip breathing", "reason": "Already published, including alternate slugs from the previous proposal pack."},
+    {"candidate": "Seated marching, short-arc quads and seated knee extension", "reason": "Already covered by high-sitting-hip-flexion, last-degree-knee-extension and high-sitting-knee-extension."},
+    {"candidate": "Standing quadriceps stretch and chest stretch", "reason": "Already present as steps inside full-body-stretch-routine. Standalone pages would be extracted content or variants, not new movement coverage."},
+    {"candidate": "Huffing and supported cough", "reason": "Already included in breathing-exercises-post-thoracic-surgery. A respiratory programme needs assessment-specific sequencing, not a duplicate huff exercise."},
+    {"candidate": "Static quadriceps versus quad sets", "reason": "Existing likely semantic duplicate; review consolidation separately while preserving published IDs, URLs and assigned plans. Do not automatically delete either."}
+  ],
+  "implementation": [
+    "Reconcile deployed source and any unpublished admin drafts before creating records.",
+    "Re-run slug, title, alias and movement-purpose comparison at implementation time.",
+    "Clinician to approve patient selection, original instructions, dosage, precautions and progression. This shortlist is not a prescription.",
+    "Add reviewed records with fresh stable IDs. Never overwrite or renumber existing exercises or patient assignments.",
+    "Reuse records through condition mappings; different diagnoses, left/right sides or aliases do not justify extra exercise records.",
+    "Create and clinically check illustrations only after movements and titles are finalised. Verify condition links, search and existing patient-plan references before publishing."
+  ]
+}

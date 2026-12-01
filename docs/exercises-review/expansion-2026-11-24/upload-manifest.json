@@ -1,0 +1,122 @@
+[
+  {
+    "slug": "assisted-shoulder-external-rotation-stick",
+    "id": "ex-194",
+    "source": "assisted-shoulder-external-rotation-stick.png",
+    "sourceSha256": "4239748b2c9ff05eb1a143403a5aa770f91a079a14f3983661140e010242cb58",
+    "destinations": [
+      "exercise-images/ex-194.png",
+      "exercise-images/ex-194-320.webp",
+      "exercise-images/ex-194-960.webp",
+      "exercise-images/ex-194-pdf.png"
+    ]
+  },
+  {
+    "slug": "wrist-radial-ulnar-deviation",
+    "id": "ex-195",
+    "source": "wrist-radial-ulnar-deviation.png",
+    "sourceSha256": "605ee71b9f6dfdce47c5986d9240c2d08a86f8a5ba546bc99abc2e19c377f619",
+    "destinations": [
+      "exercise-images/ex-195.png",
+      "exercise-images/ex-195-320.webp",
+      "exercise-images/ex-195-960.webp",
+      "exercise-images/ex-195-pdf.png"
+    ]
+  },
+  {
+    "slug": "thumb-extension-table",
+    "id": "ex-196",
+    "source": "thumb-extension-table.png",
+    "sourceSha256": "ed208849335a430f74dafbc47545603e36fa0d3df61ce39d2fbab060e85eaaac",
+    "destinations": [
+      "exercise-images/ex-196.png",
+      "exercise-images/ex-196-320.webp",
+      "exercise-images/ex-196-960.webp",
+      "exercise-images/ex-196-pdf.png"
+    ]
+  },
+  {
+    "slug": "isolated-finger-dip-flexion-extension",
+    "id": "ex-197",
+    "source": "isolated-finger-dip-flexion-extension.png",
+    "sourceSha256": "c768d5d22f820398405bec1babc0f684b923011d687f8dcb83988aa00974fdf8",
+    "destinations": [
+      "exercise-images/ex-197.png",
+      "exercise-images/ex-197-320.webp",
+      "exercise-images/ex-197-960.webp",
+      "exercise-images/ex-197-pdf.png"
+    ]
+  },
+  {
+    "slug": "piriformis-crossed-leg-stretch",
+    "id": "ex-198",
+    "source": "piriformis-crossed-leg-stretch.png",
+    "sourceSha256": "c2e27c9feaebe7fd799f182463206331ba47d81d43ad76a080dc600c0a9783bc",
+    "destinations": [
+      "exercise-images/ex-198.png",
+      "exercise-images/ex-198-320.webp",
+      "exercise-images/ex-198-960.webp",
+      "exercise-images/ex-198-pdf.png"
+    ]
+  },
+  {
+    "slug": "standing-adductor-stretch",
+    "id": "ex-199",
+    "source": "standing-adductor-stretch.png",
+    "sourceSha256": "253d057ea986d1a707832676442a82b17b5c5639a3b7d7dd3e99fed20c385a31",
+    "destinations": [
+      "exercise-images/ex-199.png",
+      "exercise-images/ex-199-320.webp",
+      "exercise-images/ex-199-960.webp",
+      "exercise-images/ex-199-pdf.png"
+    ]
+  },
+  {
+    "slug": "supine-knee-rolls",
+    "id": "ex-200",
+    "source": "supine-knee-rolls.png",
+    "sourceSha256": "15b5b7f282eefab6ffcf0ea2effa8f23aac3d31b2b08293b8fc3096240f1cfb0",
+    "destinations": [
+      "exercise-images/ex-200.png",
+      "exercise-images/ex-200-320.webp",
+      "exercise-images/ex-200-960.webp",
+      "exercise-images/ex-200-pdf.png"
+    ]
+  },
+  {
+    "slug": "standing-trunk-side-flexion",
+    "id": "ex-201",
+    "source": "standing-trunk-side-flexion-v2.png",
+    "sourceSha256": "e42599617aa7811cbe6ea40375947ea68321dca2b39f719a35eb4c466f980c72",
+    "destinations": [
+      "exercise-images/ex-201.png",
+      "exercise-images/ex-201-320.webp",
+      "exercise-images/ex-201-960.webp",
+      "exercise-images/ex-201-pdf.png"
+    ]
+  },
+  {
+    "slug": "heel-prop-knee-extension",
+    "id": "ex-202",
+    "source": "heel-prop-knee-extension.png",
+    "sourceSha256": "be5302198229dd3e79ca2fe74b35da86145c81d8de615e85559de9fbd079d6b4",
+    "destinations": [
+      "exercise-images/ex-202.png",
+      "exercise-images/ex-202-320.webp",
+      "exercise-images/ex-202-960.webp",
+      "exercise-images/ex-202-pdf.png"
+    ]
+  },
+  {
+    "slug": "jaw-lateral-movement",
+    "id": "ex-203",
+    "source": "jaw-lateral-movement.png",
+    "sourceSha256": "17be874c9ad11db23714c3433072f5d3354bd79da76eafcd41c36c39309ef9cd",
+    "destinations": [
+      "exercise-images/ex-203.png",
+      "exercise-images/ex-203-320.webp",
+      "exercise-images/ex-203-960.webp",
+      "exercise-images/ex-203-pdf.png"
+    ]
+  }
+]
