@@ -241,7 +241,8 @@ export function SiteHeader() {
         <div className="site-shell">
           <div className="nav-row simple-nav">
             <Link className="brand simple-brand" href="/">
-              <span className="brand-mark">P</span>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img className="brand-mark" src="/brand/logo-mark.png" alt="" width={44} height={44} />
               <div>
                 <strong>PhysioOnClick</strong>
               </div>
