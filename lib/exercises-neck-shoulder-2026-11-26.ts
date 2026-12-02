@@ -8,8 +8,9 @@ const STOP = "Stop and tell your physio if you get sharp or worsening pain, dizz
 
 type Input = Pick<
   Exercise,
-  "id" | "slug" | "title" | "setup" | "stage" | "bodyPart" | "clinicalArea" | "tags" | "condition" | "description" | "aka" | "steps" | "cues" | "mistakes" | "defaultDosage" | "equipment"
->;
+  "id" | "slug" | "title" | "bodyPart" | "clinicalArea" | "tags" | "condition" | "description" | "aka" | "steps" | "cues" | "mistakes" | "defaultDosage" | "equipment"
+> &
+  Partial<Pick<Exercise, "setup" | "stage">>;
 
 const draft = (e: Input): Exercise => ({
   stage: "Early rehab",
