@@ -1,4 +1,4 @@
-// Upload the shoulder and elbow isometric photos (ex-204..ex-208, plus a
+// Upload the shoulder and elbow isometric photos (ex-204..ex-209, plus a
 // clearer replacement for ex-192 Hook Grip Pull) made on 2 December 2026.
 // Each source is a two-panel image (start | hold); the right-hand hold panel is
 // used, padded to a square. Same variants as upload-exercise-images-168-170.ts.
@@ -14,6 +14,7 @@ const FILES: Record<string, string> = {
   "ex-206": "scapular-squeeze.png",
   "ex-207": "elbow-bend.png",
   "ex-208": "elbow-straighten.png",
+  "ex-209": "abduction-seated.png",
 };
 
 const CACHE_CONTROL = "public,max-age=86400,stale-while-revalidate=604800";

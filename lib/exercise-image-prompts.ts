@@ -238,6 +238,7 @@ export const exerciseImagePrompts: Record<string, string> = {
   "ex-206": "a person sitting or standing tall seen from the back with both elbows bent to 90 degrees close to the body, squeezing the shoulder blades back and together, the muscles between the shoulder blades highlighted",
   "ex-207": "a seated person with the elbow tucked at the side and bent to 90 degrees, palm up, the other hand pressing down on the wrist to resist, the front of the upper arm highlighted",
   "ex-208": "a seated person with the elbow tucked at the side and bent to 90 degrees, palm down, the other hand cupped under the wrist to resist, the back of the upper arm highlighted",
+  "ex-209": "a seated person with the sore arm by the side and the elbow bent to 90 degrees, the other palm flat against the outside of the upper arm, pushing out against it, the side of the shoulder highlighted",
   // 2026-11-24 expansion: describe the supplied illustrations (ex-201 v2).
   "ex-194": "a seated person turning one shoulder outwards with a stick pushed by the other hand, elbows close to the sides",
   "ex-195": "two overhead views of a hand and forearm flat, bent towards the thumb side and the little finger side",
@@ -494,6 +495,7 @@ export const uploadedImageIds: ReadonlySet<string> = new Set<string>([
   "ex-206",
   "ex-207",
   "ex-208",
+  "ex-209",
   // 2026-11-24 expansion, via scripts/upload-exercise-images-expansion-2026-11-24.ts.
   "ex-194",
   "ex-195",
