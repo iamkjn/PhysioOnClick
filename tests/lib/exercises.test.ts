@@ -98,8 +98,8 @@ describe('catalogue move', () => {
     // ex-168..ex-170 (2026-11-16): static quads, last degree knee extension,
     // high sitting hip flexion = 177; ex-171 high sitting knee extension = 178.
     // ex-172..ex-187 (2026-11-22 expansion, signed off same day) = 194.
-    // ex-188..ex-193 (2026-11-26 neck and shoulder handout) = 210.
-    expect(exercises.length).toBe(210)
+    // ex-188..ex-193 (2026-11-26 neck and shoulder handout) = 210, plus ex-204..ex-208 (2026-12-02 shoulder and elbow isometrics) = 215.
+    expect(exercises.length).toBe(215)
     expect(exercises[0].id).toBe('ex-1')
   })
 })

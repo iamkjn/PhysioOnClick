@@ -12,9 +12,9 @@ import { hasUploadedImage } from '@/lib/exercise-image-prompts'
 describe('2026-11-24 expansion release', () => {
   it('serves ex-194..ex-203 after the existing 200, uniquely', () => {
     expect(EXPANSION_2026_11_24.map((e) => e.id)).toEqual(Array.from({ length: 10 }, (_, i) => `ex-${194 + i}`))
-    expect(exercises).toHaveLength(210)
+    expect(exercises).toHaveLength(215)
     expect(exercises.slice(0, 200).at(-1)!.id).toBe('ex-193')
-    expect(new Set(exercises.map((e) => e.slug)).size).toBe(210)
+    expect(new Set(exercises.map((e) => e.slug)).size).toBe(215)
   })
 
   it('gives each a review date, page, search entry, title, anatomy and image', () => {

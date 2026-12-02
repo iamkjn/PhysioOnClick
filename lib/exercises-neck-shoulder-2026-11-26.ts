@@ -8,7 +8,7 @@ const STOP = "Stop and tell your physio if you get sharp or worsening pain, dizz
 
 type Input = Pick<
   Exercise,
-  "id" | "slug" | "title" | "bodyPart" | "clinicalArea" | "tags" | "condition" | "description" | "aka" | "steps" | "cues" | "mistakes" | "defaultDosage" | "equipment"
+  "id" | "slug" | "title" | "setup" | "stage" | "bodyPart" | "clinicalArea" | "tags" | "condition" | "description" | "aka" | "steps" | "cues" | "mistakes" | "defaultDosage" | "equipment"
 >;
 
 const draft = (e: Input): Exercise => ({
@@ -74,5 +74,52 @@ export const NECK_SHOULDER_2026_11_26: Exercise[] = [
     steps: ["Make two fists and place one on top of the other.", "Press the top fist down and the bottom fist up at the same time.", "Hold without moving, relax, then swap which hand is on top."],
     cues: ["Push without moving."], mistakes: ["Holding your breath."],
     defaultDosage: { reps: 10, holdSeconds: 5, perDay: 2, perWeek: 7 },
+  }),
+  draft({
+    id: "ex-204", slug: "isometric-shoulder-flexion", title: "Isometric Shoulder Flexion (Press Forward into a Wall)",
+    bodyPart: "Shoulder", clinicalArea: "upper_limb", tags: ["shoulder", "isometric", "strength", "standing"],
+    condition: "Rotator cuff related shoulder pain", description: "Pushing your fist forward into a wall without moving, to wake up the muscles at the front of the shoulder gently.",
+    aka: ["wall press shoulder", "press forward into wall"], equipment: ["A wall"],
+    setup: "Stand facing a wall, an arm's length away or a little closer, with your feet shoulder-width apart.",
+    steps: ["Bend your elbow to 90 degrees and rest your fist or forearm against the wall at chest height.", "Push forward into the wall as if lifting your arm, but do not let it move. Build the push up gradually.", "Hold for 10 seconds, then relax. Repeat with the other arm."],
+    cues: ["Your shoulder stays down and relaxed.", "The push is steady, not a jab."], mistakes: ["Shrugging your shoulder up.", "Holding your breath.", "Pushing so hard that it hurts."],
+    defaultDosage: { holdSeconds: 10, notes: "Your physio will set how many times and how often." },
+  }),
+  draft({
+    id: "ex-205", slug: "isometric-shoulder-abduction", title: "Isometric Shoulder Abduction (Press Out into a Wall)",
+    bodyPart: "Shoulder", clinicalArea: "upper_limb", tags: ["shoulder", "isometric", "strength", "standing"],
+    condition: "Rotator cuff related shoulder pain", description: "Pushing your arm out sideways into a wall, or into your other hand, without moving, to work the muscles on the side of the shoulder gently.",
+    aka: ["side wall press", "press sideways into wall"], equipment: ["A wall"],
+    setup: "Stand side-on to a wall with your sore arm next to it, feet shoulder-width apart.",
+    steps: ["Bend your elbow to 90 degrees and keep it close to your body, with the outside of your arm or elbow against the wall.", "Push out sideways into the wall as if lifting your arm out, but do not let it move. Build the push up gradually.", "Hold for 10 seconds, then relax. You can press into your other hand instead of a wall."],
+    cues: ["Your elbow stays close to your side.", "Your shoulder stays down and relaxed."], mistakes: ["Leaning your body into the wall.", "Shrugging your shoulder up.", "Holding your breath."],
+    defaultDosage: { holdSeconds: 10, notes: "Your physio will set how many times and how often." },
+  }),
+  draft({
+    id: "ex-206", slug: "scapular-retraction-elbows-bent", title: "Shoulder Blade Squeeze with Elbows Bent",
+    bodyPart: "Shoulder", clinicalArea: "upper_limb", tags: ["shoulder", "scapular", "posture", "seated"],
+    condition: "Rotator cuff related shoulder pain", description: "Squeezing your shoulder blades back and together with your elbows bent by your sides, to build control of the shoulder blades.",
+    aka: ["scapular retraction", "shoulder blade squeeze", "scapular setting with elbows bent"],
+    steps: ["Bend both elbows to 90 degrees and keep your arms close to your body.", "Draw your shoulder blades back and down, squeezing them together, as if holding a pencil between them.", "Hold, then relax slowly."],
+    cues: ["Your elbows stay bent and close to your sides.", "Your neck and shoulders stay relaxed."], mistakes: ["Shrugging your shoulders up.", "Arching your lower back.", "Letting your elbows drift away from your body."],
+    defaultDosage: { holdSeconds: 5, notes: "Your physio will set how many times and how often." },
+  }),
+  draft({
+    id: "ex-207", slug: "isometric-elbow-flexion", title: "Isometric Elbow Bend (Resisted by Your Other Hand)",
+    bodyPart: "Elbow", clinicalArea: "upper_limb", tags: ["elbow", "isometric", "strength", "seated"],
+    condition: "Arm strength after shoulder or neck pain", description: "Trying to bend your elbow against your other hand, without moving, to work the muscles at the front of the upper arm gently.",
+    aka: ["biceps isometric", "self-resisted elbow flexion"],
+    steps: ["Rest your elbow at your side, bent to 90 degrees, with your palm facing up.", "Place your other hand on top of your wrist or forearm.", "Try to bend your elbow up while your other hand holds it down, so nothing moves. Build the effort up gradually.", "Hold for 10 seconds, then relax. Repeat with the other arm."],
+    cues: ["Your elbow stays tucked in at your side.", "The effort builds slowly and stays steady."], mistakes: ["Letting your shoulder lift or shrug.", "Holding your breath.", "Pushing so hard that it hurts."],
+    defaultDosage: { holdSeconds: 10, notes: "Your physio will set how many times and how often." },
+  }),
+  draft({
+    id: "ex-208", slug: "isometric-elbow-extension", title: "Isometric Elbow Straighten (Resisted by Your Other Hand)",
+    bodyPart: "Elbow", clinicalArea: "upper_limb", tags: ["elbow", "isometric", "strength", "seated"],
+    condition: "Arm strength after shoulder or neck pain", description: "Trying to straighten your elbow against your other hand, without moving, to work the muscles at the back of the upper arm gently.",
+    aka: ["triceps isometric", "self-resisted elbow extension"],
+    steps: ["Rest your elbow at your side, bent to 90 degrees, with your palm facing down.", "Cup your other hand under your wrist or forearm.", "Try to straighten your elbow down into your other hand, which holds it still, so nothing moves. Build the effort up gradually.", "Hold for 10 seconds, then relax. Repeat with the other arm."],
+    cues: ["Your elbow stays tucked in at your side.", "The effort builds slowly and stays steady."], mistakes: ["Letting your shoulder lift or shrug.", "Holding your breath.", "Pushing so hard that it hurts."],
+    defaultDosage: { holdSeconds: 10, notes: "Your physio will set how many times and how often." },
   }),
 ];

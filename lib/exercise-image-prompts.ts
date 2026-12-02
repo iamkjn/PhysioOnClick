@@ -233,6 +233,11 @@ export const exerciseImagePrompts: Record<string, string> = {
   "ex-191": "a seated person with hands lightly behind the head taking the elbows back to open the chest, the chest muscles highlighted",
   "ex-192": "a seated person with hooked fingers in front of the chest and elbows out, pulling the hands apart, the shoulder muscles highlighted",
   "ex-193": "a seated person with one fist stacked on the other in front of the chest, pressing them together, the chest and shoulder muscles highlighted",
+  "ex-204": "a person standing facing a plain wall with the elbow bent to 90 degrees and the fist pressed against the wall at chest height, pushing forward without moving, the front of the shoulder highlighted",
+  "ex-205": "a person standing side-on to a plain wall with the elbow bent to 90 degrees held close to the body and the outer arm pressing sideways into the wall, the side of the shoulder highlighted",
+  "ex-206": "a person sitting or standing tall seen from the back with both elbows bent to 90 degrees close to the body, squeezing the shoulder blades back and together, the muscles between the shoulder blades highlighted",
+  "ex-207": "a seated person with the elbow tucked at the side and bent to 90 degrees, palm up, the other hand pressing down on the wrist to resist, the front of the upper arm highlighted",
+  "ex-208": "a seated person with the elbow tucked at the side and bent to 90 degrees, palm down, the other hand cupped under the wrist to resist, the back of the upper arm highlighted",
   // 2026-11-24 expansion: describe the supplied illustrations (ex-201 v2).
   "ex-194": "a seated person turning one shoulder outwards with a stick pushed by the other hand, elbows close to the sides",
   "ex-195": "two overhead views of a hand and forearm flat, bent towards the thumb side and the little finger side",
@@ -482,6 +487,13 @@ export const uploadedImageIds: ReadonlySet<string> = new Set<string>([
   "ex-191",
   "ex-192",
   "ex-193",
+  // Shoulder and elbow isometric photos (2026-12-02), uploaded via
+  // scripts/upload-exercise-images-shoulder-isometrics.ts.
+  "ex-204",
+  "ex-205",
+  "ex-206",
+  "ex-207",
+  "ex-208",
   // 2026-11-24 expansion, via scripts/upload-exercise-images-expansion-2026-11-24.ts.
   "ex-194",
   "ex-195",
