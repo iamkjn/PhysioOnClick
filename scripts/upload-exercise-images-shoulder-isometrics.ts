@@ -1,5 +1,4 @@
-// Upload the shoulder and elbow isometric photos (ex-204..ex-209, plus a
-// clearer replacement for ex-192 Hook Grip Pull) made on 2 December 2026.
+// Upload the shoulder and elbow isometric photos (ex-204..ex-209) made on 2 December 2026.
 // Each source is a two-panel image (start | hold); the right-hand hold panel is
 // used, padded to a square. Same variants as upload-exercise-images-168-170.ts.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -8,7 +7,6 @@ import path from "node:path";
 import sharp from "sharp";
 
 const FILES: Record<string, string> = {
-  "ex-192": "hook-grip.png",
   "ex-204": "flexion.png",
   "ex-205": "abduction.png",
   "ex-206": "scapular-squeeze.png",
