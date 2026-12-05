@@ -18630,3 +18630,18 @@ body:has(.cookie-consent) .quick-chat {
 .admin-pay__item code { overflow-wrap: anywhere; font-size: var(--text-sm); }
 .admin-pay__paid { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); font-size: var(--text-sm); }
 .admin-pay__paid .input { width: auto; }
+
+.home-hero-pay {
+  margin: 0.75rem 0;
+  font-weight: 700;
+}
+
+@media (max-width: 640px) {
+  body:has(.contact-bar--waiting) {
+    --contact-bar-h: 0px;
+  }
+
+  .contact-bar--waiting {
+    display: none;
+  }
+}

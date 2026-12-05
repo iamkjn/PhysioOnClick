@@ -6,6 +6,7 @@ import { cookies } from "next/headers";
 
 import { APPOINTMENT_HOURS, APPOINTMENT_HOURS_SENTENCE, HOME_VISIT_NOTICE_SENTENCE } from "@/lib/appointment-hours";
 import { founder } from "@/lib/site-data";
+import { VISIT_REQUEST_PATH } from "@/lib/visit-request";
 import { formatPounds, homeVisitPrices, sessionPricePence, PAYMENT_METHODS_NOTE } from "@/lib/home-visit-pricing";
 import { getPublicServices } from "@/lib/public-content";
 import { NoSnippet } from "@/components/no-snippet";
@@ -180,7 +181,8 @@ export default async function HomePage() {
                 <ProtectedImageFrame>
                   <Image
                     className="simple-service-image"
-                    src={service.image}
+                    // Small home-page copy; the full-size PNG stays for the other pages.
+                    src={`/images/service-covers/small/service-${service.slug}.webp`}
                     alt={service.title}
                     width={720}
                     height={420}
@@ -219,8 +221,8 @@ export default async function HomePage() {
         <div className="site-shell simple-card-grid">
           <Reveal direction="up" delay={0}>
             <article className="simple-service-card">
-              <h3>1. Book online</h3>
-              <p>Choose a time that suits you and complete a short pre-session assessment so the first call starts with useful context, not a blank slate.</p>
+              <h3>1. Request a visit</h3>
+              <p>Send a home visit request with no payment, or book a time online for a home visit or video. Tell us what&rsquo;s going on so the first session starts with useful context.</p>
             </article>
           </Reveal>
           <Reveal direction="up" delay={75}>
@@ -265,8 +267,8 @@ export default async function HomePage() {
             </div>
             <div className="insurance-steps" aria-label="Insurance claim steps">
               <article>
-                <strong>1. Book and pay online</strong>
-                <span>Your payment receipt and invoice are generated after the session is confirmed.</span>
+                <strong>1. Pay for your session</strong>
+                <span>Your payment receipt and invoice are created once your payment is recorded.</span>
               </article>
               <article>
                 <strong>2. Download your invoice</strong>
@@ -289,12 +291,12 @@ export default async function HomePage() {
         </Reveal>
         <div className="site-shell service-faqs">
           <details>
-            <summary>Do I need a GP referral for online physiotherapy?</summary>
-            <p>No. You can self-refer for private physiotherapy directly &mdash; book an initial assessment whenever you&rsquo;re ready.</p>
+            <summary>Can I be seen in person?</summary>
+            <p>Yes, through home visits in the Glasgow area &mdash; <Link href={VISIT_REQUEST_PATH} prefetch>send a visit request</Link>, or choose &ldquo;Home visit in Glasgow&rdquo; when you book online. You can also <Link href="/glasgow-physiotherapist" prefetch>read about home visits in Glasgow</Link>. A home visit is <NoSnippet>{homeVisitPrices.initial}</NoSnippet> for the initial assessment and <NoSnippet>{homeVisitPrices.followUp}</NoSnippet> for a follow-up, and can include <Link href="/manual-therapy-glasgow" prefetch>hands-on treatment (manual therapy)</Link> where appropriate. {PAYMENT_METHODS_NOTE} We have no clinic or premises, and video appointments are available anywhere in the UK.</p>
           </details>
           <details>
-            <summary>Can I be seen in person?</summary>
-            <p>Yes, through home visits in the Glasgow area &mdash; choose &ldquo;Home visit in Glasgow&rdquo; when you book and enter your postcode to check we cover it, or <Link href="/glasgow-physiotherapist" prefetch>read about home visits in Glasgow</Link>. A home visit is <NoSnippet>{homeVisitPrices.initial}</NoSnippet> for the initial assessment and <NoSnippet>{homeVisitPrices.followUp}</NoSnippet> for a follow-up, and can include <Link href="/manual-therapy-glasgow" prefetch>hands-on treatment (manual therapy)</Link> where appropriate. {PAYMENT_METHODS_NOTE} We have no clinic or premises, and video appointments are available anywhere in the UK.</p>
+            <summary>Do I need a GP referral?</summary>
+            <p>No. You can self-refer for private physiotherapy directly &mdash; request a home visit or book a video assessment whenever you&rsquo;re ready.</p>
           </details>
           <details>
             <summary>When are appointments available?</summary>
@@ -322,11 +324,14 @@ export default async function HomePage() {
       <section className="simple-cta-band" id="book">
         <div className="site-shell simple-cta-inner">
           <span className="eyebrow">Ready when you are</span>
-          <h2>Book your first session</h2>
+          <h2>Request your first home visit</h2>
           <p>A home visit in Glasgow any day from 9am to 9pm, or a video appointment anywhere in the UK.</p>
-          <Link className="button secondary cta-white" href="/book">
-            Book your session
+          <Link className="button secondary cta-white" href={VISIT_REQUEST_PATH}>
+            Request a home visit
           </Link>
+          <p>
+            <Link href="/book">Or book a time online</Link>
+          </p>
           <ContactOptions topic="general" source="home_cta_band" tone="band" lead="Have a question first? Message us." />
         </div>
       </section>

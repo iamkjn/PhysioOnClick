@@ -10,6 +10,7 @@ import type { User } from "firebase/auth";
 import { SkeletonStatGrid, SkeletonText } from "@/components/skeleton";
 import { track } from "@/lib/analytics";
 import { VISIT_REQUEST_PATH } from "@/lib/visit-request";
+import { PAYMENT_METHODS_NOTE } from "@/lib/home-visit-pricing";
 import { accountUserOrNull } from "@/lib/guest-booking";
 
 // home-dashboard.tsx's own tree (person-switcher.tsx -> lib/dependents.ts,
@@ -118,13 +119,6 @@ export function HomeHeroSection({
             Physiotherapy at home
             <span> in Glasgow</span>
           </h1>
-          <p className="home-hero-copy">
-            {founderName}, an HCPC registered physiotherapist, comes to your home in Glasgow and the
-            surrounding area 7 days a week, from 9am to 9pm, so there&rsquo;s no need to take time off work.
-            That includes neurological rehabilitation for stroke, Parkinson&rsquo;s, MS and FND. Home
-            assessment <NoSnippet>{homeVisitPrice}</NoSnippet>, home follow-ups <NoSnippet>{homeFollowUpPrice}</NoSnippet>, or <NoSnippet>{videoPrice}</NoSnippet> by video anywhere
-            in the UK.
-          </p>
           <div className="button-row">
             <Link
               className="button primary"
@@ -138,6 +132,13 @@ export function HomeHeroSection({
               Check areas &amp; prices
             </Link>
           </div>
+          <p className="home-hero-pay">{PAYMENT_METHODS_NOTE}</p>
+          <p className="home-hero-copy">
+            {founderName}, an HCPC registered physiotherapist, comes to your home in the Glasgow area,
+            including neurological rehabilitation for stroke, Parkinson&rsquo;s, MS and FND. Home
+            assessment <NoSnippet>{homeVisitPrice}</NoSnippet>, home follow-ups <NoSnippet>{homeFollowUpPrice}</NoSnippet>, or <NoSnippet>{videoPrice}</NoSnippet> by video anywhere
+            in the UK.
+          </p>
           {/* Video is the second option: a quiet link under the CTAs rather
               than a third competing button, for visitors outside the
               home-visit area. */}

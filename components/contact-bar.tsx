@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { PhoneCall } from "lucide-react";
 
@@ -162,6 +163,15 @@ export function ContactBar() {
   const pathname = usePathname() ?? "";
   const region = useVisitorRegion();
   const existingPatient = useExistingPatient();
+  // On the home page, phones hold the bar back until the visitor scrolls, so it
+  // doesn't cover the hero's button (the CSS does the hiding).
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 200);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [pathname]);
   if (existingPatient || !showContactBar(pathname)) return null;
   // "Call me back" leads to the Glasgow home-visit form, so overseas readers
   // don't get it. The region is "unknown" in the static HTML and until the
@@ -171,7 +181,7 @@ export function ContactBar() {
   const message = contactBarMessage(pathname);
 
   return (
-    <nav className="contact-bar" aria-label="Contact us">
+    <nav className={pathname === "/" && !scrolled ? "contact-bar contact-bar--waiting" : "contact-bar"} aria-label="Contact us">
       <div className="contact-bar-inner">
         <p className="contact-bar-lead">
           <strong>{message.title}</strong> <span>{message.text}</span>
