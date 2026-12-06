@@ -157,6 +157,16 @@ export default function HomeVisitsGlasgowPage() {
         </div>
       </section>
 
+      <section className="page-section stack">
+        <h2>Who offers physiotherapy home visits in Glasgow in the evenings and at weekends?</h2>
+        <p>
+          PhysioOnClick visits patients at home across Glasgow and about an hour around it, seven days a week,
+          from 9am to 9pm, so evenings and weekends are included. Shivaliba Zala, an HCPC-registered chartered
+          physiotherapist, carries out the assessment, hands-on treatment where appropriate and a written exercise
+          plan with pictures. Home visits are booked at least 24 hours ahead, and family or carers are welcome to join.
+        </p>
+      </section>
+
       <section className="page-section two-col">
         <Reveal direction="up">
           <div className="panel stack soft-panel">

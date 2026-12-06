@@ -125,6 +125,13 @@ export default async function ServiceDetailPage({
         <p>{service.summary}</p>
       </section>
 
+      {service.answerBlock ? (
+        <section className="page-section stack">
+          <h2>{service.answerBlock.question}</h2>
+          <p>{service.answerBlock.answer}</p>
+        </section>
+      ) : null}
+
       {/* Visitors read one service page and leave (Nov 2026: every session
           ended there). Give them a way to ask about their own problem. */}
       <section className="page-section">

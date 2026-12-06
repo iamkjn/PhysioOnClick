@@ -79,7 +79,7 @@ export const specialtyPages: SpecialtyPage[] = [
     metaTitle: "Elderly Physiotherapy at Home in Glasgow | PhysioOnClick",
     metaDescription: `Physiotherapy at home for older adults in Glasgow: strength, walking and everyday movement, family welcome. No GP referral needed.`,
     h1: "Physiotherapy for older adults, at home in Glasgow",
-    lead: "Help with strength, walking and everyday movement, without a journey to a clinic. Family and carers are welcome.",
+    lead: "Yes. PhysioOnClick provides physiotherapy at home for older people across Glasgow and about an hour around it, covering balance, falls prevention, walking, strength and recovery after hip or knee surgery. Shivaliba Zala, an HCPC-registered chartered physiotherapist, sets up an exercise plan for the space at home, and a family member or carer can join the visit to learn how to help.",
     signs: [
       "Walking less, or more slowly, than a few months ago",
       "Struggling with stairs, bathing or getting dressed",

@@ -34,6 +34,10 @@ export type Service = {
    *  place ("neurological physiotherapy glasgow"). The page fills in the area,
    *  towns, hours, prices and physiotherapist from their single sources. */
   glasgowHomeVisits?: { heading: string; intro: string };
+  /** A short self-contained answer (40-80 words, no prices) shown right under
+   *  the hero under a question heading, written to be quoted by search and AI
+   *  answers. Optional. */
+  answerBlock?: { question: string; answer: string };
   seoTitle: string;
   seoDescription: string;
 };
@@ -226,6 +230,11 @@ export const services: Service[] = [
   },
   {
     slug: "neurological-rehabilitation",
+    answerBlock: {
+      question: "Does PhysioOnClick offer neuro physiotherapy at home in Glasgow?",
+      answer:
+        "Yes. PhysioOnClick provides neurological physiotherapy at home across Glasgow and about an hour around it, for stroke, Parkinson's, MS and FND. Shivaliba Zala, an HCPC-registered chartered physiotherapist, assesses how you move, sets goals with you and your family, and builds an exercise plan for the space you have. Visits run seven days a week, 9am to 9pm. Your GP or specialist team confirms it is safe to start."
+    },
     onlinePhysioSlugs: ["stroke-rehabilitation", "parkinsons", "multiple-sclerosis", "functional-neurological-disorder"],
     title: "Neurological Rehabilitation",
     image: serviceImagePath("neurological-rehabilitation"),

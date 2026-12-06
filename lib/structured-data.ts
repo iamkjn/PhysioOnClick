@@ -120,7 +120,8 @@ export function practiceNode() {
     sameAs: [
       "https://www.instagram.com/physioonclick/",
       "https://www.tiktok.com/@physioonclick",
-      "https://www.youtube.com/@PhysioOnclick"
+      "https://www.youtube.com/@PhysioOnclick",
+      "https://uk.trustpilot.com/review/physioonclick.co.uk"
     ],
     founder: personRef()
   };
