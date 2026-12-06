@@ -126,11 +126,22 @@ function cleanParams(params: GrowthEventParams = {}) {
   );
 }
 
+// A call, WhatsApp or email tap this soon after the page loaded, or from an
+// automated browser, is a scanner pressing buttons rather than a person. It is
+// left out of the Growth tab; the link itself still works.
+const CONTACT_TAPS: ReadonlySet<GrowthEventName> = new Set(["call_click", "whatsapp_click", "email_click"]);
+export const MIN_HUMAN_TAP_MS = 3000;
+
+function looksAutomated() {
+  return navigator.webdriver === true || performance.now() < MIN_HUMAN_TAP_MS;
+}
+
 export function trackGrowthEvent(event: GrowthEventName, params?: GrowthEventParams) {
   if (typeof window === "undefined") return;
   const path = cleanPath(window.location.pathname);
   if (path === "/admin" || path.startsWith("/admin/")) return;
   if (rejectedAnalytics()) return;
+  if (CONTACT_TAPS.has(event) && looksAutomated()) return;
 
   const payload = {
     event,
