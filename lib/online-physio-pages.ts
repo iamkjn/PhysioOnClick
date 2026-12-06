@@ -293,7 +293,7 @@ export const onlinePhysioPages: OnlinePhysioPage[] = [
     slug: "shoulder-pain",
     name: "Shoulder pain",
     h1: "Online physiotherapy for shoulder pain",
-    seoTitle: "Shoulder Pain Physio Online or at Home in Glasgow | PhysioOnClick",
+    seoTitle: "Shoulder Pain Physio Glasgow, Home or Online | PhysioOnClick",
     seoDescription:
       "How video physiotherapy works for shoulder pain: the movements we check on camera, what an exercise plan involves, and when to get urgent in-person care.",
     answer:
@@ -522,7 +522,7 @@ export const onlinePhysioPages: OnlinePhysioPage[] = [
     slug: "tennis-elbow",
     name: "Tennis elbow",
     h1: "Online physiotherapy for tennis elbow",
-    seoTitle: "Tennis Elbow Physio Online or at Home in Glasgow | PhysioOnClick",
+    seoTitle: "Tennis Elbow Physio Glasgow, Home or Online | PhysioOnClick",
     seoDescription:
       "How video physiotherapy works for tennis elbow: the grip and wrist checks we do on camera, what the exercise plan involves, and when to get urgent care.",
     answer:
@@ -675,7 +675,7 @@ export const onlinePhysioPages: OnlinePhysioPage[] = [
     nameInSentence: "knee replacement",
     about: { type: "SurgicalProcedure", name: "Knee replacement" },
     h1: "Online physiotherapy after knee replacement",
-    seoTitle: "Knee Replacement Rehab Online or at Home, Glasgow | PhysioOnClick",
+    seoTitle: "Knee Replacement Rehab, Home or Online | PhysioOnClick",
     seoDescription:
       "How video physiotherapy fits after a knee replacement: when rehab can start, what a session covers, and which symptoms go back to your surgical team or 999.",
     answer:
@@ -765,7 +765,7 @@ export const onlinePhysioPages: OnlinePhysioPage[] = [
     nameInSentence: "hip replacement",
     about: { type: "SurgicalProcedure", name: "Hip replacement" },
     h1: "Online physiotherapy after hip replacement",
-    seoTitle: "Hip Replacement Rehab Online or at Home, Glasgow | PhysioOnClick",
+    seoTitle: "Hip Replacement Rehab, Home or Online | PhysioOnClick",
     seoDescription:
       "How video physiotherapy fits after a hip replacement: when rehab can start, why your surgeon sets the precautions, and which symptoms need urgent care or 999.",
     answer:
@@ -1037,7 +1037,7 @@ export const onlinePhysioPages: OnlinePhysioPage[] = [
     name: "Parkinson's",
     nameInSentence: "Parkinson's",
     h1: "Online physiotherapy for Parkinson's",
-    seoTitle: "Parkinson's Physio at Home in Glasgow or Online | PhysioOnClick",
+    seoTitle: "Parkinson's Physio at Home, Glasgow or Online | PhysioOnClick",
     seoDescription:
       "How video physiotherapy can support movement, walking and balance with Parkinson's: the clearance you need first, what we check, and when to call 999.",
     answer:
