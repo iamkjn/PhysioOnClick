@@ -27,7 +27,7 @@ const NHSGGC_SELF_REFERRAL_URL =
 
 export const metadata: Metadata = {
   alternates: { canonical: "/physiotherapy-home-visits-glasgow" },
-  title: "Home Physiotherapy Glasgow & Surrounding Areas | PhysioOnClick",
+  title: "Home Physiotherapy Glasgow & Nearby Towns | PhysioOnClick",
   description: `Home physiotherapy in Glasgow, Lanarkshire and nearby towns, 7 days 9am–9pm, from an HCPC registered physio. No GP referral.`
 };
 

@@ -386,9 +386,9 @@ export function VisitRequestForm({ source = "request_visit_page" }: { source?: s
         <span className="request-head-icon">
           <Icon size={20} aria-hidden="true" />
         </span>
-        <h3 ref={headingRef} tabIndex={-1}>
+        <h2 ref={headingRef} tabIndex={-1}>
           {title}
-        </h3>
+        </h2>
         <span>
           Step {index + 1} of {steps.length}
         </span>

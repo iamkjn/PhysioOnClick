@@ -123,7 +123,7 @@ export const guides: Guide[] = [
   {
     slug: "claim-physiotherapy-on-health-insurance",
     title: "Can I claim physiotherapy on health insurance or a cash plan?",
-    seoTitle: "Claim Physio on Health Insurance or a Cash Plan | PhysioOnClick",
+    seoTitle: "Claiming Physio on Insurance or Cash Plans | PhysioOnClick",
     seoDescription:
       "How physio claims work on private health insurance and health cash plans, what the insurers and plans say on their own sites, and what to ask before you book.",
     answer:

@@ -17,10 +17,10 @@ function titleName(town: HomeVisitTown): string {
   return town.shortName ?? town.name;
 }
 
-/** <title>, kept within 65 characters (falls back to a shorter pattern). */
+/** <title>, kept within 60 characters (falls back to a shorter pattern). */
 export function townSeoTitle(town: HomeVisitTown): string {
   const long = `Home Physiotherapy ${titleName(town)}: Home Visits | PhysioOnClick`;
-  return long.length <= 65 ? long : `Home Physio ${titleName(town)}: Visits | PhysioOnClick`;
+  return long.length <= 60 ? long : `Home Physiotherapy ${titleName(town)} | PhysioOnClick`;
 }
 
 /** Meta description, kept within 160 characters (shorter lead-in for long names). */

@@ -163,7 +163,7 @@ export const services: Service[] = [
       "patellofemoral-pain",
       "achilles-tendinopathy"
     ],
-    seoTitle: "Back, Neck & Joint Pain Physio at Home or Online | PhysioOnClick",
+    seoTitle: "Back, Neck & Joint Pain Physio at Home | PhysioOnClick",
     seoDescription:
       "Physiotherapy for back, neck, shoulder, knee and tendon pain at home in Glasgow, or by video UK-wide, with an HCPC-registered physio."
   },
@@ -224,9 +224,9 @@ export const services: Service[] = [
       "after-acl-reconstruction",
       "acl-rehabilitation"
     ],
-    seoTitle: "Post-Surgery Rehab at Home in Glasgow or Online | PhysioOnClick",
+    seoTitle: "Post-Surgery Rehab at Home, Glasgow & Online | PhysioOnClick",
     seoDescription:
-      "Physio-led rehab after knee or hip replacement, ACL reconstruction, rotator cuff repair and fractures, at home in Glasgow or online UK-wide."
+      "Physio rehab after knee or hip replacement, ACL reconstruction, rotator cuff repair and fractures, at home in Glasgow or online UK-wide."
   },
   {
     slug: "neurological-rehabilitation",
@@ -332,7 +332,7 @@ export const services: Service[] = [
     // glasgow", GSC Aug-Nov 2026); "neuro physio" variants match it anyway.
     seoTitle: "Neurological Physiotherapy Glasgow | Home Visits | PhysioOnClick",
     seoDescription:
-      "Neuro physio at home across Glasgow, 7 days a week, 9am–9pm: stroke, Parkinson's, MS, FND and balance. Family welcome. Video sessions UK-wide."
+      "Neuro physio at home across Glasgow, 7 days, 9am–9pm: stroke, Parkinson's, MS, FND and balance. Family welcome. Video UK-wide."
   },
   {
     slug: "paediatric-physiotherapy",

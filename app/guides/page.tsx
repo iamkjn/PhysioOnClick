@@ -6,7 +6,7 @@ import { stripLinks } from "@/lib/content-types";
 import { withPrices } from "@/lib/site-data";
 
 export const metadata: Metadata = {
-  title: "Physio Guides: Costs, Insurance & Online Care | PhysioOnClick",
+  title: "Physio Guides: Costs, Insurance & Online | PhysioOnClick",
   description:
     "Plain-English guides from an HCPC-registered physiotherapist: what private physio costs, how to pay less, and how online physiotherapy fits with NHS care.",
   alternates: { canonical: "/guides" },

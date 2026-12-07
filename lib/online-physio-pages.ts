@@ -132,7 +132,7 @@ export const onlinePhysioPages: OnlinePhysioPage[] = [
     slug: "low-back-pain",
     name: "Lower back pain",
     h1: "Online physiotherapy for lower back pain",
-    seoTitle: "Back Pain Physio Online or at Home in Glasgow | PhysioOnClick",
+    seoTitle: "Back Pain Physio Online or at Home, Glasgow | PhysioOnClick",
     seoDescription:
       "How a video physio appointment works for lower back pain: what we check, what a plan of exercise and advice involves, and when you need urgent care in person.",
     answer:
@@ -212,7 +212,7 @@ export const onlinePhysioPages: OnlinePhysioPage[] = [
     slug: "neck-pain",
     name: "Neck pain",
     h1: "Online physiotherapy for neck pain",
-    seoTitle: "Neck Pain Physio Online or at Home in Glasgow | PhysioOnClick",
+    seoTitle: "Neck Pain Physio Online or at Home, Glasgow | PhysioOnClick",
     seoDescription:
       "How a video physio consultation works for neck pain: what we look at on camera, the exercises and advice in a typical plan, and symptoms that need urgent care.",
     answer:
@@ -370,7 +370,7 @@ export const onlinePhysioPages: OnlinePhysioPage[] = [
     slug: "knee-pain",
     name: "Knee pain",
     h1: "Online physiotherapy for knee pain",
-    seoTitle: "Knee Pain Physio Online or at Home in Glasgow | PhysioOnClick",
+    seoTitle: "Knee Pain Physio Online or at Home, Glasgow | PhysioOnClick",
     seoDescription:
       "Remote physiotherapy for knee pain and knee osteoarthritis: what the PEAK trial found, what we check on video, and when you need to be seen in person.",
     answer:

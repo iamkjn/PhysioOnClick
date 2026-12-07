@@ -64,7 +64,8 @@ export async function generateMetadata({ params }: { params: Promise<{ area: str
   const area = getLocationArea(slug);
   if (!area) return {};
   const name = area.shortName ?? area.name;
-  const title = `Physio Home Visits in ${name} | PhysioOnClick`;
+  const long = `Physio Home Visits in ${name} | PhysioOnClick`;
+  const title = long.length <= 60 ? long : `Home Physio in ${name} | PhysioOnClick`;
   const description = `Physiotherapy home visits in ${name} from a Glasgow-based HCPC registered physio, 7 days 9am–9pm. See the towns and postcodes we visit.`;
   return {
     title,

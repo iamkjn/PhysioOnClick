@@ -19,7 +19,7 @@ const homeFollowUp = homeVisitPrices.followUp;
 
 export const metadata: Metadata = {
   alternates: { canonical: "/glasgow-physiotherapist" },
-  title: "Physiotherapist Glasgow: Home Visits & Online | PhysioOnClick",
+  title: "Physiotherapist Glasgow: Home Visits, Video | PhysioOnClick",
   description: `Physiotherapist in Glasgow: home visits 7 days a week, 9am–9pm, video UK-wide. No GP referral. HCPC registered physiotherapist. Book online.`
 };
 
