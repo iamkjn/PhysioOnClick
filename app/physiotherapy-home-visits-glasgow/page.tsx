@@ -33,6 +33,10 @@ export const metadata: Metadata = {
 
 const faqItems = [
   {
+    question: "How do I book a home physio in Glasgow?",
+    answer: `Request a home visit with your name and number and we'll call you to arrange a time, or choose a time and pay online. ${HOME_VISIT_NOTICE_SENTENCE}`
+  },
+  {
     question: "Which areas do your home visits cover?",
     answer: `Home visits cover ${HOME_VISIT_AREA_LABEL}. When you book, choose "Home visit in Glasgow" and enter your postcode: you'll see straight away whether we cover it. A home visit cannot be booked for a postcode outside the area, so we'll suggest a video appointment instead.`
   },
@@ -100,9 +104,9 @@ export default function HomeVisitsGlasgowPage() {
       <section className="page-hero page-hero-split">
         <div className="stack">
           <span className="eyebrow">Home visits</span>
-          <h1>Physiotherapy home visits in Glasgow and the surrounding area</h1>
+          <h1>Home physiotherapy in Glasgow and the surrounding area</h1>
           <p className="lead">
-            A Glasgow-based, HCPC registered physiotherapist comes to you. The initial home assessment is{" "}
+            A Glasgow-based, HCPC registered home physiotherapist comes to you. The initial home assessment is{" "}
             <NoSnippet>{homeInitial}</NoSnippet>, and follow-ups are <NoSnippet>{homeFollowUp}</NoSnippet>. Home visits cover {HOME_VISIT_AREA_LABEL}. {HOME_VISIT_PRICE_NOTE}
           </p>
           <p>
