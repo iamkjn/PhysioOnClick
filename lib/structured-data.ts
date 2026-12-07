@@ -121,7 +121,9 @@ export function practiceNode() {
       "https://www.instagram.com/physioonclick/",
       "https://www.tiktok.com/@physioonclick",
       "https://www.youtube.com/@PhysioOnclick",
-      "https://uk.trustpilot.com/review/physioonclick.co.uk"
+      "https://uk.trustpilot.com/review/physioonclick.co.uk",
+      "https://www.csp.org.uk/public-patient/find-physiotherapist/physio2u/physioonclick",
+      "https://www.freeindex.co.uk/profile(physioonclick)_866638.htm"
     ],
     founder: personRef()
   };
