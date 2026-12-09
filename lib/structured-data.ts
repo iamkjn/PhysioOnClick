@@ -123,7 +123,8 @@ export function practiceNode() {
       "https://www.youtube.com/@PhysioOnclick",
       "https://uk.trustpilot.com/review/physioonclick.co.uk",
       "https://www.csp.org.uk/public-patient/find-physiotherapist/physio2u/physioonclick",
-      "https://www.freeindex.co.uk/profile(physioonclick)_866638.htm"
+      "https://www.freeindex.co.uk/profile(physioonclick)_866638.htm",
+      "https://www.yell.com/biz/physioonclick-glasgow-11072665/"
     ],
     founder: personRef()
   };
