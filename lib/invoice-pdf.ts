@@ -9,6 +9,8 @@ export type InvoicePdfInput = {
   invoiceNumber: string;
   paidAtISO: string;
   amountPence: number;
+  /** Standard price, when a discount was given: the row shows it with a discount row under it. */
+  listPricePence?: number;
   serviceLabel: string;
   patientName: string;
   patientEmail: string;
@@ -23,8 +25,13 @@ export type InvoicePdfInput = {
  * The rows printed under "Service details": one row at the whole amount paid.
  * A home visit is one price (lib/home-visit-pricing), never a separate fee.
  */
-export function invoiceLineItems(input: Pick<InvoicePdfInput, "amountPence" | "serviceLabel">) {
-  return [{ label: input.serviceLabel, amountPence: input.amountPence }];
+export function invoiceLineItems(input: Pick<InvoicePdfInput, "amountPence" | "serviceLabel" | "listPricePence">) {
+  const list = input.listPricePence ?? 0;
+  if (list <= input.amountPence) return [{ label: input.serviceLabel, amountPence: input.amountPence }];
+  return [
+    { label: input.serviceLabel, amountPence: list },
+    { label: "Discount", amountPence: input.amountPence - list },
+  ];
 }
 
 /** The "how it was delivered" line under the service name. No address, by design. */
@@ -252,11 +259,16 @@ export async function generateInvoicePdf(input: InvoicePdfInput): Promise<Uint8A
   const serviceLineGap = serviceSize + 3;
   const serviceLines = wrapText(input.serviceLabel, bold, serviceSize, 270 - 14).slice(0, 2);
   serviceLines.forEach((line, i) => textAt(line, MARGIN, rowY - i * serviceLineGap, { f: bold, size: serviceSize }));
-  const extra = (serviceLines.length - 1) * serviceLineGap;
-  textAt(invoiceDeliveryLine(input.visitType), MARGIN, rowY - 17 - extra, { size: 9.3, color: MUTED });
+  const [lineItem, discount] = invoiceLineItems(input);
+  const wrapExtra = (serviceLines.length - 1) * serviceLineGap;
+  const extra = wrapExtra + (discount ? 24 : 0);
+  textAt(invoiceDeliveryLine(input.visitType), MARGIN, rowY - 17 - wrapExtra, { size: 9.3, color: MUTED });
   const dateText = input.sessionDateText?.trim() || fmtDate(input.sessionDateISO);
   textAt(dateText, MARGIN + 270, rowY, { size: 11.5, color: MUTED });
-  const [lineItem] = invoiceLineItems(input);
+  if (discount) {
+    textAt(discount.label, MARGIN, rowY - 41 - wrapExtra, { f: bold, size: 11.5 });
+    textRight(`-${formatGbp(-discount.amountPence)}`, right, rowY - 41 - wrapExtra, { f: bold, size: 12.5 });
+  }
   textRight(formatGbp(lineItem.amountPence), right, rowY, { f: bold, size: 12.5 });
   rule(rowY - 34 - extra);
 

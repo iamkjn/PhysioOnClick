@@ -8,6 +8,8 @@ export type ReceiptData = {
   /** The whole amount paid. A home visit is one price; payments made under the
    *  old separately-charged travel fee already include it here. */
   amountPence: number;
+  /** Standard price when a discount was given, else absent. */
+  listPricePence?: number;
   service: string;
   serviceLabel: string;
   patientName: string;
@@ -42,6 +44,7 @@ export async function getReceiptBySession(sessionId: string): Promise<ReceiptDat
     /** Package payments (lib/package-payment-webhook) have no booking to read a name from. */
     patientName?: string;
     sessionDateText?: string;
+    listPricePence?: number;
   };
   if (pay.status !== "paid" || !pay.invoiceNumber) return null;
 
@@ -71,6 +74,7 @@ export async function getReceiptBySession(sessionId: string): Promise<ReceiptDat
     invoiceNumber: pay.invoiceNumber,
     paidAt: pay.paidAt ?? "",
     amountPence: pay.amountPence ?? 0,
+    ...(pay.listPricePence ? { listPricePence: pay.listPricePence } : {}),
     service,
     serviceLabel,
     patientName,

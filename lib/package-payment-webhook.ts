@@ -3,6 +3,7 @@
 // Called by app/api/payments/webhook after signature + idempotency checks.
 // No Cal.com booking is made: the physio arranges these visits.
 import { FieldValue, type Firestore, type DocumentReference } from "@/lib/firebase-admin";
+import { attachPayerAccount } from "@/lib/open-pay-account";
 import { makeInvoiceNumber } from "@/lib/invoice";
 import { sendPaymentNotification } from "@/lib/emails/payment-notification-email";
 import { sendReceiptEmail } from "@/lib/emails/receipt-email";
@@ -34,6 +35,8 @@ export async function settlePackagePayment(db: Firestore, paymentRef: DocumentRe
   const email = meta.email || String(pkg?.email ?? "");
   const name = meta.name || String(pkg?.patientName ?? "");
 
+  const listPricePence = Number(pkg?.listPricePence ?? 0) > amountPence ? Number(pkg?.listPricePence) : 0;
+
   await paymentRef.set({
     provider: "stripe",
     kind: "package-payment",
@@ -51,6 +54,7 @@ export async function settlePackagePayment(db: Firestore, paymentRef: DocumentRe
     invoiceNumber,
     paidAt,
     ...(visitType ? { visitType } : {}),
+    ...(listPricePence ? { listPricePence } : {}),
     createdAt: FieldValue.serverTimestamp(),
   });
   const ownerAlert = {
@@ -76,6 +80,19 @@ export async function settlePackagePayment(db: Firestore, paymentRef: DocumentRe
     invoiceNumber,
     updatedAt: FieldValue.serverTimestamp(),
   });
+  if (pkg.openDetails === true && !pkg.ownerUid && email) {
+    try {
+      const uid = await attachPayerAccount(db, pkgRef, {
+        name,
+        email,
+        phone: meta.phone ?? "",
+        address: meta.address ?? "",
+      });
+      if (token) await db.collection("paymentRequests").doc(token).update({ ownerUid: uid });
+    } catch (error) {
+      console.error("Paid, but the portal account was not created", session.id, error);
+    }
+  }
   if (token) {
     await db.collection("paymentRequests").doc(token).update({ status: "paid", paidAt, stripeSessionId: session.id });
   }
@@ -89,6 +106,7 @@ export async function settlePackagePayment(db: Firestore, paymentRef: DocumentRe
       invoiceNumber,
       paidAtISO: paidAt,
       amountPence,
+      ...(listPricePence ? { listPricePence } : {}),
       serviceLabel,
       patientName: name,
       patientEmail: email,
@@ -111,6 +129,7 @@ export async function settlePackagePayment(db: Firestore, paymentRef: DocumentRe
         invoiceNumber,
         serviceLabel,
         amountPence,
+        ...(listPricePence ? { listPricePence } : {}),
         receiptUrl: `${siteUrl}/book/receipt/${session.id}`,
         ...(pdfBytes
           ? { pdf: { filename: `invoice-${invoiceNumber}.pdf`, base64: Buffer.from(pdfBytes).toString("base64") } }

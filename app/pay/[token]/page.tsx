@@ -48,7 +48,7 @@ export default async function PayPage({
         <div className="panel stack">
           <p className="pay-page__eyebrow">PhysioOnClick</p>
           <h1 className="pay-page__title">
-            {isPaid ? "Paid, thank you" : justPaid ? "Thank you, we're confirming your payment" : "Your treatment plan"}
+            {isPaid ? "Paid, thank you" : justPaid ? "Thank you, we're confirming your payment" : view.needsDetails ? "Your appointment" : "Your treatment plan"}
           </h1>
           {view.firstName && !isPaid && !justPaid && (
             <p className="muted">Payment for {view.firstName}&apos;s physiotherapy treatment plan.</p>
@@ -57,6 +57,12 @@ export default async function PayPage({
             <div><dt>Plan</dt><dd>{view.title}</dd></div>
             <div><dt>Sessions</dt><dd>{sessionsLine}</dd></div>
             {view.datesLine && <div><dt>Dates</dt><dd>{view.datesLine}</dd></div>}
+            {view.listPricePence > 0 && (
+              <>
+                <div><dt>Standard price</dt><dd>{formatPounds(view.listPricePence)}</dd></div>
+                <div><dt>Discount</dt><dd>-{formatPounds(view.listPricePence - view.amountPence)}</dd></div>
+              </>
+            )}
             <div className="pay-page__total"><dt>{isPaid ? "Paid" : "Amount"}</dt><dd>{formatPounds(view.amountPence)}</dd></div>
           </dl>
           {isPaid ? (
@@ -65,7 +71,11 @@ export default async function PayPage({
             <p className="muted">Your receipt will arrive by email in a minute or two. You can close this page.</p>
           ) : view.status === "open" ? (
             <>
-              <PayButton token={view.token} label={`Pay ${formatPounds(view.amountPence)} securely`} />
+              <PayButton
+                token={view.token}
+                needsDetails={view.needsDetails}
+                homeVisit={view.visitType === "home"}
+                label={`Pay ${formatPounds(view.amountPence)} securely`} />
               <p className="muted pay-page__fine">Card, Apple Pay or Google Pay through Stripe. You&apos;ll get a receipt and invoice by email.</p>
             </>
           ) : (

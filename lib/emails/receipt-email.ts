@@ -16,6 +16,8 @@ function escapeHtml(value: string): string {
 export async function sendReceiptEmail(input: {
   to: string; patientName: string; invoiceNumber: string;
   serviceLabel: string; amountPence: number; receiptUrl: string;
+  /** Standard price, when a discount was given. */
+  listPricePence?: number;
   pdf?: { filename: string; base64: string };
   /** Home visits show "Home visit at <address>"; video receipts are unchanged. */
   visitType?: VisitType;
@@ -30,6 +32,10 @@ export async function sendReceiptEmail(input: {
   const patientName = formatPersonName(input.patientName, "");
   const greeting = patientName ? `Hi ${escapeHtml(patientName)},` : "Hello,";
   const amount = formatGbp(input.amountPence);
+  const discount =
+    input.listPricePence && input.listPricePence > input.amountPence
+      ? { list: formatGbp(input.listPricePence), off: formatGbp(input.listPricePence - input.amountPence) }
+      : null;
   const visitLine = homeVisitLabel(input.visitType, input.homeVisitAddress);
   const html = renderEmailLayout({
     preheader: `Your receipt for ${input.serviceLabel} — ${amount}`,
@@ -41,6 +47,7 @@ export async function sendReceiptEmail(input: {
           <p style="margin:0 0 6px;"><strong>Invoice:</strong> ${input.invoiceNumber}</p>
           <p style="margin:0 0 6px;"><strong>Service:</strong> ${escapeHtml(input.serviceLabel)}</p>
           ${visitLine ? `<p style="margin:0 0 6px;"><strong>Where:</strong> ${escapeHtml(visitLine)}</p>` : ""}
+          ${discount ? `<p style="margin:0 0 6px;"><strong>Standard price:</strong> ${discount.list}</p><p style="margin:0 0 6px;"><strong>Discount:</strong> -${discount.off}</p>` : ""}
           <p style="margin:0;"><strong>Amount paid:</strong> ${amount}</p>
         </td></tr>
       </table>
@@ -50,7 +57,7 @@ export async function sendReceiptEmail(input: {
     `,
   });
   const text = toPlainText(
-    `${greeting}\n\nThank you for your payment. Here is your receipt for insurance or your records.\n\nInvoice: ${input.invoiceNumber}\nService: ${input.serviceLabel}\n${visitLine ? `Where: ${visitLine}\n` : ""}Amount paid: ${amount}\n\nView or print your full receipt: ${input.receiptUrl}`
+    `${greeting}\n\nThank you for your payment. Here is your receipt for insurance or your records.\n\nInvoice: ${input.invoiceNumber}\nService: ${input.serviceLabel}\n${visitLine ? `Where: ${visitLine}\n` : ""}${discount ? `Standard price: ${discount.list}\nDiscount: -${discount.off}\n` : ""}Amount paid: ${amount}\n\nView or print your full receipt: ${input.receiptUrl}`
   );
   try {
     const response = await fetch("https://api.resend.com/emails", {

@@ -228,13 +228,16 @@ export default async function ReceiptPage({ params }: { params: Promise<{ sessio
                 <div className="rcpt-item-sub">Physiotherapy service</div>
               </td>
               <td>{r.sessionDateText ?? fmtDate(r.sessionDate)}</td>
-              <td className="r">{formatGbp(r.amountPence)}</td>
+              <td className="r">{formatGbp(r.listPricePence ?? r.amountPence)}</td>
             </tr>
           </tbody>
         </table>
 
         <div className="rcpt-totals">
-          <div className="rcpt-total-row"><span>Subtotal</span><span>{formatGbp(r.amountPence)}</span></div>
+          <div className="rcpt-total-row"><span>Subtotal</span><span>{formatGbp(r.listPricePence ?? r.amountPence)}</span></div>
+          {r.listPricePence ? (
+            <div className="rcpt-total-row"><span>Discount</span><span>-{formatGbp(r.listPricePence - r.amountPence)}</span></div>
+          ) : null}
           <div className="rcpt-total-row"><span>VAT</span><span>£0.00 (exempt)</span></div>
           <div className="rcpt-total-row rcpt-grand"><span>Total paid</span><span>{formatGbp(r.amountPence)}</span></div>
         </div>

@@ -20,6 +20,10 @@ export type PaymentRequestView = {
   datesLine: string;
   amountPence: number;
   status: "open" | "paid" | "unavailable";
+  /** Open link: the payer types their own details before paying. */
+  needsDetails: boolean;
+  /** Standard price when the amount is discounted, else 0. */
+  listPricePence: number;
 };
 
 export async function getPaymentRequest(token: string): Promise<PaymentRequestView | null> {
@@ -57,6 +61,8 @@ export async function getPaymentRequest(token: string): Promise<PaymentRequestVi
     datesLine: formatDateRange(String(pkg.startDate ?? ""), String(pkg.endDate ?? "")),
     amountPence,
     status,
+    needsDetails: pkg.openDetails === true && !pkg.ownerUid,
+    listPricePence: Number(pkg.listPricePence ?? 0) > amountPence ? Number(pkg.listPricePence) : 0,
   };
 }
 
@@ -68,6 +74,7 @@ export async function getPaymentRequest(token: string): Promise<PaymentRequestVi
 export async function startPackageCheckout(
   view: PaymentRequestView,
   returnPath = `/pay/${view.token}`,
+  extraMetadata: Record<string, string> = {},
 ): Promise<{ ok: true; url: string } | { ok: false; error: string }> {
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
   const back = new URL(returnPath, siteUrl);
@@ -94,6 +101,7 @@ export async function startPackageCheckout(
       packageId: view.packageId,
       name: view.patientName,
       email: view.email,
+      ...extraMetadata,
     },
   });
   return result.ok ? { ok: true, url: result.url } : { ok: false, error: result.error };
