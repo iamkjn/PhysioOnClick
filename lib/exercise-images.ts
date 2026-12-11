@@ -6,7 +6,7 @@ export type ExerciseImageVariant = "thumb" | "full";
  * without a version in the URL a browser/CDN that fetched the old bytes
  * would keep serving them for up to a day after a re-upload.
  */
-const IMAGE_LIBRARY_VERSION = 2;
+const IMAGE_LIBRARY_VERSION = 3;
 
 /**
  * `thumb` (320px webp) for list/card tiles, `full` (960px webp, falling back
