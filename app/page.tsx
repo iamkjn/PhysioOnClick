@@ -134,6 +134,37 @@ export default async function HomePage() {
 
       <HomePostcodeCheck />
 
+      {/* What happens after "Request a home visit": the unknowns that stop a
+          nervous first-timer (is it a commitment? who comes? when do I pay?). */}
+      <section className="page-section simple-section" aria-labelledby="home-next-heading">
+        <Reveal direction="up">
+          <div className="site-shell section-heading">
+            <span className="eyebrow">What happens next</span>
+            <h2 id="home-next-heading">From request to first visit</h2>
+          </div>
+        </Reveal>
+        <div className="site-shell">
+          <ol className="home-next-steps">
+            <li>
+              <strong>You send a request</strong>
+              <span>It takes a minute and there is nothing to pay.</span>
+            </li>
+            <li>
+              <strong>We agree a time</strong>
+              <span>Any day, 9am to 9pm, evenings and weekends included.</span>
+            </li>
+            <li>
+              <strong>Shivaliba visits you</strong>
+              <span>We talk about what&rsquo;s bothering you, watch how you move around your own home, and you leave with a simple plan. Family are welcome to join in.</span>
+            </li>
+            <li>
+              <strong>You pay afterwards</strong>
+              <span>In cash or by secure link, once the visit is done.</span>
+            </li>
+          </ol>
+        </div>
+      </section>
+
       <section className="page-section simple-section">
         <Reveal direction="up">
           <div className="site-shell section-heading">

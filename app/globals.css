@@ -18651,3 +18651,48 @@ body:has(.cookie-consent) .quick-chat {
     display: none;
   }
 }
+
+/* Homepage "What happens next" strip */
+.home-next-steps {
+  list-style: none;
+  margin: 1.5rem 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.25rem;
+  counter-reset: next-step;
+}
+.home-next-steps li {
+  counter-increment: next-step;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1.1rem 1.15rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card, 12px);
+  background: var(--surface-alt, transparent);
+}
+.home-next-steps li::before {
+  content: counter(next-step);
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 999px;
+  background: var(--primary);
+  color: #fff;
+  font-weight: 700;
+}
+.home-next-steps strong {
+  color: var(--ink);
+  font-size: 1.05rem;
+}
+.home-next-steps span {
+  color: var(--muted);
+  line-height: 1.5;
+}
+@media (max-width: 900px) {
+  .home-next-steps {
+    grid-template-columns: 1fr;
+  }
+}
