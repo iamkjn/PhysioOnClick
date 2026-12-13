@@ -679,6 +679,12 @@ p {
   align-self: flex-start;
 }
 
+.home-reviews-col {
+  display: grid;
+  gap: 1.75rem;
+  align-content: start;
+}
+
 .home-testimonial-stack {
   display: grid;
   gap: 1rem;

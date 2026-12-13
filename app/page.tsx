@@ -15,6 +15,7 @@ import { HomePostcodeCheck } from "@/components/home-postcode-check";
 import { ContactOptions } from "@/components/contact-options";
 import { Reveal } from "@/components/reveal";
 import { TrustpilotReviews } from "@/components/trustpilot-reviews";
+import { GoogleReviews } from "@/components/google-reviews";
 
 // Leads with Glasgow home visits (incl. neuro rehab) and keeps video across
 // the UK as the second option: Search Console, Aug-Nov 2026, showed ~480
@@ -163,7 +164,10 @@ export default async function HomePage() {
               </Link>
             </article>
           </Reveal>
-          <TrustpilotReviews />
+          <div className="home-reviews-col">
+            <GoogleReviews />
+            <TrustpilotReviews limit={2} />
+          </div>
         </div>
       </section>
 
