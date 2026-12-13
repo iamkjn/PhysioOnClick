@@ -101,14 +101,20 @@ export function pageLabel(path: string) {
 }
 
 const FUNNEL: { event: string; label: string; href: string }[] = [
-  { event: "home_postcode_checked", label: "Postcode checked", href: "/admin/growth/book-clicks" },
-  { event: "visit_request_started", label: "Call-back form started", href: "/admin/growth/book-clicks" },
-  { event: "visit_request_sent", label: "Call-back request sent", href: "/admin/growth/book-clicks" },
   { event: "book_now_click", label: "Booking CTA clicked", href: "/admin/growth/book-clicks" },
   { event: "booking_service_selected", label: "Service chosen", href: "/admin/growth/book-clicks" },
   { event: "booking_slot_selected", label: "Slot chosen", href: "/admin/growth/book-clicks" },
   { event: "checkout_started", label: "Checkout started", href: "/admin/growth/checkout-starts" },
   { event: "booking_confirmed", label: "Booking confirmed", href: "/admin/growth/confirmed" },
+];
+
+/** The home-visit route: check the postcode, start the form, send the request. */
+const HOME_VISIT_FUNNEL: { event: string; label: string }[] = [
+  { event: "home_postcode_checked", label: "Postcode checked" },
+  { event: "visit_request_started", label: "Call-back form started" },
+  { event: "visit_request_sent", label: "Call-back request sent" },
+  { event: "call_click", label: "Phone number tapped" },
+  { event: "whatsapp_click", label: "WhatsApp tapped" },
 ];
 
 const EXERCISE_CONVERSION: { event: string; label: string }[] = [
@@ -261,6 +267,7 @@ export function AdminGrowthDashboard() {
       visitRequests: counts.get("visit_request_sent") ?? 0,
       visitRequestsStarted: counts.get("visit_request_started") ?? 0,
       funnel: FUNNEL.map((step) => ({ ...step, count: counts.get(step.event) ?? 0 })),
+      homeVisitFunnel: HOME_VISIT_FUNNEL.map((step) => ({ ...step, count: counts.get(step.event) ?? 0 })),
       exerciseConversion: EXERCISE_CONVERSION.map((step) => ({ ...step, count: counts.get(step.event) ?? 0 })),
       pages: top(pages),
       services: top(services),
@@ -448,6 +455,9 @@ export function AdminGrowthDashboard() {
         </InsightCard>
         <InsightCard title="Booking funnel" href={forDay("/admin/growth/book-clicks")}>
           <FunnelRows rows={stats.funnel} />
+        </InsightCard>
+        <InsightCard title="Home-visit funnel" href={forDay("/admin/growth/visit-requests")}>
+          <FunnelRows rows={stats.homeVisitFunnel} />
         </InsightCard>
         <InsightCard title="Exercise conversion" href={forDay("/admin/growth/exercise-views")}>
           <FunnelRows rows={stats.exerciseConversion} />

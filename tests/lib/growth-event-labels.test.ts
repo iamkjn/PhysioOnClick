@@ -33,4 +33,13 @@ describe("contactEventTitle", () => {
   it("leaves other events to the caller", () => {
     expect(contactEventTitle({ event: "page_view" })).toBeNull();
   });
+
+  it("describes a postcode check without showing the postcode", () => {
+    expect(
+      contactEventTitle({ event: "home_postcode_checked", params: { source: "exercise_home_help", covered: true } }),
+    ).toBe("Postcode checked on an exercise page (in our area)");
+    expect(contactEventTitle({ event: "home_postcode_checked", params: { source: "home_page", covered: false } })).toBe(
+      "Postcode checked on the home page (outside our usual area)",
+    );
+  });
 });

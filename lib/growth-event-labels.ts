@@ -35,6 +35,12 @@ export function contactEventTitle(event: LabelledEvent): string | null {
       return "WhatsApp tapped";
     case "email_click":
       return "Email tapped";
+    case "home_postcode_checked": {
+      const where = event.params?.source === "exercise_home_help" ? "an exercise page" : "the home page";
+      const covered = event.params?.covered;
+      const result = covered === true ? "in our area" : covered === false ? "outside our usual area" : "no full postcode yet";
+      return `Postcode checked on ${where} (${result})`;
+    }
     case "visit_request_started":
       return "Started the call-back form";
     case "visit_request_sent":

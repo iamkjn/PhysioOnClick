@@ -103,8 +103,8 @@ const METRICS: Record<string, MetricConfig> = {
   },
   "visit-requests": {
     title: "Call-back requests",
-    description: "Everything that happened on the \"Request a home visit\" form: who started filling it in, what stopped them (which field, never what they typed), sends that failed, and requests sent. A start with nothing after it means they gave up. The name, phone number and postcode of sent requests are in the Enquiries tab and the email to hello@.",
-    events: ["visit_request_started", "visit_request_error", "visit_request_failed", "visit_request_sent"],
+    description: "Every postcode check (home page and exercise pages, never the postcode itself) and everything that happened on the \"Request a home visit\" form: who started filling it in, what stopped them (which field, never what they typed), sends that failed, and requests sent. A start with nothing after it means they gave up. The name, phone number and postcode of sent requests are in the Enquiries tab and the email to hello@.",
+    events: ["home_postcode_checked", "visit_request_started", "visit_request_error", "visit_request_failed", "visit_request_sent"],
     empty: "No call-back requests yet.",
   },
   "page-views": {
