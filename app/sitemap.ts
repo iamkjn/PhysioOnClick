@@ -3,6 +3,7 @@ import type { MetadataRoute } from "next";
 import { services } from "@/lib/site-data";
 import { blogArticles } from "@/lib/blog";
 import { guides } from "@/lib/guides";
+import { SITEMAP_EXCLUDED } from "@/lib/sitemap-exclusions";
 import { onlinePhysioPages } from "@/lib/online-physio-pages";
 import { homeVisitTownPath, homeVisitTowns } from "@/lib/home-visit-towns";
 import { locationAreaPath, locationAreas } from "@/lib/locations";
@@ -43,17 +44,6 @@ const routes = [
 // every crawler hit, which is how this route started returning 500s and hangs
 // alongside /blog.
 export const dynamic = "force-static";
-
-// Online-era pages Google never crawled despite repeated index requests
-// (Dec 2026). They stay live and linked from other pages; they are only left
-// out of the sitemap so it lists pages we actively want indexed.
-const SITEMAP_EXCLUDED = new Set([
-  "/how-online-physiotherapy-works",
-  "/guides/what-online-physiotherapy-cannot-do",
-  "/online-physiotherapy-for/low-back-pain",
-  "/online-physiotherapy-for/rotator-cuff-repair-rehab",
-  "/online-physiotherapy-for/multiple-sclerosis",
-]);
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = process.env.NEXT_PUBLIC_SITE_URL || "https://physioonclick.co.uk";
