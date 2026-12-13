@@ -1,0 +1,77 @@
+"use client";
+
+import { useState } from "react";
+
+import { useVisitorRegion } from "@/components/region-switch";
+import { isCoveredPostcode, outwardCode } from "@/lib/home-visit-area";
+import { normalisePostcode } from "@/lib/home-visit";
+import { trackGrowthEvent } from "@/lib/growth-tracking";
+import { REQUEST_POSTCODE_KEY, visitRequestHrefAbout } from "@/lib/visit-request";
+
+const FULL_POSTCODE = /^[A-Z]{1,2}\d[A-Z\d]? \d[A-Z]{2}$/;
+
+/**
+ * "Need help at home?" strip near the top of an exercise page, for UK
+ * visitors. Most exercise-page readers never reach the booking prompt lower
+ * down, so this gives them a one-step route: type a postcode, see whether we
+ * visit, ask for a call back. The postcode stays in this browser; only whether
+ * it is covered is counted.
+ */
+export function HomeHelpPrompt({ exerciseTitle, exerciseSlug }: { exerciseTitle: string; exerciseSlug: string }) {
+  const region = useVisitorRegion();
+  const [postcode, setPostcode] = useState("");
+  const normalised = normalisePostcode(postcode.trim());
+  const complete = FULL_POSTCODE.test(normalised);
+  const covered = complete && isCoveredPostcode(normalised);
+
+  if (region !== "uk") return null;
+
+  const href = visitRequestHrefAbout(`${exerciseTitle} (exercise)`);
+
+  function submit(event: React.FormEvent) {
+    event.preventDefault();
+    trackGrowthEvent("home_postcode_checked", {
+      source: "exercise_home_help",
+      exercise_slug: exerciseSlug,
+      covered: complete ? covered : null,
+    });
+    try {
+      if (complete) window.sessionStorage.setItem(REQUEST_POSTCODE_KEY, normalised);
+    } catch {
+      // Storage blocked: the form asks again.
+    }
+    window.location.assign(href);
+  }
+
+  return (
+    <aside className="exlib-home-help" aria-label="Need help at home?">
+      <p className="exlib-home-help__title">
+        <strong>Need help at home?</strong> A physiotherapist can visit you around Glasgow, with nothing to pay to ask.
+      </p>
+      <form onSubmit={submit} className="exlib-home-help__form">
+        <label htmlFor="exlib-home-postcode" className="sr-only">
+          Your postcode
+        </label>
+        <input
+          id="exlib-home-postcode"
+          autoComplete="postal-code"
+          autoCapitalize="characters"
+          placeholder="Your postcode"
+          maxLength={10}
+          value={postcode}
+          onChange={(e) => setPostcode(e.target.value)}
+        />
+        <button className="button primary" type="submit">
+          Ask for a visit
+        </button>
+      </form>
+      <p role="status" className="exlib-home-help__status">
+        {!complete
+          ? "Free to ask. You pay after the visit."
+          : covered
+            ? `Yes, we visit ${outwardCode(normalised)}.`
+            : `Ask us about ${outwardCode(normalised)} and we'll talk through the options.`}
+      </p>
+    </aside>
+  );
+}

@@ -101,6 +101,9 @@ export function pageLabel(path: string) {
 }
 
 const FUNNEL: { event: string; label: string; href: string }[] = [
+  { event: "home_postcode_checked", label: "Postcode checked", href: "/admin/growth/book-clicks" },
+  { event: "visit_request_started", label: "Call-back form started", href: "/admin/growth/book-clicks" },
+  { event: "visit_request_sent", label: "Call-back request sent", href: "/admin/growth/book-clicks" },
   { event: "book_now_click", label: "Booking CTA clicked", href: "/admin/growth/book-clicks" },
   { event: "booking_service_selected", label: "Service chosen", href: "/admin/growth/book-clicks" },
   { event: "booking_slot_selected", label: "Slot chosen", href: "/admin/growth/book-clicks" },

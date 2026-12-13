@@ -27,6 +27,7 @@ import { AddToPlanButton } from "@/components/exercise-library/add-to-plan-butto
 import { ByLine } from "@/components/exercise-library/by-line";
 import { ExerciseCard } from "@/components/exercise-library/exercise-card";
 import { ExerciseSafetyNote } from "@/components/exercise-library/exercise-safety-note";
+import { HomeHelpPrompt } from "@/components/exercise-library/home-help-prompt";
 import { QuickChatCard } from "@/components/exercise-library/quick-chat-card";
 import { ReferenceOnlyNote } from "@/components/exercise-library/reference-only-label";
 import { EmbedExerciseButton } from "@/components/exercise-library/embed-exercise-button";
@@ -267,6 +268,8 @@ export default async function ExerciseDetailPage({
               </div>
             </dl>
           </section>
+
+          <HomeHelpPrompt exerciseTitle={exercise.title} exerciseSlug={exercise.slug} />
 
           <ExerciseVideo exercise={exercise} />
 

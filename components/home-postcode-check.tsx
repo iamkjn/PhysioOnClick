@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 
+import { trackGrowthEvent } from "@/lib/growth-tracking";
 import { isCoveredPostcode, outwardCode } from "@/lib/home-visit-area";
 import { formatPounds, sessionPricePence } from "@/lib/home-visit-pricing";
 import { normalisePostcode } from "@/lib/home-visit";
@@ -18,6 +19,10 @@ export function HomePostcodeCheck() {
 
   function submit(event: React.FormEvent) {
     event.preventDefault();
+    trackGrowthEvent("home_postcode_checked", {
+      source: "home_page",
+      covered: complete ? isCoveredPostcode(normalised) : null,
+    });
     try {
       if (complete) window.sessionStorage.setItem(REQUEST_POSTCODE_KEY, normalised);
     } catch {

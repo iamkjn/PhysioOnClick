@@ -18696,3 +18696,35 @@ body:has(.cookie-consent) .quick-chat {
     grid-template-columns: 1fr;
   }
 }
+
+/* "Need help at home?" strip near the top of an exercise page (UK visitors). */
+.exlib-home-help {
+  display: grid;
+  gap: 0.75rem;
+  margin: 1.25rem 0;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--line, #d9d4c7);
+  border-radius: 14px;
+  background: var(--surface, #fffdf7);
+}
+.exlib-home-help__title,
+.exlib-home-help__status {
+  margin: 0;
+}
+.exlib-home-help__status {
+  font-size: 0.9rem;
+  color: var(--muted, #5b6472);
+}
+.exlib-home-help__form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.exlib-home-help__form input {
+  flex: 1 1 11rem;
+  min-height: 44px;
+  padding: 0 0.85rem;
+  border: 1px solid var(--line, #d9d4c7);
+  border-radius: 10px;
+  font: inherit;
+}
