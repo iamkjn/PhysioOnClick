@@ -22,7 +22,6 @@ const routes = [
   "/blog",
   "/pricing",
   "/book",
-  "/how-online-physiotherapy-works",
   "/glasgow-physiotherapist",
   "/physiotherapy-home-visits-glasgow",
   "/locations",
@@ -44,6 +43,17 @@ const routes = [
 // every crawler hit, which is how this route started returning 500s and hangs
 // alongside /blog.
 export const dynamic = "force-static";
+
+// Online-era pages Google never crawled despite repeated index requests
+// (Dec 2026). They stay live and linked from other pages; they are only left
+// out of the sitemap so it lists pages we actively want indexed.
+const SITEMAP_EXCLUDED = new Set([
+  "/how-online-physiotherapy-works",
+  "/guides/what-online-physiotherapy-cannot-do",
+  "/online-physiotherapy-for/low-back-pain",
+  "/online-physiotherapy-for/rotator-cuff-repair-rehab",
+  "/online-physiotherapy-for/multiple-sclerosis",
+]);
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = process.env.NEXT_PUBLIC_SITE_URL || "https://physioonclick.co.uk";
@@ -132,7 +142,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // can't drift out of the sitemap. No lastModified: no real content date yet.
   const homeVisitTownEntries = homeVisitTowns.map((t) => ({ url: `${base}${homeVisitTownPath(t.slug)}` }));
 
-  return [
+  const entries = [
     ...staticEntries,
     ...homeVisitTownEntries,
     ...locationAreas.map((a) => ({ url: `${base}${locationAreaPath(a.slug)}` })),
@@ -146,4 +156,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...bodyAreaEntries,
     ...selfTestEntries,
   ];
+
+  return entries.filter((e) => !SITEMAP_EXCLUDED.has(e.url.slice(base.length)));
 }
