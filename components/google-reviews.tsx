@@ -14,8 +14,10 @@ function Stars({ value }: { value: number }) {
   );
 }
 
-export function GoogleReviews() {
-  if (curatedGoogleReviews.length === 0) return null;
+/** The homepage shows the first `limit` reviews (newest first, with the strongest older one kept in). */
+export function GoogleReviews({ limit = 4 }: { limit?: number }) {
+  const shown = curatedGoogleReviews.slice(0, limit);
+  if (shown.length === 0) return null;
   return (
     <div className="home-testimonial-stack">
       <Reveal direction="up">
@@ -23,7 +25,7 @@ export function GoogleReviews() {
           Selected patient reviews from <strong>Google</strong>
         </p>
       </Reveal>
-      {curatedGoogleReviews.map((r, i) => (
+      {shown.map((r, i) => (
         <Reveal key={r.id} direction="up" delay={75 + i * 60}>
           <blockquote className="card home-testimonial-card">
             <Stars value={r.stars} />
