@@ -205,6 +205,8 @@ export function VisitRequestForm({ source = "request_visit_page" }: { source?: s
     const next = steps[index + direction];
     if (!next) return;
     movedRef.current = true;
+    // Which step they reached, so the Growth tab shows where people stop. Never what they typed.
+    if (direction === 1) trackGrowthEvent("visit_request_step", { source, step: next });
     setStep(next);
   }
 

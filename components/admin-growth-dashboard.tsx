@@ -117,6 +117,17 @@ const HOME_VISIT_FUNNEL: { event: string; label: string }[] = [
   { event: "whatsapp_click", label: "WhatsApp tapped" },
 ];
 
+/** How far people get through the call-back form (first step is "started"). */
+const REQUEST_FORM_STEPS: { event: string; label: string }[] = [
+  { event: "visit_request_started", label: "Condition step done" },
+  { event: "visit_request_step:location", label: "Reached location" },
+  { event: "visit_request_step:soon", label: "Reached how soon" },
+  { event: "visit_request_step:date", label: "Reached preferred date" },
+  { event: "visit_request_step:details", label: "Reached your details" },
+  { event: "visit_request_step:consent", label: "Reached consent" },
+  { event: "visit_request_sent", label: "Request sent" },
+];
+
 const EXERCISE_CONVERSION: { event: string; label: string }[] = [
   { event: "library_view", label: "Exercise guide viewed" },
   { event: "exercise_click", label: "Exercise opened" },
@@ -250,6 +261,10 @@ export function AdminGrowthDashboard() {
       }
       if (event.event === "chat_message_sent" && stringParam(event, "message_preview")) chatQuestions.push(event);
       counts.set(event.event, (counts.get(event.event) ?? 0) + 1);
+      if (event.event === "visit_request_step") {
+        const reached = stringParam(event, "step");
+        if (reached) counts.set(`visit_request_step:${reached}`, (counts.get(`visit_request_step:${reached}`) ?? 0) + 1);
+      }
     }
 
     return {
@@ -268,6 +283,7 @@ export function AdminGrowthDashboard() {
       visitRequestsStarted: counts.get("visit_request_started") ?? 0,
       funnel: FUNNEL.map((step) => ({ ...step, count: counts.get(step.event) ?? 0 })),
       homeVisitFunnel: HOME_VISIT_FUNNEL.map((step) => ({ ...step, count: counts.get(step.event) ?? 0 })),
+      requestFormSteps: REQUEST_FORM_STEPS.map((step) => ({ ...step, count: counts.get(step.event) ?? 0 })),
       exerciseConversion: EXERCISE_CONVERSION.map((step) => ({ ...step, count: counts.get(step.event) ?? 0 })),
       pages: top(pages),
       services: top(services),
@@ -458,6 +474,9 @@ export function AdminGrowthDashboard() {
         </InsightCard>
         <InsightCard title="Home-visit funnel" href={forDay("/admin/growth/visit-requests")}>
           <FunnelRows rows={stats.homeVisitFunnel} />
+        </InsightCard>
+        <InsightCard title="Call-back form steps" href={forDay("/admin/growth/visit-requests")}>
+          <FunnelRows rows={stats.requestFormSteps} />
         </InsightCard>
         <InsightCard title="Exercise conversion" href={forDay("/admin/growth/exercise-views")}>
           <FunnelRows rows={stats.exerciseConversion} />

@@ -42,4 +42,10 @@ describe("contactEventTitle", () => {
       "Postcode checked on the home page (outside our usual area)",
     );
   });
+
+  it("names the call-back form step reached", () => {
+    expect(contactEventTitle({ event: "visit_request_step", params: { step: "details" } })).toBe(
+      "Call-back form: reached your details",
+    );
+  });
 });

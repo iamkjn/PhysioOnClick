@@ -41,6 +41,17 @@ export function contactEventTitle(event: LabelledEvent): string | null {
       const result = covered === true ? "in our area" : covered === false ? "outside our usual area" : "no full postcode yet";
       return `Postcode checked on ${where} (${result})`;
     }
+    case "visit_request_step": {
+      const names: Record<string, string> = {
+        location: "location",
+        soon: "how soon",
+        date: "preferred date",
+        details: "your details",
+        consent: "consent",
+      };
+      const step = event.params?.step;
+      return `Call-back form: reached ${typeof step === "string" && names[step] ? names[step] : "the next step"}`;
+    }
     case "visit_request_started":
       return "Started the call-back form";
     case "visit_request_sent":

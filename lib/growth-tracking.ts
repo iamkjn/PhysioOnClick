@@ -39,7 +39,8 @@ export type GrowthEventName =
   | "call_click"
   | "quick_chat_shown"
   | "quick_chat_closed"
-  | "home_postcode_checked";
+  | "home_postcode_checked"
+  | "visit_request_step";
 
 export type GrowthEventParams = Record<string, string | number | boolean | null | undefined>;
 
