@@ -269,7 +269,7 @@ export default async function ExerciseDetailPage({
             </dl>
           </section>
 
-          <HomeHelpPrompt exerciseTitle={exercise.title} exerciseSlug={exercise.slug} />
+          <HomeHelpPrompt exerciseTitle={exercise.title} exerciseSlug={exercise.slug} videoBookingHref={bookingHref} />
 
           <ExerciseVideo exercise={exercise} />
 

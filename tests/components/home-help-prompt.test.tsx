@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 let region: "uk" | "overseas" | "unknown" = "uk";
 vi.mock("@/lib/visitor-region", () => ({ browserRegion: () => region }));
 const trackGrowthEvent = vi.fn();
+vi.mock("@/lib/analytics", () => ({ track: vi.fn() }));
 vi.mock("@/lib/growth-tracking", () => ({ trackGrowthEvent: (...args: unknown[]) => trackGrowthEvent(...args) }));
 
 import { HomeHelpPrompt } from "@/components/exercise-library/home-help-prompt";
@@ -38,5 +39,13 @@ describe("HomeHelpPrompt", () => {
       exercise_slug: "clamshell",
       covered: true,
     });
+  });
+
+  it("offers a video appointment link only when given a booking link", () => {
+    const { unmount } = render(<HomeHelpPrompt exerciseTitle="Clamshell" exerciseSlug="clamshell" />);
+    expect(screen.queryByText("Book a video appointment")).toBeNull();
+    unmount();
+    render(<HomeHelpPrompt exerciseTitle="Clamshell" exerciseSlug="clamshell" videoBookingHref="/book?service=initial-assessment" />);
+    expect(screen.getByText("Book a video appointment").getAttribute("href")).toBe("/book?service=initial-assessment");
   });
 });

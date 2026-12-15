@@ -18728,3 +18728,10 @@ body:has(.cookie-consent) .quick-chat {
   border-radius: 10px;
   font: inherit;
 }
+
+.exlib-home-help__video {
+  margin: 0;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--line, #d9d4c7);
+  font-size: 0.95rem;
+}

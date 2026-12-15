@@ -3,6 +3,7 @@
 import { useState } from "react";
 
 import { useVisitorRegion } from "@/components/region-switch";
+import { TrackedBookLink } from "@/components/tracked-book-link";
 import { isCoveredPostcode, outwardCode } from "@/lib/home-visit-area";
 import { normalisePostcode } from "@/lib/home-visit";
 import { trackGrowthEvent } from "@/lib/growth-tracking";
@@ -17,7 +18,16 @@ const FULL_POSTCODE = /^[A-Z]{1,2}\d[A-Z\d]? \d[A-Z]{2}$/;
  * visit, ask for a call back. The postcode stays in this browser; only whether
  * it is covered is counted.
  */
-export function HomeHelpPrompt({ exerciseTitle, exerciseSlug }: { exerciseTitle: string; exerciseSlug: string }) {
+export function HomeHelpPrompt({
+  exerciseTitle,
+  exerciseSlug,
+  videoBookingHref,
+}: {
+  exerciseTitle: string;
+  exerciseSlug: string;
+  /** Booking link for the video line; the line is left out when not given. */
+  videoBookingHref?: string;
+}) {
   const region = useVisitorRegion();
   const [postcode, setPostcode] = useState("");
   const normalised = normalisePostcode(postcode.trim());
@@ -72,6 +82,21 @@ export function HomeHelpPrompt({ exerciseTitle, exerciseSlug }: { exerciseTitle:
             ? `Yes, we visit ${outwardCode(normalised)}.`
             : `Ask us about ${outwardCode(normalised)} and we'll talk through the options.`}
       </p>
+      {videoBookingHref ? (
+        <p className="exlib-home-help__video">
+          Outside Glasgow? Video appointments are available anywhere in the UK.{" "}
+          <TrackedBookLink
+            className="inline-link"
+            href={videoBookingHref}
+            serviceSlug="initial-assessment"
+            source="exercise-home-help-video"
+            growthEvent="exercise_booking_intent"
+            growthParams={{ exercise_slug: exerciseSlug, exercise_title: exerciseTitle, booking_context: "exercise_top_video" }}
+          >
+            Book a video appointment
+          </TrackedBookLink>
+        </p>
+      ) : null}
     </aside>
   );
 }
