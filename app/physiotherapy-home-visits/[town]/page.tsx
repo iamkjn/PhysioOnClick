@@ -3,13 +3,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { GoogleReviews } from "@/components/google-reviews";
 import { ContactOptions } from "@/components/contact-options";
 import { Reveal } from "@/components/reveal";
 import { ServiceReviews } from "@/components/service-reviews";
 import { TrackedBookLink } from "@/components/tracked-book-link";
 import { APPOINTMENT_HOURS } from "@/lib/appointment-hours";
 import { homeVisitPriceRange } from "@/lib/home-visit-pricing";
-import { POSTOP_READINESS, townFaqs, townSeoDescription, townSeoTitle } from "@/lib/home-visit-town-copy";
+import { POSTOP_READINESS, TOWN_PROBLEMS, townFaqs, townSeoDescription, townSeoTitle } from "@/lib/home-visit-town-copy";
 import { getHomeVisitTown, homeVisitTownPath, homeVisitTowns } from "@/lib/home-visit-towns";
 import { founder } from "@/lib/site-data";
 import { breadcrumbs, practiceRef } from "@/lib/structured-data";
@@ -167,6 +168,22 @@ export default async function HomeVisitTownPage({
         </section>
       </Reveal>
 
+      <Reveal direction="up">
+        <section className="page-section stack" aria-labelledby="town-problems-heading">
+          <h2 id="town-problems-heading">What we see in {town.name}</h2>
+          <p>An assessment at home and a plan you can follow, for problems such as:</p>
+          <ul className="clean-list">
+            {TOWN_PROBLEMS.map((problem) => (
+              <li key={problem}>{problem}</li>
+            ))}
+          </ul>
+          <p>
+            Not sure it&rsquo;s for you? <Link className="inline-link" href={VISIT_REQUEST_PATH}>Ask for a call back</Link>. It
+            costs nothing to ask.
+          </p>
+        </section>
+      </Reveal>
+
       {town.hospital ? (
         <Reveal direction="up">
           <section className="page-section stack">
@@ -212,6 +229,10 @@ export default async function HomeVisitTownPage({
             </p>
           </div>
         </Reveal>
+      </section>
+
+      <section className="page-section stack">
+        <GoogleReviews limit={3} />
       </section>
 
       <ServiceReviews reviews={curatedReviewsForServicesOverview()} />

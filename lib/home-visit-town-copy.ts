@@ -25,12 +25,22 @@ export function townSeoTitle(town: HomeVisitTown): string {
 
 /** Meta description, kept within 160 characters (shorter lead-in for long names). */
 export function townSeoDescription(town: HomeVisitTown): string {
-  const tail = "Cash accepted, no GP referral.";
-  const long = `Home physiotherapy in ${titleName(town)} from a Glasgow-based HCPC registered physio, 7 days 9am–9pm. ${tail}`;
-  return long.length <= 160
-    ? long
-    : `Home physio in ${titleName(town)}: a Glasgow-based HCPC registered physio, 7 days 9am–9pm. ${tail}`;
+  const tail = "7 days 9am–9pm, no GP referral.";
+  const long = `Home physio in ${titleName(town)}: back, knee, shoulder and ankle problems assessed at home by a HCPC registered physio. ${tail}`;
+  if (long.length <= 160) return long;
+  const short = `Home physio in ${titleName(town)} for back, knee, shoulder and ankle problems, from an HCPC registered physio. ${tail}`;
+  return short.length <= 160 ? short : `Home physio in ${titleName(town)} from a Glasgow-based HCPC registered physio, 7 days 9am–9pm. Cash accepted.`;
 }
+
+/** Problems people in a town search for, shown on its page as plain text (no outcome claims). */
+export const TOWN_PROBLEMS = [
+  "Back and neck pain",
+  "Knee pain and arthritis",
+  "Shoulder and arm pain",
+  "Ankle, foot and heel pain",
+  "Recovery after surgery or a fall",
+  "Sports injuries, including ACL rehab",
+] as const;
 
 export function townFaqs(town: HomeVisitTown) {
   const price = homeVisitPriceRange(town.districts);
