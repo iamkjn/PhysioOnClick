@@ -30,9 +30,9 @@ describe("POST /api/home-visit/coverage", () => {
   });
 
   it("returns covered=false with outwardCode and postcode for an uncovered postcode", async () => {
-    const res = await coverage(post({ postcode: "EH1 1AA" }));
+    const res = await coverage(post({ postcode: "AB10 1AA" }));
     expect(res.status).toBe(200);
-    expect(await res.json()).toEqual({ covered: false, outwardCode: "EH1", postcode: "EH1 1AA" });
+    expect(await res.json()).toEqual({ covered: false, outwardCode: "AB10", postcode: "AB10 1AA" });
   });
 
   it("rejects an invalid postcode with 400 and does not call anything", async () => {

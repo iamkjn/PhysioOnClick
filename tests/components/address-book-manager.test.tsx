@@ -26,7 +26,7 @@ vi.mock('@/components/address-lookup', () => ({
 import { AddressBookManager } from '@/components/address-book-manager'
 
 const home = { id: 'a1', ownerUid: 'u1', label: 'Home', line: '1 Main St', postcode: 'G31 4HS' }
-const away = { id: 'a2', ownerUid: 'u1', label: '', line: '2 Far Rd', postcode: 'EH1 1AA' }
+const away = { id: 'a2', ownerUid: 'u1', label: '', line: '2 Far Rd', postcode: 'AB10 1AA' }
 
 beforeEach(() => {
   vi.clearAllMocks()
@@ -43,7 +43,7 @@ describe('AddressBookManager', () => {
     getAddresses.mockResolvedValue([home, away])
     render(<AddressBookManager uid="u1" />)
     expect(await screen.findByText('Home, G31 4HS')).toBeInTheDocument()
-    expect(screen.getByText('2 Far Rd, EH1 1AA')).toBeInTheDocument()
+    expect(screen.getByText('2 Far Rd, AB10 1AA')).toBeInTheDocument()
     expect(screen.getAllByText('Talk to us about this address')).toHaveLength(1)
   })
 
@@ -53,10 +53,10 @@ describe('AddressBookManager', () => {
     render(<AddressBookManager uid="u1" />)
     fireEvent.click(await screen.findByRole('button', { name: 'Add an address' }))
     fireEvent.change(screen.getByLabelText(/Label/), { target: { value: 'Mum' } })
-    fireEvent.change(screen.getByLabelText(/Postcode/), { target: { value: 'eh1 1aa' } })
+    fireEvent.change(screen.getByLabelText(/Postcode/), { target: { value: 'ab10 1aa' } })
     fireEvent.change(screen.getByLabelText(/^Address/), { target: { value: '2 Far Rd' } })
     fireEvent.click(screen.getByRole('button', { name: 'Save address' }))
-    await waitFor(() => expect(addAddress).toHaveBeenCalledWith('u1', { label: 'Mum', line: '2 Far Rd', postcode: 'EH1 1AA' }))
+    await waitFor(() => expect(addAddress).toHaveBeenCalledWith('u1', { label: 'Mum', line: '2 Far Rd', postcode: 'AB10 1AA' }))
   })
 
   it('uses AddressLookup for a covered postcode', async () => {
@@ -72,7 +72,7 @@ describe('AddressBookManager', () => {
     addAddress.mockRejectedValue(new Error('Enter your address.'))
     render(<AddressBookManager uid="u1" />)
     fireEvent.click(await screen.findByRole('button', { name: 'Add an address' }))
-    fireEvent.change(screen.getByLabelText(/Postcode/), { target: { value: 'EH1 1AA' } })
+    fireEvent.change(screen.getByLabelText(/Postcode/), { target: { value: 'AB10 1AA' } })
     fireEvent.click(screen.getByRole('button', { name: 'Save address' }))
     expect(await screen.findByText('Enter your address.')).toBeInTheDocument()
   })
@@ -84,7 +84,7 @@ describe('AddressBookManager', () => {
     fireEvent.click(await screen.findByRole('button', { name: /Edit 2 Far Rd/ }))
     fireEvent.change(screen.getByLabelText(/^Address/), { target: { value: '3 Far Rd' } })
     fireEvent.click(screen.getByRole('button', { name: 'Save address' }))
-    await waitFor(() => expect(updateAddress).toHaveBeenCalledWith('a2', { label: '', line: '3 Far Rd', postcode: 'EH1 1AA' }))
+    await waitFor(() => expect(updateAddress).toHaveBeenCalledWith('a2', { label: '', line: '3 Far Rd', postcode: 'AB10 1AA' }))
   })
 
   it('deletes after confirmation', async () => {

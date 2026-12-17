@@ -41,7 +41,7 @@ describe("visit request rules", () => {
   });
 
   it("marks postcodes outside the home-visit area but still accepts them", () => {
-    const parsed = parseVisitRequest({ ...full, postcode: "EH1 1AA" });
+    const parsed = parseVisitRequest({ ...full, postcode: "AB10 1AA" });
     expect("value" in parsed && parsed.value.covered).toBe(false);
   });
 

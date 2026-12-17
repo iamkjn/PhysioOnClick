@@ -29,7 +29,7 @@ describe("POST /api/address/lookup", () => {
   });
   it("rejects a malformed postcode with 400 and an uncovered one with 422, without calling the provider", async () => {
     expect((await lookup(post({ postcode: "12345" }))).status).toBe(400);
-    const uncovered = await lookup(post({ postcode: "EH1 1AA" }));
+    const uncovered = await lookup(post({ postcode: "AB10 1AA" }));
     expect(uncovered.status).toBe(422);
     expect(await uncovered.json()).toEqual({ error: "not_covered" });
     expect(mocks.findAddresses).not.toHaveBeenCalled();
@@ -73,7 +73,7 @@ describe("POST /api/address/resolve", () => {
     expect((await resolve(post({ id: "a:b-c_1" }))).status).toBe(200);
   });
   it("refuses an address whose postcode is outside the covered area", async () => {
-    mocks.resolveAddress.mockResolvedValue({ ok: true, value: { addressLine: "1 Princes Street, Edinburgh", postcode: "EH2 2AN" } });
+    mocks.resolveAddress.mockResolvedValue({ ok: true, value: { addressLine: "1 Union Street, Aberdeen", postcode: "AB11 6BA" } });
     expect((await resolve(post({ id: "abc" }))).status).toBe(422);
   });
   it("maps provider failures to 404 / 429 / 503", async () => {

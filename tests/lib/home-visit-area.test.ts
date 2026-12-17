@@ -34,7 +34,7 @@ describe("isCoveredPostcode", () => {
     }
   });
   it("rejects districts outside an hour's drive or only reachable by ferry", () => {
-    for (const pc of ["G54 1AA", "G70 1AA", "G79 1AA", "KA26 9AA", "KA27 8AA", "KA28 0AA", "PA20 0AA", "PA23 7AA", "EH1 1AA", "KY13 8AA", "FK18 8AA", "KY1 1AA", "PH1 1AA", "DG1 1AA"]) {
+    for (const pc of ["G54 1AA", "G70 1AA", "G79 1AA", "KA26 9AA", "KA27 8AA", "KA28 0AA", "PA20 0AA", "PA23 7AA", "AB10 1AA", "KY13 8AA", "FK18 8AA", "KY1 1AA", "PH1 1AA", "DG1 1AA"]) {
       expect(isCoveredPostcode(pc)).toBe(false);
     }
   });
@@ -52,10 +52,10 @@ describe("isCoveredPostcode", () => {
 describe("copy", () => {
   it("names the covered area and the district in the out-of-area message", () => {
     expect(HOME_VISIT_AREA_LABEL).toBe(
-      "Glasgow and the surrounding area (Lanarkshire, Renfrewshire, Inverclyde, Dunbartonshire, Ayrshire, Falkirk, Stirling, West Lothian, west Edinburgh and west Fife)",
+      "Glasgow and the surrounding area (Lanarkshire, Renfrewshire, Inverclyde, Dunbartonshire, Ayrshire, Falkirk, Stirling, West Lothian, Edinburgh and west Fife)",
     );
-    expect(outOfAreaMessage("eh1 1aa")).toBe(
-      "Let's talk about EH1: contact us and we'll go through the options. Video consultations work anywhere in the UK.",
+    expect(outOfAreaMessage("ab10 1aa")).toBe(
+      "Let's talk about AB10: contact us and we'll go through the options. Video consultations work anywhere in the UK.",
     );
   });
 });

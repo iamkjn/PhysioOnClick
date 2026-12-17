@@ -210,6 +210,181 @@ export const homeVisitTowns: HomeVisitTown[] = [
       },
     ],
   },
+  {
+    slug: "bearsden-milngavie",
+    name: "Bearsden and Milngavie",
+    shortName: "Bearsden & Milngavie",
+    council: "East Dunbartonshire",
+    districts: ["G61", "G62"],
+    nearby: ["Westerton", "Hillfoot", "Strathblane", "Torrance", "Bishopbriggs", "Drumchapel"],
+    intro:
+      "We visit homes all over Bearsden and Milngavie: Westerton, Canniesburn, Kessington, Baljaffray, Castlehill and Killermont in Bearsden, and Clober, Craigton, Barloch and Mugdock in Milngavie.",
+    localNote:
+      "Milngavie is where the West Highland Way starts and Mugdock Country Park is on the doorstep, so plenty of people here want to get back to walking. A home visit lets us build your rehab around the hills, steps and paths you actually use.",
+    hospital: {
+      name: "Gartnavel General Hospital and the Queen Elizabeth University Hospital",
+      board: "NHS Greater Glasgow and Clyde",
+      note: "If you've come home from Gartnavel, the Queen Elizabeth or the Golden Jubilee after an operation or a fall, we can carry on your rehab at home once your team says you're ready.",
+    },
+    nhsggcSelfReferralNote: true,
+    faqs: [
+      {
+        question: "Do you visit Strathblane, Torrance and Bishopbriggs too?",
+        answer:
+          "Yes. Strathblane (G63), Torrance and Bishopbriggs (G64) and Kirkintilloch and Lenzie (G66) are inside our home-visit area.",
+      },
+    ],
+  },
+  {
+    slug: "newton-mearns-giffnock-clarkston",
+    name: "Newton Mearns, Giffnock and Clarkston",
+    shortName: "Newton Mearns & Giffnock",
+    council: "East Renfrewshire",
+    districts: ["G77", "G46", "G76"],
+    nearby: ["Thornliebank", "Busby", "Eaglesham", "Netherlee", "Whitecraigs", "Barrhead"],
+    intro:
+      "Home visits cover all of Newton Mearns, Giffnock and Clarkston, from Mearnskirk and Broom to Whitecraigs, Williamwood, Netherlee and Busby, plus Eaglesham and Thornliebank.",
+    localNote:
+      "East Renfrewshire is mostly family houses with stairs, gardens and driveways. If the stairs to bed or the step down to the garden are what's hard, we work on those at home instead of on a clinic step.",
+    hospital: {
+      name: "the Queen Elizabeth University Hospital",
+      board: "NHS Greater Glasgow and Clyde",
+      note: "If you've come home from the Queen Elizabeth after a fall, a fracture or an operation, we can continue your rehab at home once your team says you're ready.",
+    },
+    nhsggcSelfReferralNote: true,
+    faqs: [
+      {
+        question: "Do you visit Eaglesham, Busby and Barrhead?",
+        answer:
+          "Yes. Eaglesham and Busby (G76) and Barrhead and Neilston (G78) are inside our home-visit area.",
+      },
+    ],
+  },
+  {
+    slug: "coatbridge-airdrie",
+    name: "Coatbridge and Airdrie",
+    shortName: "Coatbridge & Airdrie",
+    council: "North Lanarkshire",
+    districts: ["ML5", "ML6"],
+    nearby: ["Glenboig", "Chapelhall", "Calderbank", "Plains", "Caldercruix", "Bellshill"],
+    intro:
+      "We visit homes across Coatbridge and Airdrie, including Whifflet, Kirkwood, Shawhead, Sikeside and Glenboig in Coatbridge, and Chapelhall, Calderbank, Plains, Caldercruix and Glenmavis around Airdrie.",
+    localNote:
+      "The two Monklands towns sit side by side on the A89, so whichever one you live in, evening and weekend visits are easy to fit around work.",
+    hospital: {
+      name: "University Hospital Monklands",
+      board: "NHS Lanarkshire",
+      note: "University Hospital Monklands is in Airdrie. If you've been discharged from Monklands after a fall, a fracture or an operation, we can pick up your rehab at home once your team says you're ready.",
+    },
+    faqs: [
+      {
+        question: "Do you visit Bellshill, Cumbernauld and Moodiesburn?",
+        answer:
+          "Yes. Bellshill (ML4), Cumbernauld (G67, G68) and Moodiesburn and Chryston (G69) are all inside our home-visit area.",
+      },
+    ],
+  },
+  {
+    slug: "cumbernauld-kilsyth",
+    name: "Cumbernauld and Kilsyth",
+    shortName: "Cumbernauld & Kilsyth",
+    council: "North Lanarkshire",
+    districts: ["G67", "G68", "G65"],
+    nearby: ["Condorrat", "Abronhill", "Croy", "Banton", "Queenzieburn", "Moodiesburn"],
+    intro:
+      "Every part of Cumbernauld is inside our home-visit area: Cumbernauld Village, Condorrat, Abronhill, Carbrain, Kildrum, Seafar, Westfield and Greenfaulds, as well as Kilsyth, Croy, Banton and Queenzieburn.",
+    localNote:
+      "Cumbernauld was built as a new town on a hillside, with underpasses, ramps and footpaths between the neighbourhoods. If those slopes are where your knee or hip lets you down, a home visit means we practise on the routes you really walk.",
+    hospital: {
+      name: "University Hospital Monklands",
+      board: "NHS Lanarkshire",
+      note: "If you've come home from Monklands or another NHS Lanarkshire hospital, we can continue your rehab at home once your team says you're ready.",
+    },
+    faqs: [
+      {
+        question: "Do you visit Kilsyth, Croy and Moodiesburn?",
+        answer:
+          "Yes. Kilsyth and Croy (G65) and Moodiesburn and Chryston (G69) are inside our home-visit area, along with Coatbridge and Airdrie.",
+      },
+    ],
+  },
+  {
+    slug: "bishopbriggs-kirkintilloch",
+    name: "Bishopbriggs, Kirkintilloch and Lenzie",
+    shortName: "Bishopbriggs & Kirkintilloch",
+    council: "East Dunbartonshire",
+    districts: ["G64", "G66"],
+    nearby: ["Torrance", "Auchinairn", "Milton of Campsie", "Lennoxtown", "Twechar", "Bearsden"],
+    intro:
+      "We visit homes in Bishopbriggs, Kirkintilloch and Lenzie, from Auchinairn, Kenmure and Woodhill to Harestanes, Hillhead and Waterside, and out to Torrance, Milton of Campsie and Lennoxtown.",
+    localNote:
+      "The Forth and Clyde Canal runs right through Kirkintilloch, and the towpath is a favourite walk. If getting back to it is your goal, we can plan your rehab around that walk.",
+    hospital: {
+      name: "Glasgow Royal Infirmary",
+      board: "NHS Greater Glasgow and Clyde",
+      note: "If you've come home from Glasgow Royal Infirmary or the Golden Jubilee after an operation or a fall, we can carry on your rehab at home once your team says you're ready.",
+    },
+    nhsggcSelfReferralNote: true,
+    faqs: [
+      {
+        question: "Do you visit Milton of Campsie, Lennoxtown and Bearsden?",
+        answer:
+          "Yes. Milton of Campsie and Lennoxtown (G66) and Bearsden and Milngavie (G61, G62) are inside our home-visit area.",
+      },
+    ],
+  },
+  {
+    slug: "uddingston-bothwell-blantyre",
+    name: "Uddingston, Bothwell and Blantyre",
+    shortName: "Uddingston & Bothwell",
+    council: "South Lanarkshire",
+    districts: ["G71", "G72"],
+    nearby: ["High Blantyre", "Bellshill", "Hamilton", "Cambuslang", "Halfway", "East Kilbride"],
+    intro:
+      "We visit homes in Uddingston, Bothwell and Blantyre, including High Blantyre and Stonefield, a short drive from our base in Glasgow's East End.",
+    localNote:
+      "Whether your goal is the walk along Main Street, a round of the Bothwell Castle grounds or simply the step at your front door, a home visit lets us build your rehab around the routes you really use.",
+    hospital: {
+      name: "University Hospital Hairmyres and University Hospital Wishaw",
+      board: "NHS Lanarkshire",
+      note: "If you've come home from Hairmyres or Wishaw after a fall, a fracture or an operation, we can continue your rehab at home once your team says you're ready.",
+    },
+    faqs: [
+      {
+        question: "Do you visit Hamilton and Bellshill as well?",
+        answer:
+          "Yes. Hamilton (ML3) and Bellshill (ML4) are inside our home-visit area, and Hamilton has its own page.",
+      },
+    ],
+  },
+  {
+    slug: "edinburgh",
+    name: "Edinburgh",
+    council: "City of Edinburgh",
+    districts: ["EH1", "EH2", "EH3", "EH4", "EH5", "EH6", "EH7", "EH8", "EH9", "EH10", "EH11", "EH12", "EH13", "EH14", "EH15", "EH16", "EH17"],
+    nearby: ["Leith", "Portobello", "Corstorphine", "Morningside", "Currie", "Balerno"],
+    intro:
+      "Home visits now cover the whole of Edinburgh, EH1 to EH17: the Old Town, New Town and Stockbridge, Leith and Trinity, Marchmont and Morningside, Gorgie and Corstorphine, Colinton, Currie and Balerno, Portobello, Liberton and Gilmerton.",
+    localNote:
+      "Much of central Edinburgh, from Marchmont to Leith, is tenement flats with a common stair. If the stair is the problem, a home visit means we work on your own stair and your own flat, not on a clinic step.",
+    hospital: {
+      name: "the Royal Infirmary of Edinburgh and the Western General Hospital",
+      board: "NHS Lothian",
+      note: "If you've come home from the Royal Infirmary at Little France or the Western General after an operation, a fracture or a fall, we can carry on your rehab at home once your team says you're ready.",
+    },
+    faqs: [
+      {
+        question: "You're based in Glasgow. Do you really visit Edinburgh?",
+        answer:
+          "Yes. Every Edinburgh postcode from EH1 to EH17 is inside our home-visit area, and you see the price for your postcode before you book. Video appointments are available too if you'd rather not have a visit.",
+      },
+      {
+        question: "Do you visit Livingston, South Queensferry and Dunfermline?",
+        answer:
+          "Yes. Livingston, Linlithgow, Kirkliston, South Queensferry and Dunfermline are inside our home-visit area too.",
+      },
+    ],
+  },
 ];
 
 export function getHomeVisitTown(slug: string): HomeVisitTown | undefined {
