@@ -36,7 +36,7 @@ describe("lib/locations", () => {
   });
 
   it("returns nothing for places outside the list", () => {
-    expect(searchLocations("EH1 1AA")).toEqual([]);
+    expect(searchLocations("AB10 1AA")).toEqual([]);
     expect(searchLocations("Aberdeen")).toEqual([]);
     expect(searchLocations("g")).toEqual([]);
   });

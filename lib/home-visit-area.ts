@@ -11,8 +11,10 @@ export { HOME_VISIT_AREA_LABEL } from "@/lib/home-visit";
  * Owner decision 2026-11-27: the band follows the estimated rush-hour drive
  * from the G31 base (it replaced one price for the whole area). Band 0 is up to
  * about 30 minutes, 1 up to 45, 2 up to 60, 3 further. Prices for each band
- * are in lib/home-visit-pricing. Island and ferry-only districts, Kinross
- * (KY13) and central Edinburgh are out.
+ * are in lib/home-visit-pricing. Island and ferry-only districts and Kinross
+ * (KY13) are out. Owner decision 2026-12-17: all of Edinburgh city (EH1-EH17)
+ * is covered, in band 3 because it is over an hour from G31 (owner rule: over
+ * an hour pays the highest band).
  */
 const BAND_DISTRICTS: readonly (readonly string[])[] = [
   [
@@ -40,7 +42,9 @@ const BAND_DISTRICTS: readonly (readonly string[])[] = [
   [
   "G84", "PA17", "PA18", "PA19", "KA5", "KA6", "KA7", "KA8", "KA9", "KA10",
   "KA18", "KA19", "KA20", "KA21", "KA22", "KA23", "KA29", "KA30", "ML12", "FK14",
-  "FK17", "EH12", "EH27", "EH29", "EH30", "KY11", "KY12",
+  "FK17", "EH27", "EH29", "EH30", "KY11", "KY12",
+  "EH1", "EH2", "EH3", "EH4", "EH5", "EH6", "EH7", "EH8", "EH9", "EH10",
+  "EH11", "EH12", "EH13", "EH14", "EH15", "EH16", "EH17",
   ],
 ];
 

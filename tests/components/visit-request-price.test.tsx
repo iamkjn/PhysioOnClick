@@ -49,8 +49,8 @@ describe("request confirmation shows the price again", () => {
 
   it("offers to talk, with no price and no 'outside' wording, elsewhere", async () => {
     const { container } = render(<VisitRequestForm />);
-    await sendFor("eh6 4sy");
-    expect(container.textContent).toMatch(/talk about the options for EH6/i);
+    await sendFor("ab11 6ba");
+    expect(container.textContent).toMatch(/talk about the options for AB11/i);
     expect(container.textContent).not.toMatch(/outside|£/i);
   });
 });

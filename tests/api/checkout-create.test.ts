@@ -174,11 +174,11 @@ describe("POST /api/checkout/create — visit type", () => {
   });
 
   it("rejects a home visit outside the covered area without echoing the address", async () => {
-    const res = await POST(req({ ...VALID, visitType: "home", homeAddressLine: "1 Princes Street", homePostcode: "EH2 2AN" }));
+    const res = await POST(req({ ...VALID, visitType: "home", homeAddressLine: "1 Union Street", homePostcode: "AB11 6BA" }));
     expect(res.status).toBe(400);
     const { error } = await res.json();
     expect(error).toBe("Please contact us so we can talk about a home visit at that postcode.");
-    expect(error).not.toContain("Princes");
+    expect(error).not.toContain("Union");
     expect(createStripeCheckout).not.toHaveBeenCalled();
   });
 

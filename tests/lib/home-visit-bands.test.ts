@@ -20,13 +20,13 @@ describe("home-visit price by postcode (owner decision 2026-11-27)", () => {
     "%s is £110 / £100",
     (pc) => expect(price(pc)).toEqual([11000, 10000]),
   );
-  it.each(["G84 8AA", "KA10 6AA", "KA30 8AA", "EH12 7AA", "KY12 7AA", "ML12 6AA", "KA7 1AA", "FK17 8AA", "KA18 1AA"])(
+  it.each(["G84 8AA", "KA10 6AA", "KA30 8AA", "EH12 7AA", "EH30 9AA", "EH1 1AA", "EH6 4AA", "EH14 5AA", "EH17 8AA", "KY12 7AA", "ML12 6AA", "KA7 1AA", "FK17 8AA", "KA18 1AA"])(
     "%s is £120 / £110",
     (pc) => expect(price(pc)).toEqual([12000, 11000]),
   );
 
-  it("does not cover Kinross, central Edinburgh or Girvan", () => {
-    for (const pc of ["KY13 8AA", "EH1 1AA", "KA26 9AA"]) {
+  it("does not cover Kinross, Aberdeen or Girvan", () => {
+    for (const pc of ["KY13 8AA", "AB10 1AA", "KA26 9AA"]) {
       expect(isCoveredPostcode(pc)).toBe(false);
       expect(homeVisitBand(pc)).toBeNull();
     }

@@ -76,7 +76,7 @@ describe("POST /api/visit-request", () => {
   });
 
   it("flags a postcode outside the area in the email", async () => {
-    await POST(req({ ...valid, postcode: "EH1 1AA" }));
+    await POST(req({ ...valid, postcode: "AB10 1AA" }));
     expect(addMock.mock.calls[0][0].covered).toBe(false);
     expect(JSON.parse(fetchMock.mock.calls[0][1].body).html).toContain("OUTSIDE the home-visit area");
   });

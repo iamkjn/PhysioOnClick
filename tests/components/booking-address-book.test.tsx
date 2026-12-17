@@ -43,7 +43,7 @@ vi.mock('@/components/booking-step-time', () => ({
 import { BookingFlow } from '@/components/booking-flow'
 
 const HOME = { id: 'a1', ownerUid: 'u1', label: 'Home', line: '7 Springfield Gardens', postcode: 'G31 4HS' }
-const AWAY = { id: 'a2', ownerUid: 'u1', label: '', line: '1 High St', postcode: 'EH1 1AA' }
+const AWAY = { id: 'a2', ownerUid: 'u1', label: '', line: '1 High St', postcode: 'AB10 1AA' }
 
 function signIn(user: unknown) {
   mocks.onAuthStateChanged.mockImplementation((_a: unknown, cb: (u: unknown) => void) => {
@@ -83,7 +83,7 @@ describe('booking address book', () => {
     const group = await screen.findByRole('radiogroup', { name: 'Your saved addresses' })
     expect(group).toBeInTheDocument()
     expect(screen.getByRole('radio', { name: /Home, G31 4HS/ })).toBeChecked()
-    expect(screen.getByRole('radio', { name: /1 High St, EH1 1AA/ })).toHaveAccessibleName(/Talk to us about this address/)
+    expect(screen.getByRole('radio', { name: /1 High St, AB10 1AA/ })).toHaveAccessibleName(/Talk to us about this address/)
     expect(screen.getByRole('radio', { name: 'Use a different address' })).not.toBeChecked()
     expect(screen.queryByLabelText('Postcode')).not.toBeInTheDocument()
     expect(mocks.getUsualAddressId).toHaveBeenCalledWith('u1', null)
@@ -101,7 +101,7 @@ describe('booking address book', () => {
   it('blocks an uncovered saved address with the out-of-area message', async () => {
     const user = await chooseHome()
     await user.click(await screen.findByRole('radio', { name: /1 High St/ }))
-    expect(screen.getByRole('alert')).toHaveTextContent(/EH1/)
+    expect(screen.getByRole('alert')).toHaveTextContent(/AB10/)
     expect(screen.getByRole('button', { name: 'Book a video consultation instead' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Continue to times/ })).not.toBeInTheDocument()
   })

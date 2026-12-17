@@ -128,7 +128,7 @@ describe('booking visit type', () => {
 
     await user.type(postcode, 'G31 4HS')
     expect(screen.getByText(/We visit G31\./)).toHaveTextContent(
-      "We visit G31. Home visits cover Glasgow and the surrounding area (Lanarkshire, Renfrewshire, Inverclyde, Dunbartonshire, Ayrshire, Falkirk, Stirling, West Lothian, west Edinburgh and west Fife).",
+      "We visit G31. Home visits cover Glasgow and the surrounding area (Lanarkshire, Renfrewshire, Inverclyde, Dunbartonshire, Ayrshire, Falkirk, Stirling, West Lothian, Edinburgh and west Fife).",
     )
     const address = await screen.findByLabelText('Address')
     expect(address).toBeRequired()
@@ -174,8 +174,8 @@ describe('booking visit type', () => {
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
     render(<BookingFlow />)
     await user.click(screen.getByRole('radio', { name: /Home visit in Glasgow/ }))
-    await user.type(screen.getByLabelText('Postcode'), 'EH1 1AA')
-    expect(await screen.findByRole('alert')).toHaveTextContent("Let's talk about EH1:")
+    await user.type(screen.getByLabelText('Postcode'), 'AB10 1AA')
+    expect(await screen.findByRole('alert')).toHaveTextContent("Let's talk about AB10:")
     expect(screen.queryByLabelText('Address')).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Continue to times/ })).not.toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Book a video consultation instead' }))
@@ -472,7 +472,7 @@ describe('booking visit type', () => {
     expect(document.querySelector('.book-rail-travel')).toBeNull()
     // Uncovered: still only the starting price.
     const postcode = screen.getByLabelText('Postcode')
-    await user.type(postcode, 'EH1 1AA')
+    await user.type(postcode, 'AB10 1AA')
     expect(document.querySelector('.book-rail-total-price')?.textContent).toBe(`from ${home}`)
     expect(document.querySelector('.book-rail-travel')).toBeNull()
     // Covered: that postcode's own price, with no travel row.
@@ -490,7 +490,7 @@ describe('booking visit type', () => {
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
     render(<BookingFlow />)
     await user.click(screen.getByRole('radio', { name: /Home visit in Glasgow/ }))
-    await user.type(screen.getByLabelText('Postcode'), 'EH1 1AA')
+    await user.type(screen.getByLabelText('Postcode'), 'AB10 1AA')
     await user.click(screen.getByRole('button', { name: 'Book a video consultation instead' }))
     expect(screen.getByRole('radio', { name: /Video consultation/ })).toHaveFocus()
   })
@@ -511,9 +511,9 @@ describe('booking visit type', () => {
     render(<BookingFlow />)
     await user.click(screen.getByRole('radio', { name: /Home visit in Glasgow/ }))
     const postcode = screen.getByLabelText('Postcode')
-    await user.type(postcode, 'EH1 1AA')
+    await user.type(postcode, 'AB10 1AA')
     const described = document.getElementById(postcode.getAttribute('aria-describedby') ?? '')
-    expect(described?.textContent).toBe(outOfAreaMessage('EH1 1AA'))
+    expect(described?.textContent).toBe(outOfAreaMessage('AB10 1AA'))
     expect(described?.querySelector('button')).toBeNull()
     expect(screen.getByRole('link', { name: 'contact us' })).toHaveAttribute('href', '/contact')
   })
