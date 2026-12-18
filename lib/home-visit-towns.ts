@@ -210,6 +210,226 @@ export const homeVisitTowns: HomeVisitTown[] = [
       },
     ],
   },
+  {
+    slug: "coatbridge-airdrie",
+    name: "Coatbridge and Airdrie",
+    shortName: "Coatbridge & Airdrie",
+    council: "North Lanarkshire",
+    districts: ["ML5", "ML6"],
+    nearby: ["Bellshill", "Baillieston", "Gartcosh", "Chryston", "Calderbank", "Chapelhall"],
+    intro:
+      "We visit homes across Coatbridge and Airdrie, from Whifflet, Coatdyke, Sunnyside and Langloan to Cairnhill, Holehills, Rawyards and Petersburn, and in the villages around them.",
+    localNote:
+      "Coatbridge and Airdrie run into each other along the A89, so one visit area covers both. If getting out to a clinic is the hard part, we come to you, including in the evening or at the weekend.",
+    hospital: {
+      name: "University Hospital Monklands",
+      board: "NHS Lanarkshire",
+      note: "University Hospital Monklands is in Airdrie. If you've been discharged from Monklands, we can carry on your rehab at home once your hospital team says you're ready.",
+    },
+    faqs: [
+      {
+        question: "Do you cover Bellshill, Baillieston and Gartcosh as well?",
+        answer:
+          "Yes. Bellshill (ML4), Baillieston and Chryston (G69) are inside our home-visit area, as are Motherwell and Wishaw.",
+      },
+    ],
+  },
+  {
+    slug: "greenock-gourock",
+    name: "Greenock and Gourock",
+    shortName: "Greenock & Gourock",
+    council: "Inverclyde",
+    districts: ["PA15", "PA16", "PA19"],
+    nearby: ["Port Glasgow", "Kilmacolm", "Inverkip", "Wemyss Bay", "Bridge of Weir", "Largs"],
+    intro:
+      "We visit homes across Greenock and Gourock, including Gibshill, Larkfield, Branchton, Bridgend and the West End of Greenock, and along the coast to Inverkip and Wemyss Bay.",
+    localNote:
+      "Much of Inverclyde is built on a steep hillside above the Clyde. If hills and stairs are part of your recovery, a home visit lets us work on your own steps and street rather than on a flat clinic floor.",
+    hospital: {
+      name: "Inverclyde Royal Hospital",
+      board: "NHS Greater Glasgow and Clyde",
+      note: "Inverclyde Royal Hospital is in Greenock. If you've come home from Inverclyde Royal after a fall, a fracture or an operation, we can continue your rehab in your own home once your hospital team says you're ready.",
+    },
+    nhsggcSelfReferralNote: true,
+    faqs: [
+      {
+        question: "Do you visit Port Glasgow and Kilmacolm?",
+        answer:
+          "Yes. Port Glasgow (PA14), Kilmacolm (PA13), Inverkip (PA16) and Wemyss Bay (PA18) are all inside our home-visit area.",
+      },
+    ],
+  },
+  {
+    slug: "ayr",
+    name: "Ayr",
+    council: "South Ayrshire",
+    districts: ["KA7", "KA8"],
+    nearby: ["Prestwick", "Troon", "Alloway", "Doonfoot", "Maybole", "Symington"],
+    intro:
+      "We visit homes across Ayr, including Alloway, Belmont, Doonfoot, Newton-on-Ayr, Wallacetown and Whitletts, and in Prestwick, Troon and the villages around them.",
+    localNote:
+      "Ayr is the largest town on the Ayrshire coast and a longer drive from our Glasgow base than the towns nearer the city, so we plan visits in blocks and list the price for your postcode before you book.",
+    hospital: {
+      name: "University Hospital Ayr",
+      board: "NHS Ayrshire & Arran",
+      note: "University Hospital Ayr is on the edge of the town. If you've been discharged from Ayr Hospital, we can carry on your rehab at home once your hospital team says you're ready.",
+    },
+    faqs: [
+      {
+        question: "Do you also visit Prestwick, Troon and Maybole?",
+        answer:
+          "Yes. Prestwick (KA9), Troon (KA10) and Maybole (KA19) are inside our home-visit area. The price depends on your postcode, and you see it before you book.",
+      },
+    ],
+  },
+  {
+    slug: "falkirk-grangemouth",
+    name: "Falkirk and Grangemouth",
+    shortName: "Falkirk & Grangemouth",
+    council: "Falkirk",
+    districts: ["FK1", "FK2", "FK3"],
+    nearby: ["Larbert", "Stenhousemuir", "Polmont", "Denny", "Bo'ness", "Bonnybridge"],
+    intro:
+      "We visit homes across Falkirk and Grangemouth, including Camelon, Bainsford, Carron, Laurieston and Polmont, and in Larbert, Stenhousemuir, Denny and Bo'ness.",
+    localNote:
+      "Falkirk is on the M9 and the main Glasgow to Edinburgh rail line, so it is within reach of our Glasgow base. We visit in the evening and at weekends as well as in the day.",
+    hospital: {
+      name: "Forth Valley Royal Hospital",
+      board: "NHS Forth Valley",
+      note: "Forth Valley Royal Hospital is in Larbert. If you've been discharged from Forth Valley Royal, we can continue your rehab at home once your hospital team says you're ready.",
+    },
+    faqs: [
+      {
+        question: "Do you visit Larbert, Stenhousemuir and Denny?",
+        answer:
+          "Yes. Larbert and Stenhousemuir (FK5), Denny (FK6) and Bonnybridge (FK4) are inside our home-visit area, along with Bo'ness (EH51).",
+      },
+    ],
+  },
+  {
+    slug: "stirling",
+    name: "Stirling",
+    council: "Stirling",
+    districts: ["FK7", "FK8", "FK9"],
+    nearby: ["Bridge of Allan", "Dunblane", "Bannockburn", "Cambusbarron", "Callander", "Doune"],
+    intro:
+      "We visit homes across Stirling, including Bannockburn, Cambusbarron, Raploch, Cornton and Riverside, and in Bridge of Allan and Dunblane.",
+    localNote:
+      "Stirling has older stone houses and flats with narrow stairs as well as newer estates, and whichever you live in is where we assess you, so we see the stairs, thresholds and bathroom you actually deal with.",
+    hospital: {
+      name: "Forth Valley Royal Hospital",
+      board: "NHS Forth Valley",
+      note: "Forth Valley Royal Hospital in Larbert serves Stirling. If you've been discharged from there, we can continue your rehab at home once your hospital team says you're ready.",
+    },
+    faqs: [
+      {
+        question: "Do you visit Bridge of Allan, Dunblane and Callander?",
+        answer:
+          "Yes. Bridge of Allan (FK9), Dunblane (FK15) and Callander (FK17) are inside our home-visit area. The price depends on your postcode, and you see it before you book.",
+      },
+    ],
+  },
+  {
+    slug: "bearsden-milngavie",
+    name: "Bearsden and Milngavie",
+    shortName: "Bearsden & Milngavie",
+    council: "East Dunbartonshire",
+    districts: ["G61", "G62"],
+    nearby: ["Bishopbriggs", "Kirkintilloch", "Lenzie", "Torrance", "Killearn", "Strathblane"],
+    intro:
+      "We visit homes across Bearsden and Milngavie, including Westerton, Killermont, Hillfoot, Craigton and the town centres, and in Bishopbriggs, Kirkintilloch and Lenzie.",
+    localNote:
+      "Bearsden and Milngavie sit just north of Glasgow, so a visit before or after work is easy to arrange. We work in your own home, where a lot of the stairs and garden-path problems people have are.",
+    nhsggcSelfReferralNote: true,
+    faqs: [
+      {
+        question: "Do you visit Bishopbriggs, Kirkintilloch and Lenzie?",
+        answer:
+          "Yes. Bishopbriggs (G64), Kirkintilloch and Lenzie (G66), and Killearn and Strathblane (G63) are all inside our home-visit area.",
+      },
+    ],
+  },
+  {
+    slug: "newton-mearns-giffnock",
+    name: "Newton Mearns and Giffnock",
+    shortName: "Newton Mearns & Giffnock",
+    council: "East Renfrewshire",
+    districts: ["G77", "G46"],
+    nearby: ["Clarkston", "Busby", "Eaglesham", "Netherlee", "Barrhead", "Neilston"],
+    intro:
+      "We visit homes across Newton Mearns, Giffnock, Thornliebank and Whitecraigs, and in Clarkston, Busby, Netherlee and Eaglesham.",
+    localNote:
+      "Many homes here are houses and bungalows with garden steps, driveways and upstairs bedrooms. A home visit means we can look at the exact steps and slopes you manage every day.",
+    nhsggcSelfReferralNote: true,
+    faqs: [
+      {
+        question: "Do you visit Clarkston, Busby and Eaglesham?",
+        answer:
+          "Yes. Clarkston, Busby and Eaglesham (G76) and Barrhead and Neilston (G78) are inside our home-visit area. The price depends on your postcode, and you see it before you book.",
+      },
+    ],
+  },
+  {
+    slug: "cumbernauld",
+    name: "Cumbernauld",
+    council: "North Lanarkshire",
+    districts: ["G67", "G68"],
+    nearby: ["Kilsyth", "Condorrat", "Croy", "Banknock", "Chryston", "Dullatur"],
+    intro:
+      "We visit homes across Cumbernauld, including Abronhill, Carbrain, Greenfaulds, Seafar, Ravenswood and Westfield, and in Condorrat, Dullatur, Croy and Kilsyth.",
+    localNote:
+      "Cumbernauld is a new town of estates and flats linked by walkways. If getting out and about is the problem, we can assess you at home, on your own stairs and paths, and plan your exercises around them.",
+    faqs: [
+      {
+        question: "Do you visit Kilsyth, Croy and Banknock?",
+        answer:
+          "Yes. Kilsyth (G65), Croy (G68) and Banknock (FK4) are inside our home-visit area.",
+      },
+    ],
+  },
+  {
+    slug: "west-end-glasgow",
+    name: "West End Glasgow",
+    council: "Glasgow City",
+    districts: ["G11", "G12"],
+    nearby: ["Partick", "Hillhead", "Hyndland", "Dowanhill", "Kelvinside", "Anniesland"],
+    intro:
+      "We visit homes across Glasgow's West End, including Partick, Hillhead, Hyndland, Dowanhill, Kelvinside and the streets around Byres Road and Kelvingrove Park.",
+    localNote:
+      "Much of the West End is tenement flats and townhouses with long common stairs. A home visit lets us practise on the stairs you climb every day and check how your flat is set up.",
+    hospital: {
+      name: "Gartnavel General Hospital",
+      board: "NHS Greater Glasgow and Clyde",
+      note: "Gartnavel General Hospital is in the West End. If you've come home from hospital after a fall, a fracture or an operation, we can continue your rehab in your own flat once your hospital team says you're ready.",
+    },
+    nhsggcSelfReferralNote: true,
+    faqs: [
+      {
+        question: "Do you also cover Anniesland, Jordanhill and Maryhill?",
+        answer:
+          "Yes. All of Glasgow is inside our home-visit area, including Anniesland and Jordanhill (G13, G14) and Maryhill (G20).",
+      },
+    ],
+  },
+  {
+    slug: "southside-glasgow",
+    name: "Southside Glasgow",
+    council: "Glasgow City",
+    districts: ["G41", "G42", "G43"],
+    nearby: ["Shawlands", "Strathbungo", "Pollokshields", "Govanhill", "Queen's Park", "Langside"],
+    intro:
+      "We visit homes across Glasgow's Southside, including Shawlands, Strathbungo, Pollokshields, Govanhill, Queen's Park, Langside, Crosshill and Mount Florida.",
+    localNote:
+      "The Southside is full of tenement flats with shared closes and stairs. If your balance, knee or back makes those stairs hard, a home visit means we work on the exact flight you use.",
+    nhsggcSelfReferralNote: true,
+    faqs: [
+      {
+        question: "Do you also visit Giffnock, Cathcart and Castlemilk?",
+        answer:
+          "Yes. All of Glasgow is inside our home-visit area, including Cathcart (G44), Castlemilk (G45) and Giffnock (G46).",
+      },
+    ],
+  },
 ];
 
 export function getHomeVisitTown(slug: string): HomeVisitTown | undefined {
