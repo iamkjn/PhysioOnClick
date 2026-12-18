@@ -167,7 +167,7 @@ export default async function LocationAreaPage({ params }: { params: Promise<{ a
           <p>{area.intro}</p>
           <div className="button-row">
             <TrackedBookLink className="button secondary cta-white" href={VISIT_REQUEST_PATH} source={source} event="book_now_click">
-              Request a home visit
+              Ask for a home visit
             </TrackedBookLink>
             <TrackedBookLink
               className="button inverted"
@@ -175,7 +175,7 @@ export default async function LocationAreaPage({ params }: { params: Promise<{ a
               source={`${source}_online`}
               event="book_now_click"
             >
-              Book and pay online
+              Choose a time and pay online
             </TrackedBookLink>
           </div>
           {PRACTICE_PHONE && PRACTICE_PHONE_HREF ? (

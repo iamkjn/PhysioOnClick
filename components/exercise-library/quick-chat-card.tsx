@@ -114,7 +114,7 @@ export function QuickChatCard({ exerciseTitle }: { exerciseTitle?: string }) {
             close();
           }}
         >
-          Call me back
+          Ring me back
         </Link>
       </div>
     </aside>

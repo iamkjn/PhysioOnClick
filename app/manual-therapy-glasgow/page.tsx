@@ -151,7 +151,7 @@ export default function ManualTherapyGlasgowPage() {
               source="manual_therapy_page"
               event="book_now_click"
             >
-              Request a home visit
+              Ask for a home visit
             </TrackedBookLink>
             <TrackedBookLink
               className="button secondary"
@@ -159,7 +159,7 @@ export default function ManualTherapyGlasgowPage() {
               source="manual_therapy_page_online"
               event="book_now_click"
             >
-              Book and pay online
+              Choose a time and pay online
             </TrackedBookLink>
           </div>
         </div>
@@ -256,10 +256,10 @@ export default function ManualTherapyGlasgowPage() {
             </p>
             <div className="button-row" style={{ justifyContent: "center" }}>
               <Link className="button secondary cta-white" href={VISIT_REQUEST_PATH}>
-                Request a home visit
+                Ask for a home visit
               </Link>
               <Link className="button inverted" href="/book?pay=online&visit=home">
-                Book and pay online
+                Choose a time and pay online
               </Link>
             </div>
           </div>

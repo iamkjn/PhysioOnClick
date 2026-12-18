@@ -362,7 +362,7 @@ export default async function HomePage() {
           <h2>Request your first home visit</h2>
           <p>A home visit in Glasgow any day from 9am to 9pm, or a video appointment anywhere in the UK.</p>
           <Link className="button secondary cta-white" href={VISIT_REQUEST_PATH}>
-            Request a home visit
+            Ask for a home visit
           </Link>
           <p>
             <Link href="/book">Or book a time online</Link>

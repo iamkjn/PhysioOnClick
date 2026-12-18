@@ -140,7 +140,7 @@ export function QuickQueryForm() {
         </p>
       ) : null}
       <button className="button secondary full-width" type="submit" disabled={state === "sending"}>
-        {state === "sending" ? "Sending…" : "Call me back"}
+        {state === "sending" ? "Sending…" : "Ring me back"}
       </button>
     </form>
   );

@@ -195,7 +195,7 @@ export function ContactBar() {
               onClick={() => trackGrowthEvent("book_now_click", { source: "contact_bar_callback" })}
             >
               <PhoneCall className="contact-icon" size={18} aria-hidden="true" />
-              Call me back
+              Ring me back
             </Link>
           ) : null}
           <a

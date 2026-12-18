@@ -128,8 +128,6 @@ export default async function HomeVisitTownPage({
             topic="home-visit"
             source={source}
             lead={`Not sure a home visit in ${town.name} is right for you? Ask us first, with no obligation to book.`}
-            whatsappLabel="Message us on WhatsApp"
-            emailLabel="Drop us an email"
           />
           <div className="button-row">
             <TrackedBookLink className="button primary" href={VISIT_REQUEST_PATH} source={source} event="book_now_click">
@@ -182,24 +180,28 @@ export default async function HomeVisitTownPage({
         <section className="page-section stack" aria-labelledby="town-steps-heading">
           <h2 id="town-steps-heading">What happens when we visit you in {town.name}</h2>
           <p>From your first message to your follow-up, this is how it works.</p>
-          <ol className="home-next-steps town-steps">
-            {VISIT_STEPS.map((step) => (
-              <li key={step.title}>
-                <strong>{step.title}</strong>
-                <span>{step.text}</span>
-              </li>
-            ))}
-          </ol>
-          <h3>What to have ready</h3>
-          <ul className="clean-list">
-            {VISIT_PREPARE.map((item) => (
-              <li key={item}>{item}</li>
-            ))}
-          </ul>
-          <div className="button-row">
-            <TrackedBookLink className="button primary" href={VISIT_REQUEST_PATH} source={`${source}_steps`} event="book_now_click">
-              Ask for a home visit
-            </TrackedBookLink>
+          <div className="town-steps-layout">
+            <ol className="home-next-steps town-steps">
+              {VISIT_STEPS.map((step) => (
+                <li key={step.title}>
+                  <strong>{step.title}</strong>
+                  <span>{step.text}</span>
+                </li>
+              ))}
+            </ol>
+            <aside className="panel stack soft-panel town-ready">
+              <h3>What to have ready</h3>
+              <ul className="clean-list">
+                {VISIT_PREPARE.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+              <div className="button-row">
+                <TrackedBookLink className="button primary" href={VISIT_REQUEST_PATH} source={`${source}_steps`} event="book_now_click">
+                  Ask for a home visit
+                </TrackedBookLink>
+              </div>
+            </aside>
           </div>
         </section>
       </Reveal>

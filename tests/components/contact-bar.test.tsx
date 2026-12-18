@@ -119,7 +119,7 @@ describe("ContactBar", () => {
     expect(screen.getByRole("link", { name: /whatsapp/i })).toHaveAttribute("href", whatsappHref("booking"));
     expect(decodeURIComponent(whatsappHref("booking"))).toMatch(/book .*for me/i);
     expect(screen.getByRole("link", { name: /email/i })).toHaveAttribute("href", emailHref("booking"));
-    expect(screen.getByRole("link", { name: /call me back/i })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /ring me back/i })).toBeInTheDocument();
   });
 
   it("asks about the appointment after booking, not for help booking", () => {
@@ -177,22 +177,22 @@ describe("ContactBar", () => {
   });
 
   it.each(["/book", "/exercises/clam-shell", "/blog/some-post", "/physiotherapy-home-visits-glasgow"])(
-    "hides Call me back for overseas readers on %s but keeps WhatsApp and Email",
+    "hides Ring me back for overseas readers on %s but keeps WhatsApp and Email",
     (path) => {
       regionState.region = "overseas";
       pathname = path;
       render(<ContactBar />);
-      expect(screen.queryByRole("link", { name: /call me back/i })).not.toBeInTheDocument();
+      expect(screen.queryByRole("link", { name: /ring me back/i })).not.toBeInTheDocument();
       expect(screen.getByRole("link", { name: /whatsapp/i })).toBeInTheDocument();
       expect(screen.getByRole("link", { name: /email/i })).toBeInTheDocument();
     },
   );
 
-  it.each(["uk", "unknown"] as const)("keeps Call me back when the region is %s", (region) => {
+  it.each(["uk", "unknown"] as const)("keeps Ring me back when the region is %s", (region) => {
     regionState.region = region;
     pathname = "/exercises/clam-shell";
     render(<ContactBar />);
-    expect(screen.getByRole("link", { name: /call me back/i })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /ring me back/i })).toBeInTheDocument();
   });
 
   it("doesn't promise a call back in the contact page message", () => {

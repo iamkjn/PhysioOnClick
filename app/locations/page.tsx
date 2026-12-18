@@ -78,10 +78,10 @@ export default function LocationsPage() {
             <p>Leave your name and number and we&rsquo;ll call you to arrange a time, or choose a time and pay online.</p>
             <div className="button-row" style={{ justifyContent: "center" }}>
               <Link className="button secondary cta-white" href={VISIT_REQUEST_PATH}>
-                Request a home visit
+                Ask for a home visit
               </Link>
               <Link className="button inverted" href="/book?pay=online&visit=home">
-                Book and pay online
+                Choose a time and pay online
               </Link>
             </div>
           </div>

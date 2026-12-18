@@ -19,7 +19,7 @@ describe("/request-visit", () => {
     const { container } = render(<RequestVisitPage />);
     const photo = screen.getByAltText(/HCPC-registered physiotherapist/);
     const price = container.querySelector(".request-intro [data-nosnippet]")!;
-    const whatsapp = screen.getByRole("link", { name: /whatsapp us/i });
+    const whatsapp = screen.getByRole("link", { name: /message us on whatsapp/i });
     const quick = screen.getByRole("form", { name: "Quick query" });
     const full = screen.getByRole("button", { name: "Continue" });
 
@@ -29,7 +29,7 @@ describe("/request-visit", () => {
     expect(before(whatsapp, quick)).toBe(true);
     expect(before(quick, full)).toBe(true);
     expect(screen.getAllByAltText(/HCPC-registered physiotherapist/)).toHaveLength(1);
-    expect(screen.getAllByRole("link", { name: /whatsapp us/i })).toHaveLength(1);
+    expect(screen.getAllByRole("link", { name: /message us on whatsapp/i })).toHaveLength(1);
   });
 
   it("marks email as optional on the call-back form", () => {

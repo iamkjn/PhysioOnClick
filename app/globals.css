@@ -18758,3 +18758,28 @@ body:has(.cookie-consent) .quick-chat {
 .town-page .page-hero .button-row { margin-top: 0.25rem; }
 .town-page .page-hero { padding-bottom: 1.5rem; }
 .town-page .page-hero .contact-options { gap: 0.85rem; }
+
+/* ---- Town pages: reading width, rhythm, two-column steps, compact cards ---- */
+.town-page { --town-gap: clamp(1.5rem, 3vw, 2.25rem); }
+.town-page .page-section { padding: var(--town-gap) 0; }
+.town-page h2 { font-size: clamp(1.45rem, 2.4vw, 1.85rem); line-height: 1.2; margin: 0 0 0.25rem; }
+.town-page h3 { font-size: 1.2rem; margin: 0; }
+.town-page .page-section p, .town-page .page-section .clean-list { max-width: 70ch; }
+.town-page .page-section.stack, .town-page .page-section .stack { gap: 1rem; }
+.town-page .town-steps-layout { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 1.5rem; align-items: start; }
+.town-page .town-steps li { padding: 1rem 1.1rem; }
+.town-page .town-steps li span { max-width: 62ch; }
+.town-page .town-ready { position: sticky; top: 5.5rem; }
+.town-page .location-grid { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 0.85rem; }
+.town-page .location-card-body { padding: 0.7rem 0.85rem 0.85rem; }
+.town-page .location-card-body strong { font-size: 0.95rem; }
+.town-page .home-testimonial-stack { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; }
+.town-page .home-testimonial-stack > :first-child { grid-column: 1 / -1; }
+.town-page .home-testimonial-card { margin: 0; padding: 1.1rem 1.2rem; height: 100%; }
+.town-page .home-testimonial-card p { font-size: 1rem; line-height: 1.55; }
+.town-page .service-faqs details { padding: 0.9rem 0; }
+.town-page .simple-cta-band { margin-top: var(--town-gap); }
+@media (max-width: 860px) {
+  .town-page .town-steps-layout { grid-template-columns: 1fr; }
+  .town-page .town-ready { position: static; }
+}

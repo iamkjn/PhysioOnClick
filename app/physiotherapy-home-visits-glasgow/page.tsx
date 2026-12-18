@@ -34,7 +34,7 @@ export const metadata: Metadata = {
 const faqItems = [
   {
     question: "How do I book a home physio in Glasgow?",
-    answer: `Request a home visit with your name and number and we'll call you to arrange a time, or choose a time and pay online. ${HOME_VISIT_NOTICE_SENTENCE}`
+    answer: `Ask for a home visit with your name and number and we'll call you to arrange a time, or choose a time and pay online. ${HOME_VISIT_NOTICE_SENTENCE}`
   },
   {
     question: "Which areas do your home visits cover?",
@@ -125,7 +125,7 @@ export default function HomeVisitsGlasgowPage() {
               source="home_visits_page"
               event="book_now_click"
             >
-              Request a home visit
+              Ask for a home visit
             </TrackedBookLink>
             <TrackedBookLink
               className="button secondary"
@@ -133,7 +133,7 @@ export default function HomeVisitsGlasgowPage() {
               source="home_visits_page_online"
               event="book_now_click"
             >
-              Book and pay online
+              Choose a time and pay online
             </TrackedBookLink>
           </div>
         </div>
@@ -248,10 +248,10 @@ export default function HomeVisitsGlasgowPage() {
             <p>Leave your name and number and we&rsquo;ll call you to arrange a time, or choose a time and pay online.</p>
             <div className="button-row" style={{ justifyContent: "center" }}>
               <Link className="button secondary cta-white" href={VISIT_REQUEST_PATH}>
-                Request a home visit
+                Ask for a home visit
               </Link>
               <Link className="button inverted" href="/book?pay=online&visit=home">
-                Book and pay online
+                Choose a time and pay online
               </Link>
             </div>
           </div>

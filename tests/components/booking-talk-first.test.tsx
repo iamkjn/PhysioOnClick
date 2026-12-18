@@ -38,21 +38,21 @@ describe("'Rather talk first?' on the pre-payment questionnaire", () => {
     await screen.findByRole("heading", { name: /help us prepare for jane doe/i });
 
     expect(screen.getByText(/rather talk to shivaliba first/i)).toBeInTheDocument();
-    const whatsapp = screen.getByRole("link", { name: /whatsapp us/i });
+    const whatsapp = screen.getByRole("link", { name: /message us on whatsapp/i });
     expect(new URL(whatsapp.getAttribute("href")!).searchParams.get("text")).toBe(contactTopic("home-visit").whatsapp);
-    expect(screen.getByRole("link", { name: /email us/i }).getAttribute("href")).toMatch(/^mailto:/);
+    expect(screen.getByRole("link", { name: /drop us an email/i }).getAttribute("href")).toMatch(/^mailto:/);
   });
 
   it("records the tap as coming from the questionnaire", async () => {
     renderWizard("home-visit");
     await screen.findByRole("heading", { name: /help us prepare for jane doe/i });
-    fireEvent.click(screen.getByRole("link", { name: /email us/i }));
+    fireEvent.click(screen.getByRole("link", { name: /drop us an email/i }));
     expect(trackGrowthEvent).toHaveBeenCalledWith("email_click", { source: "booking_assessment", topic: "home-visit" });
   });
 
   it("stays out of the questionnaire everywhere else (e.g. the patient portal)", async () => {
     renderWizard(undefined);
     await screen.findByRole("heading", { name: /help us prepare for jane doe/i });
-    expect(screen.queryByRole("link", { name: /whatsapp us/i })).toBeNull();
+    expect(screen.queryByRole("link", { name: /message us on whatsapp/i })).toBeNull();
   });
 });

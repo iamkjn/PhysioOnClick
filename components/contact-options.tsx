@@ -60,8 +60,8 @@ export function ContactOptions({
   source,
   lead,
   tone = "default",
-  whatsappLabel = "WhatsApp us",
-  emailLabel = "Email us",
+  whatsappLabel = "Message us on WhatsApp",
+  emailLabel = "Drop us an email",
 }: {
   topic: ContactTopic;
   /** Where the block sits, recorded with each tap (e.g. "home_visits_page"). */

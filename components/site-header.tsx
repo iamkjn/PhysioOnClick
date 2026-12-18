@@ -285,7 +285,7 @@ export function SiteHeader() {
                 href={bookHref}
                 onClick={() => track("book_now_click", { source: bookingDraft ? "header_resume" : "header" })}
               >
-                {bookingDraft ? "Continue booking" : "Book Now"}
+                {bookingDraft ? "Continue booking" : "Reserve your visit"}
                 <BookingDraftBadge />
               </Link>
             </div>
@@ -333,7 +333,7 @@ export function SiteHeader() {
           href={bookHref}
           onClick={() => setMenuOpen(false)}
         >
-          {bookingDraft ? "Continue booking" : "Book Now"}
+          {bookingDraft ? "Continue booking" : "Reserve your visit"}
           <BookingDraftBadge />
         </Link>
         {user ? (

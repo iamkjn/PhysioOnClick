@@ -112,7 +112,7 @@ export default function PricingPage() {
                     aria-label={`Book ${item.title}`}
                     style={{ marginTop: "auto" }}
                   >
-                    Book Now
+                    Reserve your visit
                   </Link>
                 </article>
               </Reveal>

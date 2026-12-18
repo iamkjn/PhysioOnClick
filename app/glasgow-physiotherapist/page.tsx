@@ -97,7 +97,7 @@ export default function GlasgowPage() {
               source="glasgow_page_home_visit"
               event="book_now_click"
             >
-              Request a home visit
+              Ask for a home visit
             </TrackedBookLink>
             <TrackedBookLink
               className="button secondary"
@@ -227,7 +227,7 @@ export default function GlasgowPage() {
             <p>Choose a home visit or a video appointment, or get in touch if you have a question first.</p>
             <div className="button-row" style={{ justifyContent: "center" }}>
               <Link className="button secondary cta-white" href={VISIT_REQUEST_PATH}>
-                Request a home visit
+                Ask for a home visit
               </Link>
               <Link className="button secondary cta-white" href="/book">
                 Book a video appointment

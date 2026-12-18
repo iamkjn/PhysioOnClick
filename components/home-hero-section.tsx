@@ -126,7 +126,7 @@ export function HomeHeroSection({
               prefetch
               onClick={() => track("book_now_click", { source: "homepage_hero" })}
             >
-              Request a home visit
+              Ask for a home visit
             </Link>
             <Link className="button secondary inverted" href="/physiotherapy-home-visits-glasgow" prefetch>
               Check areas &amp; prices

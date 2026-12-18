@@ -251,7 +251,7 @@ export default async function ServiceDetailPage({
               serviceSlug={service.slug}
               source="service_detail_glasgow_home_visits"
             >
-              Request a home visit
+              Ask for a home visit
             </TrackedBookLink>
             <Link className="inline-link" href="/physiotherapy-home-visits-glasgow">
               How home visits in Glasgow work

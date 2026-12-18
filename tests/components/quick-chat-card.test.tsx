@@ -31,7 +31,7 @@ describe("QuickChatCard", () => {
     expect(card()).toBeInTheDocument();
     expect(trackGrowthEvent).toHaveBeenCalledWith("quick_chat_shown", { source: "quick_chat_card" });
     expect(screen.getByRole("link", { name: /whatsapp/i }).getAttribute("href")).toContain("10-minute");
-    expect(screen.getByRole("link", { name: /call me back/i }).getAttribute("href")).toContain("Clamshell");
+    expect(screen.getByRole("link", { name: /ring me back/i }).getAttribute("href")).toContain("Clamshell");
   });
 
   it("appears sooner once the reader scrolls past the steps", () => {
@@ -81,7 +81,7 @@ describe("QuickChatCard", () => {
     render(<QuickChatCard />);
     wait(10_000);
     expect(screen.getByText("Not sure which exercise is right for you?")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /call me back/i }).getAttribute("href")).toContain("exercise%20library");
+    expect(screen.getByRole("link", { name: /ring me back/i }).getAttribute("href")).toContain("exercise%20library");
   });
 
   it("shows only once per visit", () => {
