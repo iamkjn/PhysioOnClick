@@ -12,6 +12,14 @@
 
 import type { TrustpilotReview } from "@/lib/trustpilot";
 
+/**
+ * Owner decision 2026-12-18: the Trustpilot reviews are too old to show, so they
+ * are hidden everywhere on the public site (homepage, service, area and town
+ * pages). Set to true when newer ones arrive and the owner says to show them.
+ * Review collection (invite script) is unaffected.
+ */
+export const SHOW_TRUSTPILOT_REVIEWS = false;
+
 export const TRUSTPILOT_PROFILE_URL = "https://uk.trustpilot.com/review/physioonclick.co.uk";
 
 export const curatedTrustpilotReviews: TrustpilotReview[] = [

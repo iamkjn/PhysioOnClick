@@ -1,12 +1,13 @@
 import { QuickQueryForm } from "@/components/quick-query-form";
 import { VisitRequestForm } from "@/components/visit-request-form";
+import { PAYMENT_CHOICE_EYEBROW } from "@/lib/home-visit-pricing";
 
 /** The step-by-step request with the short "call me back" form beside it. */
 export function BookingRequest({ source }: { source: string }) {
   return (
     <div className="request-layout">
       <div className="request-col">
-        <span className="eyebrow">Pay after your session, cash accepted for home visits</span>
+        <span className="eyebrow">{PAYMENT_CHOICE_EYEBROW}</span>
         <h1>Request an appointment</h1>
         <p>Tell us what you need and when suits you. We call you to confirm the time.</p>
         <div className="request-card">

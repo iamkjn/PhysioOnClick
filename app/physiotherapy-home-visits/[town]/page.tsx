@@ -10,7 +10,7 @@ import { ServiceReviews } from "@/components/service-reviews";
 import { TrackedBookLink } from "@/components/tracked-book-link";
 import { APPOINTMENT_HOURS } from "@/lib/appointment-hours";
 import { homeVisitPriceRange } from "@/lib/home-visit-pricing";
-import { POSTOP_READINESS, TOWN_PROBLEMS, townFaqs, townSeoDescription, townSeoTitle } from "@/lib/home-visit-town-copy";
+import { POSTOP_READINESS, TOWN_PROBLEMS, townFaqs, townSeoDescription, townSeoTitle, VISIT_PREPARE, VISIT_STEPS } from "@/lib/home-visit-town-copy";
 import { getHomeVisitTown, homeVisitTownImage, homeVisitTownPath, homeVisitTowns, TOWN_IMAGE_ALT } from "@/lib/home-visit-towns";
 import { founder } from "@/lib/site-data";
 import { breadcrumbs, practiceRef } from "@/lib/structured-data";
@@ -65,7 +65,7 @@ export default async function HomeVisitTownPage({
   const source = `home_visits_town_${town.slug.replace(/-/g, "_")}`;
 
   return (
-    <div className="site-shell">
+    <div className="site-shell town-page">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -177,6 +177,36 @@ export default async function HomeVisitTownPage({
       </Reveal>
 
       <Reveal direction="up">
+        <section className="page-section stack" aria-labelledby="town-steps-heading">
+          <h2 id="town-steps-heading">What happens when we visit you in {town.name}</h2>
+          <p>From your first message to your follow-up, this is how it works.</p>
+          <ol className="home-next-steps town-steps">
+            {VISIT_STEPS.map((step) => (
+              <li key={step.title}>
+                <strong>{step.title}</strong>
+                <span>{step.text}</span>
+              </li>
+            ))}
+          </ol>
+          <h3>What to have ready</h3>
+          <ul className="clean-list">
+            {VISIT_PREPARE.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+          <div className="button-row">
+            <TrackedBookLink className="button primary" href={VISIT_REQUEST_PATH} source={`${source}_steps`} event="book_now_click">
+              Ask for a home visit
+            </TrackedBookLink>
+          </div>
+        </section>
+      </Reveal>
+
+      <section className="page-section stack">
+        <GoogleReviews limit={3} />
+      </section>
+
+      <Reveal direction="up">
         <section className="page-section stack" aria-labelledby="town-problems-heading">
           <h2 id="town-problems-heading">What we see in {town.name}</h2>
           <p>An assessment at home and a plan you can follow, for problems such as:</p>
@@ -237,10 +267,6 @@ export default async function HomeVisitTownPage({
             </p>
           </div>
         </Reveal>
-      </section>
-
-      <section className="page-section stack">
-        <GoogleReviews limit={3} />
       </section>
 
       <ServiceReviews reviews={curatedReviewsForServicesOverview()} />

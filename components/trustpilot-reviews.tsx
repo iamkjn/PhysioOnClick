@@ -1,7 +1,7 @@
 // components/trustpilot-reviews.tsx
 import { Reveal } from "@/components/reveal";
 import { getTrustpilotSummary } from "@/lib/trustpilot";
-import { curatedTrustpilotReviews, TRUSTPILOT_PROFILE_URL } from "@/lib/trustpilot-curated";
+import { curatedTrustpilotReviews, SHOW_TRUSTPILOT_REVIEWS, TRUSTPILOT_PROFILE_URL } from "@/lib/trustpilot-curated";
 
 interface Props {
   limit?: number;
@@ -20,6 +20,7 @@ export function Stars({ value }: { value: number }) {
 }
 
 export async function TrustpilotReviews({ limit = 4 }: Props) {
+  if (!SHOW_TRUSTPILOT_REVIEWS) return null;
   // Live Trustpilot data when the Business API is configured; otherwise the
   // owner-confirmed excerpts in lib/trustpilot-curated.ts. The curated set has
   // no score/total because a hardcoded figure would silently go stale.

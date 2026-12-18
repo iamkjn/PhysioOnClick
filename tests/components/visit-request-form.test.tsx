@@ -57,7 +57,7 @@ describe("VisitRequestForm", () => {
     agree();
     send();
     expect(await screen.findByRole("heading", { name: /thanks, john/i })).toBeInTheDocument();
-    expect(screen.getByText(/you pay after your session/i)).toBeInTheDocument();
+    expect(screen.getByText(/pay before or after your session/i)).toBeInTheDocument();
     expect(JSON.parse(fetchMock.mock.calls[0][1]!.body as string)).toMatchObject({
       visitType: "home", concern: "falls", town: "Cambuslang", urgency: "week",
       preferredDate: "2099-01-05", preferredTime: "evening", gender: "male",

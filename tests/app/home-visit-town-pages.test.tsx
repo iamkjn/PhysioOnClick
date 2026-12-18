@@ -81,7 +81,11 @@ describe("app/physiotherapy-home-visits/[town]", () => {
       expect(container.querySelector('a[href="/physiotherapy-home-visits-glasgow"]')).not.toBeNull();
       expect([...container.querySelectorAll("a")].map((a) => a.getAttribute("href"))).toContain("/book?pay=online&visit=home");
       // Genuine patient reviews are shown (no review schema: self-serving).
-      expect(text).toContain("What patients say");
+      // Google reviews show; the old Trustpilot block is hidden (SHOW_TRUSTPILOT_REVIEWS).
+      expect(text).toContain("Selected patient reviews from Google");
+      expect(text).not.toContain("What patients say");
+      expect(text).toContain(`What happens when we visit you in ${t.name}`);
+      expect(text).toContain("What to have ready");
       expect(container.innerHTML).not.toMatch(/aggregateRating/i);
       unmount();
     });
@@ -129,9 +133,9 @@ describe("town pages are linked from the Glasgow pages", () => {
     unmount();
   });
 
-  it("shows patient reviews on the home-visit hub", () => {
+  it("hides the old Trustpilot reviews on the home-visit hub", () => {
     const { container } = render(<HubPage />);
-    expect(container.textContent).toContain("What patients say");
+    expect(container.textContent).not.toContain("What patients say");
   });
 });
 

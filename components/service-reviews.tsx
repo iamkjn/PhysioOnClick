@@ -6,10 +6,10 @@
 import { Reveal } from "@/components/reveal";
 import { Stars } from "@/components/trustpilot-reviews";
 import type { TrustpilotReview } from "@/lib/trustpilot";
-import { TRUSTPILOT_PROFILE_URL } from "@/lib/trustpilot-curated";
+import { SHOW_TRUSTPILOT_REVIEWS, TRUSTPILOT_PROFILE_URL } from "@/lib/trustpilot-curated";
 
 export function ServiceReviews({ reviews }: { reviews: TrustpilotReview[] }) {
-  if (reviews.length === 0) return null;
+  if (!SHOW_TRUSTPILOT_REVIEWS || reviews.length === 0) return null;
 
   return (
     <section className="page-section stack simple-services-list">

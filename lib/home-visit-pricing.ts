@@ -65,4 +65,9 @@ export function homeVisitPriceRange(districts: readonly string[]): { initial: st
 export const HOME_VISIT_PRICE_NOTE = "Your price is confirmed before you book.";
 
 /** How to pay. Cash is for home visits only (owner decision 2026-11-27). */
-export const PAYMENT_METHODS_NOTE = "For a home visit you can pay after your session in cash or by secure link.";
+export const PAYMENT_METHODS_NOTE =
+  "For a home visit you can pay online when you book, or after your session in cash or by secure link. It's your choice.";
+
+/** Short form of the same promise, for buttons, eyebrows and small print. Owner decision 2026-12-18: pay before or after, patient's choice. */
+export const PAYMENT_CHOICE_SHORT = "Pay before or after your visit, whichever suits you.";
+export const PAYMENT_CHOICE_EYEBROW = "Pay before or after your session, as suits you. Cash accepted for home visits";

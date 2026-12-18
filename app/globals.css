@@ -18739,3 +18739,12 @@ body:has(.cookie-consent) .quick-chat {
 /* Town location artwork: hero panel image and picture cards. */
 .town-art { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: calc(var(--radius-panel) - 4px); margin-bottom: 0.5rem; }
 .location-banner > img { object-position: center bottom; }
+
+/* Town pages: tighter section rhythm and the step-by-step list. */
+.town-page .page-section { padding: clamp(1.25rem, 2.5vw, 2rem) 0; }
+.town-page .page-hero { padding-bottom: clamp(1rem, 2vw, 1.5rem); }
+.town-page .town-steps { grid-template-columns: 1fr; gap: 0.75rem; margin-top: 0.75rem; }
+.town-page .town-steps li { display: grid; grid-template-columns: 2rem 1fr; column-gap: 1rem; row-gap: 0.25rem; align-items: start; }
+.town-page .town-steps li::before { grid-row: span 2; }
+.town-page .town-steps li strong, .town-page .town-steps li span { grid-column: 2; }
+.town-page h3 { margin: 0.75rem 0 0; }

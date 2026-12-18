@@ -6,6 +6,7 @@ import { useVisitorRegion } from "@/components/region-switch";
 import { TrackedBookLink } from "@/components/tracked-book-link";
 import { isCoveredPostcode, outwardCode } from "@/lib/home-visit-area";
 import { normalisePostcode } from "@/lib/home-visit";
+import { PAYMENT_CHOICE_SHORT } from "@/lib/home-visit-pricing";
 import { trackGrowthEvent } from "@/lib/growth-tracking";
 import { REQUEST_POSTCODE_KEY, visitRequestHrefAbout } from "@/lib/visit-request";
 
@@ -77,7 +78,7 @@ export function HomeHelpPrompt({
       </form>
       <p role="status" className="exlib-home-help__status">
         {!complete
-          ? "Free to ask. You pay after the visit."
+          ? `Free to ask. ${PAYMENT_CHOICE_SHORT}`
           : covered
             ? `Yes, we visit ${outwardCode(normalised)}.`
             : `Ask us about ${outwardCode(normalised)} and we'll talk through the options.`}

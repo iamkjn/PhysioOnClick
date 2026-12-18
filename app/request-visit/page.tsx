@@ -7,12 +7,12 @@ import { ContactOptions } from "@/components/contact-options";
 import { QuickQueryForm } from "@/components/quick-query-form";
 import { VisitRequestForm } from "@/components/visit-request-form";
 import { APPOINTMENT_HOURS } from "@/lib/appointment-hours";
-import { HOME_VISIT_PRICE_NOTE, homeVisitPrices } from "@/lib/home-visit-pricing";
+import { HOME_VISIT_PRICE_NOTE, homeVisitPrices, PAYMENT_CHOICE_EYEBROW, PAYMENT_CHOICE_SHORT } from "@/lib/home-visit-pricing";
 import { PRACTICE_PHONE, PRACTICE_PHONE_HREF } from "@/lib/practice-contact";
 import { founder } from "@/lib/site-data";
 
 const TITLE = "Request a physiotherapy appointment";
-const DESCRIPTION = `Tell us when suits you; ${founder.name}, HCPC-registered physiotherapist, will call to confirm a home visit or video appointment. Pay after your session.`;
+const DESCRIPTION = `Tell us when suits you; ${founder.name}, HCPC-registered physiotherapist, will call to confirm a home visit or video appointment. ${PAYMENT_CHOICE_SHORT}`;
 
 export const metadata: Metadata = {
   title: "Request an Appointment | PhysioOnClick",
@@ -38,7 +38,7 @@ export default function RequestVisitPage() {
         {/* Most people arrive here cold from a post, so: who, what it costs and
             the easiest ways to ask come before the full form. */}
         <div className="request-intro">
-          <span className="eyebrow">Pay after your session, cash accepted for home visits</span>
+          <span className="eyebrow">{PAYMENT_CHOICE_EYEBROW}</span>
           <h1>Request an appointment</h1>
           <div className="visit-request-physio">
             <Image
@@ -86,7 +86,7 @@ export default function RequestVisitPage() {
               <li>We confirm a day and time that suits you, {APPOINTMENT_HOURS.phrase}.</li>
               <li>The visit, then your exercise plan with pictures, online and printed.</li>
               <li>
-                You pay after your session: a home visit in cash or by secure link. A home visit is{" "}
+                Pay before or after your session, whichever suits you: online when you book, or for a home visit in cash or by secure link afterwards. A home visit is{" "}
                 <NoSnippet>{homeVisitPrices.initial}</NoSnippet> for the first visit (about an hour) and{" "}
                 <NoSnippet>{homeVisitPrices.followUp}</NoSnippet> for follow-ups. {HOME_VISIT_PRICE_NOTE}
               </li>

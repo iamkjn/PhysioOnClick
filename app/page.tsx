@@ -158,8 +158,8 @@ export default async function HomePage() {
               <span>We talk about what&rsquo;s bothering you, watch how you move around your own home, and you leave with a simple plan. Family are welcome to join in.</span>
             </li>
             <li>
-              <strong>You pay afterwards</strong>
-              <span>In cash or by secure link, once the visit is done.</span>
+              <strong>You pay when it suits you</strong>
+              <span>Online when you book, or in cash or by secure link after the visit. Your choice.</span>
             </li>
           </ol>
         </div>

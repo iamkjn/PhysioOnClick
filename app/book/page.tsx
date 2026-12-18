@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/book" },
   title: "Book an Appointment | PhysioOnClick",
   description:
-    "Request a physiotherapy home visit in Glasgow or a video appointment and pay after your session, or book and pay online."
+    "Request a physiotherapy home visit in Glasgow or a video appointment and pay before or after your session, as suits you."
 };
 
 type Search = Record<string, string | string[] | undefined>;

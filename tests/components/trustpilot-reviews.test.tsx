@@ -1,6 +1,13 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { render } from "@testing-library/react";
 
+// The reviews are hidden site-wide (SHOW_TRUSTPILOT_REVIEWS = false). These tests cover
+// the components' behaviour for when the owner switches them back on.
+vi.mock("@/lib/trustpilot-curated", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/trustpilot-curated")>()),
+  SHOW_TRUSTPILOT_REVIEWS: true,
+}));
+
 afterEach(() => {
   vi.unstubAllEnvs();
 });

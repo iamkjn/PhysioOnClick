@@ -291,8 +291,8 @@ export function VisitRequestForm({ source = "request_visit_page" }: { source?: s
           .
         </p>
         <p>
-          Your time isn&rsquo;t booked until we&rsquo;ve confirmed it. You pay after your session
-          {video ? " by secure link" : ", in cash or by secure link"}.
+          Your time isn&rsquo;t booked until we&rsquo;ve confirmed it. Pay before or after your session, whichever suits you
+          {video ? " (by secure link)" : " (online, or after in cash or by secure link)"}.
         </p>
         {video ? (
           <p>

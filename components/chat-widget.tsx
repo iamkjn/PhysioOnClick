@@ -9,7 +9,7 @@ import { auth } from "@/lib/firebase";
 import { trackGrowthEvent } from "@/lib/growth-tracking";
 import { pricing } from "@/lib/site-data";
 import { HOME_VISIT_AREA_LABEL } from "@/lib/home-visit-area";
-import { HOME_VISIT_PRICE_NOTE, homeVisitPrices, PAYMENT_METHODS_NOTE } from "@/lib/home-visit-pricing";
+import { HOME_VISIT_PRICE_NOTE, homeVisitPrices, PAYMENT_CHOICE_SHORT, PAYMENT_METHODS_NOTE } from "@/lib/home-visit-pricing";
 import { APPOINTMENT_HOURS_SENTENCE } from "@/lib/appointment-hours";
 import { PRACTICE_PHONE, PRACTICE_PHONE_HREF, whatsappHref } from "@/lib/practice-contact";
 import { VISIT_REQUEST_PATH } from "@/lib/visit-request";
@@ -92,7 +92,7 @@ const PRICING_TEXT = [
   ...pricing.filter((p) => p.mode === "Online").map((p) => `• ${p.title} (${p.duration}): £${p.price}`),
   "",
   HOME_VISIT_PRICE_NOTE,
-  "No GP referral required. Send a booking request and pay after your session.",
+  `No GP referral required. Send a booking request, or book online. ${PAYMENT_CHOICE_SHORT}`,
   PAYMENT_METHODS_NOTE,
 ].join("\n");
 
