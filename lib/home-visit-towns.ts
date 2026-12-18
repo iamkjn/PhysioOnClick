@@ -268,7 +268,7 @@ export const homeVisitTowns: HomeVisitTown[] = [
     intro:
       "We visit homes across Ayr, including Alloway, Belmont, Doonfoot, Newton-on-Ayr, Wallacetown and Whitletts, and in Prestwick, Troon and the villages around them.",
     localNote:
-      "Ayr is the largest town on the Ayrshire coast and a longer drive from our Glasgow base than the towns nearer the city, so we plan visits in blocks and list the price for your postcode before you book.",
+      "Ayr is the largest town on the Ayrshire coast, further from our Glasgow base than the towns nearer the city, so the price depends on your postcode and you see it before you book.",
     hospital: {
       name: "University Hospital Ayr",
       board: "NHS Ayrshire & Arran",
