@@ -133,7 +133,7 @@ export default function HomeVisitsGlasgowPage() {
               source="home_visits_page_online"
               event="book_now_click"
             >
-              Choose your own time and pay now
+              Reserve your time
             </TrackedBookLink>
           </div>
             <p className="pay-your-way">{PAYMENT_REASSURANCE}</p>
@@ -252,7 +252,7 @@ export default function HomeVisitsGlasgowPage() {
                 Ask for a home visit
               </Link>
               <Link className="button inverted" href="/book?pay=online&visit=home">
-                Choose your own time and pay now
+                Reserve your time
               </Link>
             </div>
           </div>

@@ -139,7 +139,7 @@ export default async function HomeVisitTownPage({
               source={`${source}_online`}
               event="book_now_click"
             >
-              Choose your own time and pay now
+              Reserve your time
             </TrackedBookLink>
           </div>
             <p className="pay-your-way">{PAYMENT_REASSURANCE}</p>
@@ -327,7 +327,7 @@ export default async function HomeVisitTownPage({
                 Ask for a home visit
               </Link>
               <Link className="button inverted" href="/book?pay=online&visit=home">
-                Choose your own time and pay now
+                Reserve your time
               </Link>
             </div>
             <p className="pay-your-way">{PAYMENT_REASSURANCE}</p>

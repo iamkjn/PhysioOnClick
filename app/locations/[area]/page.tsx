@@ -175,7 +175,7 @@ export default async function LocationAreaPage({ params }: { params: Promise<{ a
               source={`${source}_online`}
               event="book_now_click"
             >
-              Choose your own time and pay now
+              Reserve your time
             </TrackedBookLink>
           </div>
             <p className="pay-your-way">{PAYMENT_REASSURANCE}</p>
