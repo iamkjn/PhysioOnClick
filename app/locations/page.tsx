@@ -81,7 +81,7 @@ export default function LocationsPage() {
                 Ask for a home visit
               </Link>
               <Link className="button inverted" href="/book?pay=online&visit=home">
-                Choose a time and pay online
+                Choose your own time and pay now
               </Link>
             </div>
           </div>

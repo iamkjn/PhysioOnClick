@@ -10,7 +10,7 @@ import { Reveal } from "@/components/reveal";
 import { ServiceReviews } from "@/components/service-reviews";
 import { TrackedBookLink } from "@/components/tracked-book-link";
 import { APPOINTMENT_HOURS, APPOINTMENT_HOURS_SENTENCE, HOME_VISIT_NOTICE_SENTENCE } from "@/lib/appointment-hours";
-import { HOME_VISIT_PRICE_NOTE, homeVisitPriceRange, PAYMENT_METHODS_NOTE } from "@/lib/home-visit-pricing";
+import { HOME_VISIT_PRICE_NOTE, homeVisitPriceRange, PAYMENT_METHODS_NOTE, PAYMENT_REASSURANCE } from "@/lib/home-visit-pricing";
 import { NEURO_CLEARANCE, POSTOP_READINESS } from "@/lib/home-visit-town-copy";
 import { getHomeVisitTown, homeVisitTownImage, homeVisitTownPath } from "@/lib/home-visit-towns";
 import { areaDistricts, getLocationArea, locationAreaImage, locationAreaPath, locationAreas } from "@/lib/locations";
@@ -175,9 +175,10 @@ export default async function LocationAreaPage({ params }: { params: Promise<{ a
               source={`${source}_online`}
               event="book_now_click"
             >
-              Choose a time and pay online
+              Choose your own time and pay now
             </TrackedBookLink>
           </div>
+            <p className="pay-your-way">{PAYMENT_REASSURANCE}</p>
           {PRACTICE_PHONE && PRACTICE_PHONE_HREF ? (
             <p>
               Or call or text <a href={PRACTICE_PHONE_HREF}>{PRACTICE_PHONE}</a>

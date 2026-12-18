@@ -159,7 +159,7 @@ export default function ManualTherapyGlasgowPage() {
               source="manual_therapy_page_online"
               event="book_now_click"
             >
-              Choose a time and pay online
+              Choose your own time and pay now
             </TrackedBookLink>
           </div>
         </div>
@@ -259,7 +259,7 @@ export default function ManualTherapyGlasgowPage() {
                 Ask for a home visit
               </Link>
               <Link className="button inverted" href="/book?pay=online&visit=home">
-                Choose a time and pay online
+                Choose your own time and pay now
               </Link>
             </div>
           </div>

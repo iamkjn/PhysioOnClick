@@ -18783,3 +18783,7 @@ body:has(.cookie-consent) .quick-chat {
   .town-page .town-steps-layout { grid-template-columns: 1fr; }
   .town-page .town-ready { position: static; }
 }
+
+/* Reassurance line under the main buttons (pay after, cash accepted). */
+.pay-your-way { margin: 0.5rem 0 0; font-size: 0.95rem; line-height: 1.5; max-width: 52ch; color: var(--muted); }
+.location-banner .pay-your-way, .simple-cta-band .pay-your-way { color: inherit; opacity: 0.9; margin-left: auto; margin-right: auto; text-align: center; }

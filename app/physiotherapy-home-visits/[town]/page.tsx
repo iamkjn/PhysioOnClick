@@ -9,7 +9,7 @@ import { Reveal } from "@/components/reveal";
 import { ServiceReviews } from "@/components/service-reviews";
 import { TrackedBookLink } from "@/components/tracked-book-link";
 import { APPOINTMENT_HOURS } from "@/lib/appointment-hours";
-import { homeVisitPriceRange, PAYMENT_CHOICE_SHORT } from "@/lib/home-visit-pricing";
+import { homeVisitPriceRange, PAYMENT_CHOICE_SHORT, PAYMENT_REASSURANCE } from "@/lib/home-visit-pricing";
 import { POSTOP_READINESS, TOWN_PROBLEMS, townFaqs, townSeoDescription, townSeoTitle, VISIT_PREPARE, VISIT_STEPS } from "@/lib/home-visit-town-copy";
 import { getHomeVisitTown, homeVisitTownImage, homeVisitTownPath, homeVisitTowns, TOWN_IMAGE_ALT } from "@/lib/home-visit-towns";
 import { founder } from "@/lib/site-data";
@@ -139,9 +139,10 @@ export default async function HomeVisitTownPage({
               source={`${source}_online`}
               event="book_now_click"
             >
-              Choose a time and pay online
+              Choose your own time and pay now
             </TrackedBookLink>
           </div>
+            <p className="pay-your-way">{PAYMENT_REASSURANCE}</p>
         </div>
         <div className="page-hero-aside checklist-panel stack">
           <img
@@ -326,9 +327,10 @@ export default async function HomeVisitTownPage({
                 Ask for a home visit
               </Link>
               <Link className="button inverted" href="/book?pay=online&visit=home">
-                Choose a time and pay online
+                Choose your own time and pay now
               </Link>
             </div>
+            <p className="pay-your-way">{PAYMENT_REASSURANCE}</p>
           </div>
         </section>
       </Reveal>

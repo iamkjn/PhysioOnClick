@@ -9,7 +9,7 @@ import { TrackedBookLink } from "@/components/tracked-book-link";
 import { curatedReviewsForServicesOverview } from "@/lib/trustpilot-curated";
 import { APPOINTMENT_HOURS, APPOINTMENT_HOURS_SENTENCE, HOME_VISIT_NOTICE_SENTENCE } from "@/lib/appointment-hours";
 import { HOME_VISIT_AREA_LABEL } from "@/lib/home-visit-area";
-import { formatPounds, homeVisitPrices, sessionPricePence, HOME_VISIT_PRICE_NOTE, PAYMENT_METHODS_NOTE } from "@/lib/home-visit-pricing";
+import { formatPounds, HOME_VISIT_PRICE_NOTE, homeVisitPrices, PAYMENT_METHODS_NOTE, PAYMENT_REASSURANCE, sessionPricePence } from "@/lib/home-visit-pricing";
 import { breadcrumbs, practiceRef } from "@/lib/structured-data";
 import { VISIT_REQUEST_PATH } from "@/lib/visit-request";
 
@@ -133,9 +133,10 @@ export default function HomeVisitsGlasgowPage() {
               source="home_visits_page_online"
               event="book_now_click"
             >
-              Choose a time and pay online
+              Choose your own time and pay now
             </TrackedBookLink>
           </div>
+            <p className="pay-your-way">{PAYMENT_REASSURANCE}</p>
         </div>
         <div className="page-hero-aside checklist-panel">
           <h2>Who home visits suit</h2>
@@ -251,7 +252,7 @@ export default function HomeVisitsGlasgowPage() {
                 Ask for a home visit
               </Link>
               <Link className="button inverted" href="/book?pay=online&visit=home">
-                Choose a time and pay online
+                Choose your own time and pay now
               </Link>
             </div>
           </div>

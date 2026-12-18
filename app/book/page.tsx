@@ -47,7 +47,7 @@ export default async function BookPage({ searchParams }: { searchParams: Promise
             <BookingRequest source="book_page" />
             <p className="request-below">
               <span>
-                Follow-up, or happy to pay now? <Link href="/book?pay=online">Choose a time and pay online</Link>.
+                Follow-up, or happy to pay now? <Link href="/book?pay=online">Choose your own time and pay now</Link>.
               </span>
             </p>
           </>
