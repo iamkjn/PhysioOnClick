@@ -439,3 +439,29 @@ export function getHomeVisitTown(slug: string): HomeVisitTown | undefined {
 export function homeVisitTownPath(slug: string): string {
   return `/physiotherapy-home-visits/${slug}`;
 }
+
+/** Location artwork for a town (drawn by scripts/generate-town-art.py). */
+export function homeVisitTownImage(slug: string): string {
+  return `/images/locations/towns/${slug}.svg`;
+}
+
+/** Describes each town's artwork. Only what is drawn, no claims. */
+export const TOWN_IMAGE_ALT: Record<string, string> = {
+  paisley: "Illustration of Paisley Abbey with its battlemented tower, among trees",
+  "east-kilbride": "Illustration of East Kilbride houses beside a wooded park and burn",
+  hamilton: "Illustration of the domed Hamilton Mausoleum among trees",
+  "motherwell-wishaw": "Illustration of a Lanarkshire tower house in woodland",
+  clydebank: "Illustration of the Titan Crane and a clock tower on the River Clyde at Clydebank",
+  "rutherglen-cambuslang": "Illustration of Rutherglen Town Hall clock tower beside tenement flats",
+  kilmarnock: "Illustration of Dean Castle keep surrounded by trees",
+  "coatbridge-airdrie": "Illustration of a brick chimney, works buildings and tenements beside a canal",
+  "greenock-gourock": "Illustration of homes on the hillside above the Clyde at Greenock with a ferry on the water",
+  ayr: "Illustration of the stone arched Brig o' Doon over the river at Alloway, Ayr",
+  "falkirk-grangemouth": "Illustration of the two giant horse-head Kelpies sculptures by the water at Falkirk",
+  stirling: "Illustration of Stirling Castle on its rock, with the Wallace Monument on the hill beyond",
+  "bearsden-milngavie": "Illustration of woodland, a stone marker and a signpost at the start of the West Highland Way in Milngavie",
+  "newton-mearns-giffnock": "Illustration of a park waterfall in a wooded glen with houses either side, like Rouken Glen",
+  cumbernauld: "Illustration of flat-roofed Cumbernauld blocks and a walkway below the Campsie hills",
+  "west-end-glasgow": "Illustration of the University of Glasgow tower on its hill above West End tenements",
+  "southside-glasgow": "Illustration of Southside tenement flats beside the trees of Queen's Park",
+};

@@ -11,7 +11,7 @@ import { TrackedBookLink } from "@/components/tracked-book-link";
 import { APPOINTMENT_HOURS } from "@/lib/appointment-hours";
 import { homeVisitPriceRange } from "@/lib/home-visit-pricing";
 import { POSTOP_READINESS, TOWN_PROBLEMS, townFaqs, townSeoDescription, townSeoTitle } from "@/lib/home-visit-town-copy";
-import { getHomeVisitTown, homeVisitTownPath, homeVisitTowns } from "@/lib/home-visit-towns";
+import { getHomeVisitTown, homeVisitTownImage, homeVisitTownPath, homeVisitTowns, TOWN_IMAGE_ALT } from "@/lib/home-visit-towns";
 import { founder } from "@/lib/site-data";
 import { breadcrumbs, practiceRef } from "@/lib/structured-data";
 import { curatedReviewsForServicesOverview } from "@/lib/trustpilot-curated";
@@ -144,6 +144,14 @@ export default async function HomeVisitTownPage({
           </div>
         </div>
         <div className="page-hero-aside checklist-panel stack">
+          <img
+            className="town-art"
+            src={homeVisitTownImage(town.slug)}
+            alt={TOWN_IMAGE_ALT[town.slug] ?? ""}
+            width={800}
+            height={450}
+            fetchPriority="high"
+          />
           <h2>Where we visit</h2>
           <p>
             <strong>{town.name}:</strong> {town.districts.join(", ")}
@@ -252,14 +260,22 @@ export default async function HomeVisitTownPage({
       <Reveal direction="up">
         <section className="page-section stack">
           <h2>Other places we visit</h2>
-          <p>
-            {otherTowns.map((t, i) => (
-              <span key={t.slug}>
-                {i > 0 ? " · " : null}
-                <Link className="inline-link" href={homeVisitTownPath(t.slug)}>{t.name}</Link>
-              </span>
+          <ul className="location-grid">
+            {otherTowns.map((t) => (
+              <li key={t.slug}>
+                <Link className="location-card" href={homeVisitTownPath(t.slug)}>
+                  <img src={homeVisitTownImage(t.slug)} alt="" width={800} height={450} loading="lazy" />
+                  <span className="location-card-body">
+                    <span>
+                      <strong>{t.name}</strong>
+                      <span>{t.districts.join(", ")}</span>
+                    </span>
+                  </span>
+                </Link>
+              </li>
             ))}
-            {" · "}
+          </ul>
+          <p>
             <Link className="inline-link" href="/physiotherapy-home-visits-glasgow">Glasgow and everywhere else we cover</Link>
           </p>
           <p>

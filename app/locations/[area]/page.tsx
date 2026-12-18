@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { BadgeCheck, CalendarClock, House, MapPin, UserRoundCheck } from "lucide-react";
+import { ArrowRight, BadgeCheck, CalendarClock, House, MapPin, UserRoundCheck } from "lucide-react";
 
 import { HomePostcodeCheck } from "@/components/home-postcode-check";
 import { LocationCards } from "@/components/location-cards";
@@ -12,8 +12,8 @@ import { TrackedBookLink } from "@/components/tracked-book-link";
 import { APPOINTMENT_HOURS, APPOINTMENT_HOURS_SENTENCE, HOME_VISIT_NOTICE_SENTENCE } from "@/lib/appointment-hours";
 import { HOME_VISIT_PRICE_NOTE, homeVisitPriceRange, PAYMENT_METHODS_NOTE } from "@/lib/home-visit-pricing";
 import { NEURO_CLEARANCE, POSTOP_READINESS } from "@/lib/home-visit-town-copy";
-import { homeVisitTownPath } from "@/lib/home-visit-towns";
-import { areaDistricts, getLocationArea, locationAreaPath, locationAreas } from "@/lib/locations";
+import { getHomeVisitTown, homeVisitTownImage, homeVisitTownPath } from "@/lib/home-visit-towns";
+import { areaDistricts, getLocationArea, locationAreaImage, locationAreaPath, locationAreas } from "@/lib/locations";
 import { PRACTICE_PHONE, PRACTICE_PHONE_HREF } from "@/lib/practice-contact";
 import { breadcrumbs, practiceRef } from "@/lib/structured-data";
 import { curatedReviewsForServicesOverview } from "@/lib/trustpilot-curated";
@@ -82,6 +82,9 @@ export default async function LocationAreaPage({ params }: { params: Promise<{ a
 
   const price = homeVisitPriceRange(areaDistricts(area));
   const source = `locations_${area.slug.replace(/-/g, "_")}`;
+  const townCards = [...new Set(area.places.flatMap((p) => (p.townSlug ? [p.townSlug] : [])))]
+    .map((slug) => getHomeVisitTown(slug))
+    .filter((t): t is NonNullable<typeof t> => Boolean(t));
   const faqs = [
     {
       question: `How do I know if you visit my home in ${area.name}?`,
@@ -152,7 +155,7 @@ export default async function LocationAreaPage({ params }: { params: Promise<{ a
       />
 
       <section className="location-banner">
-        <img src="/images/locations/visit-banner.jpg" alt="" width={1600} height={1067} fetchPriority="high" />
+        <img src={locationAreaImage(area.slug)} alt={area.imageAlt} width={800} height={450} fetchPriority="high" />
         <div className="location-banner-text">
           <p className="location-crumbs">
             <Link href="/">Home</Link> / <Link href="/locations">Areas we cover</Link> / {area.name}
@@ -285,6 +288,24 @@ export default async function LocationAreaPage({ params }: { params: Promise<{ a
               </li>
             ))}
           </ul>
+          {townCards.length > 0 && (
+            <ul className="location-grid">
+              {townCards.map((t) => (
+                <li key={t.slug}>
+                  <Link className="location-card" href={homeVisitTownPath(t.slug)}>
+                    <img src={homeVisitTownImage(t.slug)} alt="" width={800} height={450} loading="lazy" />
+                    <span className="location-card-body">
+                      <span>
+                        <strong>{t.name}</strong>
+                        <span>{t.districts.join(", ")}</span>
+                      </span>
+                      <ArrowRight aria-hidden="true" size={18} />
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
         </section>
       </Reveal>
 
