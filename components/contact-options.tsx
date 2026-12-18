@@ -60,6 +60,8 @@ export function ContactOptions({
   source,
   lead,
   tone = "default",
+  whatsappLabel = "WhatsApp us",
+  emailLabel = "Email us",
 }: {
   topic: ContactTopic;
   /** Where the block sits, recorded with each tap (e.g. "home_visits_page"). */
@@ -67,6 +69,9 @@ export function ContactOptions({
   lead?: string;
   /** "band" for the dark call-to-action bands. */
   tone?: "default" | "band";
+  /** Button wording; the defaults suit every page, a page can soften them. */
+  whatsappLabel?: string;
+  emailLabel?: string;
 }) {
   return (
     <div
@@ -83,7 +88,7 @@ export function ContactOptions({
           onClick={() => recordContactTap("whatsapp", source, topic)}
         >
           <WhatsAppIcon />
-          WhatsApp us
+          {whatsappLabel}
         </a>
         <a
           className="contact-option contact-option--email"
@@ -91,7 +96,7 @@ export function ContactOptions({
           onClick={() => recordContactTap("email", source, topic)}
         >
           <MailIcon />
-          Email us
+          {emailLabel}
         </a>
       </div>
       <p className="contact-options-fallback">

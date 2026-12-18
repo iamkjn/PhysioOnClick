@@ -18748,3 +18748,13 @@ body:has(.cookie-consent) .quick-chat {
 .town-page .town-steps li::before { grid-row: span 2; }
 .town-page .town-steps li strong, .town-page .town-steps li span { grid-column: 2; }
 .town-page h3 { margin: 0.75rem 0 0; }
+
+/* Town page hero: calmer type and even spacing (no tall empty gap below the buttons). */
+.town-page .page-hero { align-items: start; padding: 1.5rem 0 0.75rem; }
+.town-page .page-hero > .stack { gap: 1.1rem; }
+.town-page .page-hero h1 { font-size: clamp(1.8rem, 3vw, 2.5rem); line-height: 1.15; }
+.town-page .page-hero .lead { font-size: 1.08rem; line-height: 1.6; }
+.town-page .page-hero p { margin: 0; line-height: 1.6; }
+.town-page .page-hero .button-row { margin-top: 0.25rem; }
+.town-page .page-hero { padding-bottom: 1.5rem; }
+.town-page .page-hero .contact-options { gap: 0.85rem; }

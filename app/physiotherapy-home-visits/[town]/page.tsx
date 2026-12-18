@@ -9,7 +9,7 @@ import { Reveal } from "@/components/reveal";
 import { ServiceReviews } from "@/components/service-reviews";
 import { TrackedBookLink } from "@/components/tracked-book-link";
 import { APPOINTMENT_HOURS } from "@/lib/appointment-hours";
-import { homeVisitPriceRange } from "@/lib/home-visit-pricing";
+import { homeVisitPriceRange, PAYMENT_CHOICE_SHORT } from "@/lib/home-visit-pricing";
 import { POSTOP_READINESS, TOWN_PROBLEMS, townFaqs, townSeoDescription, townSeoTitle, VISIT_PREPARE, VISIT_STEPS } from "@/lib/home-visit-town-copy";
 import { getHomeVisitTown, homeVisitTownImage, homeVisitTownPath, homeVisitTowns, TOWN_IMAGE_ALT } from "@/lib/home-visit-towns";
 import { founder } from "@/lib/site-data";
@@ -118,7 +118,7 @@ export default async function HomeVisitTownPage({
           <p className="lead">
             A Glasgow-based, HCPC registered physiotherapist comes to your home in {town.name}. The initial home
             assessment is <NoSnippet>{homeVisitPriceRange(town.districts).initial}</NoSnippet> and follow-ups are{" "}
-            <NoSnippet>{homeVisitPriceRange(town.districts).followUp}</NoSnippet>. Cash accepted.
+            <NoSnippet>{homeVisitPriceRange(town.districts).followUp}</NoSnippet>. {PAYMENT_CHOICE_SHORT} Cash accepted.
           </p>
           <p>
             Visits run {APPOINTMENT_HOURS.phrase}, evenings and weekends included, so you don&rsquo;t need
@@ -128,10 +128,12 @@ export default async function HomeVisitTownPage({
             topic="home-visit"
             source={source}
             lead={`Not sure a home visit in ${town.name} is right for you? Ask us first, with no obligation to book.`}
+            whatsappLabel="Message us on WhatsApp"
+            emailLabel="Drop us an email"
           />
           <div className="button-row">
             <TrackedBookLink className="button primary" href={VISIT_REQUEST_PATH} source={source} event="book_now_click">
-              Request a home visit
+              Ask for a home visit
             </TrackedBookLink>
             <TrackedBookLink
               className="button secondary"
@@ -139,7 +141,7 @@ export default async function HomeVisitTownPage({
               source={`${source}_online`}
               event="book_now_click"
             >
-              Book and pay online
+              Choose a time and pay online
             </TrackedBookLink>
           </div>
         </div>
@@ -319,10 +321,10 @@ export default async function HomeVisitTownPage({
             <p>Leave your name and number and we&rsquo;ll call you to arrange a time, or choose a time and pay online.</p>
             <div className="button-row" style={{ justifyContent: "center" }}>
               <Link className="button secondary cta-white" href={VISIT_REQUEST_PATH}>
-                Request a home visit
+                Ask for a home visit
               </Link>
               <Link className="button inverted" href="/book?pay=online&visit=home">
-                Book and pay online
+                Choose a time and pay online
               </Link>
             </div>
           </div>
