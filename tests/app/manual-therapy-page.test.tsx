@@ -53,7 +53,7 @@ describe("manual-therapy-glasgow content", () => {
 
   it("books a home visit and keeps the safety screening", () => {
     const { container } = render(<Page />);
-    expect([...container.querySelectorAll("a")].map((a) => a.getAttribute("href"))).toContain("/book?pay=online&visit=home");
+    expect([...container.querySelectorAll("a")].map((a) => a.getAttribute("href"))).toContain("/request-visit");
     expect(container.textContent).toContain("suspected fracture");
     expect(container.textContent).toContain("GP or specialist team must confirm");
   });

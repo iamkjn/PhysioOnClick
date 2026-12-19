@@ -153,14 +153,6 @@ export default function ManualTherapyGlasgowPage() {
             >
               Ask for a home visit
             </TrackedBookLink>
-            <TrackedBookLink
-              className="button secondary"
-              href="/book?pay=online&visit=home"
-              source="manual_therapy_page_online"
-              event="book_now_click"
-            >
-              Reserve your time
-            </TrackedBookLink>
           </div>
         </div>
         <div className="page-hero-aside checklist-panel">
@@ -251,15 +243,12 @@ export default function ManualTherapyGlasgowPage() {
             <h2>Ask for a home visit with hands-on treatment</h2>
             <p>
               Assessments are <NoSnippet>{homeInitial}</NoSnippet>. Choose
-              &ldquo;Home visit in Glasgow&rdquo;, enter your postcode and pick a time, or leave your number and we&rsquo;ll
+              &ldquo;Home visit in Glasgow&rdquo;, enter your postcode and tell us when suits you, or leave your number and we&rsquo;ll
               call you.
             </p>
             <div className="button-row" style={{ justifyContent: "center" }}>
               <Link className="button secondary cta-white" href={VISIT_REQUEST_PATH}>
                 Ask for a home visit
-              </Link>
-              <Link className="button inverted" href="/book?pay=online&visit=home">
-                Reserve your time
               </Link>
             </div>
           </div>

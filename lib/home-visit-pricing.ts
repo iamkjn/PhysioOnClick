@@ -66,12 +66,12 @@ export const HOME_VISIT_PRICE_NOTE = "Your price is confirmed before you book.";
 
 /** How to pay. Cash is for home visits only (owner decision 2026-11-27). */
 export const PAYMENT_METHODS_NOTE =
-  "For a home visit you can pay online when you book, or after your session in cash or by secure link. It's your choice.";
+  "Nothing to pay to ask. Pay after your session: a home visit in cash or by secure link, video by secure link.";
 
 /** Short form of the same promise, for buttons, eyebrows and small print. Owner decision 2026-12-18: pay before or after, patient's choice. */
 /** Reassurance under the main buttons. True of the request route: nothing is taken to ask, payment is after the visit or online. */
 export const PAYMENT_REASSURANCE =
-  "Nothing to pay to ask. Pay after your visit in cash or by secure link, or online if you prefer.";
+  "Nothing to pay to ask. Pay after your visit in cash or by secure link.";
 
-export const PAYMENT_CHOICE_SHORT = "Pay before or after your visit, whichever suits you.";
-export const PAYMENT_CHOICE_EYEBROW = "Pay before or after your session, as suits you. Cash accepted for home visits";
+export const PAYMENT_CHOICE_SHORT = "Nothing to pay up front. Pay after your session.";
+export const PAYMENT_CHOICE_EYEBROW = "Nothing to pay up front. Cash accepted for home visits";

@@ -133,14 +133,6 @@ export default async function HomeVisitTownPage({
             <TrackedBookLink className="button primary" href={VISIT_REQUEST_PATH} source={source} event="book_now_click">
               Ask for a home visit
             </TrackedBookLink>
-            <TrackedBookLink
-              className="button secondary"
-              href="/book?pay=online&visit=home"
-              source={`${source}_online`}
-              event="book_now_click"
-            >
-              Reserve your time
-            </TrackedBookLink>
           </div>
             <p className="pay-your-way">{PAYMENT_REASSURANCE}</p>
         </div>
@@ -321,13 +313,10 @@ export default async function HomeVisitTownPage({
           <div className="site-shell simple-cta-inner">
             <span className="eyebrow">Ready to book?</span>
             <h2>Ask for a home visit in {town.name}</h2>
-            <p>Leave your name and number and we&rsquo;ll call you to arrange a time, or reserve your time.</p>
+            <p>Leave your name and number and we&rsquo;ll call you to arrange a time.</p>
             <div className="button-row" style={{ justifyContent: "center" }}>
               <Link className="button secondary cta-white" href={VISIT_REQUEST_PATH}>
                 Ask for a home visit
-              </Link>
-              <Link className="button inverted" href="/book?pay=online&visit=home">
-                Reserve your time
               </Link>
             </div>
             <p className="pay-your-way">{PAYMENT_REASSURANCE}</p>

@@ -64,9 +64,6 @@ export function SpecialtyLanding({ page }: { page: SpecialtyPage }) {
             <TrackedBookLink className="button primary" href={VISIT_REQUEST_PATH} source={`${source}_page`} event="book_now_click">
               Ask for a home visit
             </TrackedBookLink>
-            <TrackedBookLink className="button secondary" href="/book?pay=online&visit=home" source={`${source}_page_online`} event="book_now_click">
-              Reserve your time
-            </TrackedBookLink>
           </div>
         </div>
         <div className="page-hero-aside checklist-panel">
@@ -146,7 +143,6 @@ export function SpecialtyLanding({ page }: { page: SpecialtyPage }) {
             <p>Tell us what is going on and when suits you. A booking request needs no upfront payment.</p>
             <div className="button-row" style={{ justifyContent: "center" }}>
               <Link className="button secondary cta-white" href={VISIT_REQUEST_PATH}>Ask for a home visit</Link>
-              <Link className="button inverted" href="/book?pay=online&visit=home">Reserve your time</Link>
             </div>
           </div>
         </section>

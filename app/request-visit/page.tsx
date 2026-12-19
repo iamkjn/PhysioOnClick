@@ -92,9 +92,6 @@ export default function RequestVisitPage() {
               </li>
             </ol>
           </div>
-          <p className="visit-request-small">
-            Prefer to lock in your time and pay online now? <Link href="/book?pay=online">Reserve your time</Link>
-          </p>
           <p className="visit-request-small muted">
             If someone has had a fall and is hurt, or is suddenly much worse, call 999 or NHS 24 on 111.
           </p>

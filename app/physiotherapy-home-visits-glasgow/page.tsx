@@ -34,7 +34,7 @@ export const metadata: Metadata = {
 const faqItems = [
   {
     question: "How do I book a home physio in Glasgow?",
-    answer: `Ask for a home visit with your name and number and we'll call you to arrange a time, or reserve your time. ${HOME_VISIT_NOTICE_SENTENCE}`
+    answer: `Ask for a home visit with your name and number and we'll call you to arrange a time. ${HOME_VISIT_NOTICE_SENTENCE}`
   },
   {
     question: "Which areas do your home visits cover?",
@@ -126,14 +126,6 @@ export default function HomeVisitsGlasgowPage() {
               event="book_now_click"
             >
               Ask for a home visit
-            </TrackedBookLink>
-            <TrackedBookLink
-              className="button secondary"
-              href="/book?pay=online&visit=home"
-              source="home_visits_page_online"
-              event="book_now_click"
-            >
-              Reserve your time
             </TrackedBookLink>
           </div>
             <p className="pay-your-way">{PAYMENT_REASSURANCE}</p>
@@ -246,13 +238,10 @@ export default function HomeVisitsGlasgowPage() {
           <div className="site-shell simple-cta-inner">
             <span className="eyebrow">Ready to book?</span>
             <h2>Ask for a physiotherapy home visit</h2>
-            <p>Leave your name and number and we&rsquo;ll call you to arrange a time, or reserve your time.</p>
+            <p>Leave your name and number and we&rsquo;ll call you to arrange a time.</p>
             <div className="button-row" style={{ justifyContent: "center" }}>
               <Link className="button secondary cta-white" href={VISIT_REQUEST_PATH}>
                 Ask for a home visit
-              </Link>
-              <Link className="button inverted" href="/book?pay=online&visit=home">
-                Reserve your time
               </Link>
             </div>
           </div>

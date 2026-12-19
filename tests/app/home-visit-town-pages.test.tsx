@@ -79,7 +79,7 @@ describe("app/physiotherapy-home-visits/[town]", () => {
         expect(container.querySelector(`a[href="${homeVisitTownPath(other.slug)}"]`), other.slug).not.toBeNull();
       }
       expect(container.querySelector('a[href="/physiotherapy-home-visits-glasgow"]')).not.toBeNull();
-      expect([...container.querySelectorAll("a")].map((a) => a.getAttribute("href"))).toContain("/book?pay=online&visit=home");
+      expect([...container.querySelectorAll("a")].map((a) => a.getAttribute("href"))).toContain("/request-visit");
       // Genuine patient reviews are shown (no review schema: self-serving).
       // Google reviews show; the old Trustpilot block is hidden (SHOW_TRUSTPILOT_REVIEWS).
       expect(text).toContain("Selected patient reviews from Google");

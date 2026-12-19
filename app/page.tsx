@@ -114,7 +114,7 @@ export default async function HomePage() {
                 Home visits and video appointments run {APPOINTMENT_HOURS.phrase}, evenings and weekends
                 included. No time off work, and no travelling across town while you&rsquo;re sore.
               </p>
-              <Link href="/book?visit=home" prefetch>See free times →</Link>
+              <Link href="/book?visit=home" prefetch>Ask for your time →</Link>
             </article>
           </Reveal>
           <Reveal direction="up" delay={75}>

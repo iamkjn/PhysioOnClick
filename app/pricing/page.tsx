@@ -158,7 +158,7 @@ export default function PricingPage() {
           </details>
           <details>
             <summary>Do I pay before or after the session?</summary>
-            <p>You choose. Ask us to ring you and pay after your session: for a home visit in cash or by secure link, for video by secure link. Or <Link href="/book?pay=online">reserve your time</Link> by card, and your appointment is confirmed immediately.</p>
+            <p>After. There is nothing to pay to ask: a home visit is paid in cash or by secure link, a video session by secure link.</p>
           </details>
         </div>
       </section>
@@ -166,8 +166,8 @@ export default function PricingPage() {
       <section className="simple-cta-band" id="book">
         <div className="site-shell simple-cta-inner">
           <span className="eyebrow">Ready to book?</span>
-          <h2>Schedule your appointment online</h2>
-          <p>Pick a time that suits you. Confirmation is sent to your email instantly once the slot is confirmed.</p>
+          <h2>Reserve your time</h2>
+          <p>Tell us when suits you and we will call to confirm the time. Nothing to pay to ask.</p>
           <TrackedBookLink
             className="button secondary cta-white"
             href="/book"

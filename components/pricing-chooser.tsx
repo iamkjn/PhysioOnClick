@@ -45,15 +45,6 @@ export function PricingChooser({
             <PhoneCall className="contact-icon" size={18} aria-hidden="true" />
             Ring me back
           </TrackedBookLink>
-          <p className="pricing-chooser-alt">
-            or{" "}
-            <Link
-              href="/book?pay=online&visit=home"
-              onClick={() => trackGrowthEvent("book_now_click", { source: "pricing_chooser_home_online" })}
-            >
-              reserve your time
-            </Link>
-          </p>
         </div>
 
         <div className="pricing-chooser-tile">

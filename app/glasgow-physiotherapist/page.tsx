@@ -101,7 +101,7 @@ export default function GlasgowPage() {
             </TrackedBookLink>
             <TrackedBookLink
               className="button secondary"
-              href="/book"
+              href="/book?visit=video"
               source="glasgow_page_video"
               event="book_now_click"
             >
@@ -229,7 +229,7 @@ export default function GlasgowPage() {
               <Link className="button secondary cta-white" href={VISIT_REQUEST_PATH}>
                 Ask for a home visit
               </Link>
-              <Link className="button secondary cta-white" href="/book">
+              <Link className="button secondary cta-white" href="/book?visit=video">
                 Reserve a video appointment
               </Link>
               <Link className="button inverted" href="/contact">

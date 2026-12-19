@@ -84,7 +84,7 @@ export function townFaqs(town: HomeVisitTown) {
 export const VISIT_STEPS: readonly { title: string; text: string }[] = [
   {
     title: "Tell us what's going on",
-    text: "Send a request and we'll call you back, message us on WhatsApp, or choose a time and book online. If you're not sure a home visit suits you, ask first. There's no obligation to book.",
+    text: "Send a request and we'll call you back, message us on WhatsApp, or tell us when suits you. If you're not sure a home visit suits you, ask first. There's no obligation to book.",
   },
   {
     title: "We confirm your time and price",

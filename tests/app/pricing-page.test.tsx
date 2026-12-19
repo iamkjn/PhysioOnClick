@@ -12,7 +12,7 @@ describe("pricing page home visits", () => {
   it("explains the all-in price, the area and shows whole home prices", () => {
     render(<PricingPage />);
     expect(screen.getByRole("heading", { name: /Home visits in Glasgow/ })).toBeInTheDocument();
-    expect(screen.getByText(/Your price is confirmed before you book\. For a home visit/)).toBeInTheDocument();
+    expect(screen.getByText(/Your price is confirmed before you book\. Nothing to pay to ask/)).toBeInTheDocument();
     expect(screen.getByText(/Glasgow and the surrounding area \(Lanarkshire/)).toBeInTheDocument();
     // Scoped to the full price list: the "Which one do I need?" chooser above it repeats £80 / £70.
     const list = within(document.querySelector(".pricing-sections") as HTMLElement);

@@ -27,12 +27,12 @@ describe("PricingChooser", () => {
     expect(unsure).toHaveTextContent(/no obligation/i);
   });
 
-  it("leads home visits with a call back, keeping online booking as the second option", () => {
+  it("offers home visits as a call back only", () => {
     const { home } = renderChooser();
     expect(within(home).getByRole("link", { name: /ring me back/i }).getAttribute("href")).toMatch(
       /^\/request-visit\?about=Home%20visit/,
     );
-    expect(within(home).getByRole("link", { name: /reserve your time/i })).toHaveAttribute("href", "/book?pay=online&visit=home");
+    expect(within(home).queryByRole("link", { name: /reserve your time/i })).toBeNull();
   });
 
   it("books video online and lets the unsure ask by email, logging each tap", () => {

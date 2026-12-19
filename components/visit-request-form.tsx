@@ -140,7 +140,9 @@ export function VisitRequestForm({ source = "request_visit_page" }: { source?: s
       setVisitType(draft.visitType);
       setAgreed(draft.agreed);
     }
-    if (params.get("visit") === "video") setVisitType("video");
+    const visit = params.get("visit");
+    // The online-appointment links carry a service and no visit type.
+    if (visit === "video" || (visit !== "home" && params.has("service"))) setVisitType("video");
     const about = params.get("about")?.trim().slice(0, 120);
     let saved = "";
     try {
