@@ -605,3 +605,12 @@ describe("listObjects", () => {
     expect(await again.listObjects("x/")).toEqual([]);
   });
 });
+
+describe("create-if-absent", () => {
+  it("recognises only a 409 commit failure as 'already exists'", async () => {
+    const { isAlreadyExistsError } = await import("@/lib/firebase-admin");
+    expect(isAlreadyExistsError(new Error("Firestore commit failed (409): ALREADY_EXISTS"))).toBe(true);
+    expect(isAlreadyExistsError(new Error("Firestore commit failed (500): boom"))).toBe(false);
+    expect(isAlreadyExistsError("x")).toBe(false);
+  });
+});

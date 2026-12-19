@@ -325,6 +325,11 @@ async function commitWrites(projectId: string, writes: Write[]): Promise<void> {
   }
 }
 
+/** True when a commit failed only because a `create` target already existed. */
+export function isAlreadyExistsError(error: unknown): boolean {
+  return error instanceof Error && error.message.startsWith("Firestore commit failed (409)");
+}
+
 /* -------------------------------------------------------------------------- */
 /* Auto IDs                                                                    */
 /* -------------------------------------------------------------------------- */
@@ -578,6 +583,11 @@ export class WriteBatch {
   }
   update(ref: DocumentReference, data: Record<string, unknown>): this {
     this.writes.push(buildWrite(ref.name, data, "update"));
+    return this;
+  }
+  /** Fails the whole commit (see isAlreadyExistsError) if the doc is already there. */
+  create(ref: DocumentReference, data: Record<string, unknown>): this {
+    this.writes.push({ ...buildWrite(ref.name, data, "set"), currentDocument: { exists: false } });
     return this;
   }
   delete(ref: DocumentReference): this {

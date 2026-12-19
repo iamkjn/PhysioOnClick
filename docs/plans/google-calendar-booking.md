@@ -1,6 +1,6 @@
 # Google Calendar + Meet booking route (alternative to Cal.com)
 
-Status: phase 1 built 2026-12-18 (lib/native-slots.ts, lib/google-calendar.ts, with tests; not wired into any page or route, off without Google env vars). Phases 2 to 5 not started.
+Status: phases 1 and 2 built (2026-12-19): slots and pay-after booking routes at /api/gcal/*, off unless BOOKING_PROVIDER=google. One live test booking made and removed on dev. Phases 3 to 5 not started (booking screen, pay now, cancel and reschedule, owner alert).
 
 ## Goal
 Let patients reserve a time with no Cal.com, using the owner's Google Calendar for availability and Google Meet for video. Payment is the patient's choice: pay after the visit (cash or secure link) or pay now through the existing Stripe checkout. Nothing about the current Cal.com route changes while this is built.
