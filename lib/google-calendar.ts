@@ -9,7 +9,7 @@
  * Workspace domain-wide delegation).
  *
  * Env: GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, GOOGLE_REFRESH_TOKEN,
- *      GOOGLE_CALENDAR_ID (optional, defaults to "primary").
+ *      GOOGLE_BOOKING_CALENDAR_ID (optional, defaults to "primary").
  *
  * Every function takes an optional `fetchImpl` so tests never touch the network.
  */
@@ -34,7 +34,7 @@ export function googleCalendarConfig(env: Record<string, string | undefined> = p
   const clientSecret = env.GOOGLE_CLIENT_SECRET;
   const refreshToken = env.GOOGLE_REFRESH_TOKEN;
   if (!clientId || !clientSecret || !refreshToken) return null;
-  return { clientId, clientSecret, refreshToken, calendarId: env.GOOGLE_CALENDAR_ID || "primary" };
+  return { clientId, clientSecret, refreshToken, calendarId: env.GOOGLE_BOOKING_CALENDAR_ID || "primary" };
 }
 
 export function isGoogleCalendarConfigured(env: Record<string, string | undefined> = process.env): boolean {
