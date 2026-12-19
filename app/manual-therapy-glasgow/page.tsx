@@ -248,7 +248,7 @@ export default function ManualTherapyGlasgowPage() {
         <section className="simple-cta-band" id="book">
           <div className="site-shell simple-cta-inner">
             <span className="eyebrow">Ready to book?</span>
-            <h2>Book a home visit with hands-on treatment</h2>
+            <h2>Ask for a home visit with hands-on treatment</h2>
             <p>
               Assessments are <NoSnippet>{homeInitial}</NoSnippet>. Choose
               &ldquo;Home visit in Glasgow&rdquo;, enter your postcode and pick a time, or leave your number and we&rsquo;ll

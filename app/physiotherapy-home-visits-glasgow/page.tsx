@@ -34,7 +34,7 @@ export const metadata: Metadata = {
 const faqItems = [
   {
     question: "How do I book a home physio in Glasgow?",
-    answer: `Ask for a home visit with your name and number and we'll call you to arrange a time, or choose a time and pay online. ${HOME_VISIT_NOTICE_SENTENCE}`
+    answer: `Ask for a home visit with your name and number and we'll call you to arrange a time, or reserve your time. ${HOME_VISIT_NOTICE_SENTENCE}`
   },
   {
     question: "Which areas do your home visits cover?",
@@ -245,8 +245,8 @@ export default function HomeVisitsGlasgowPage() {
         <section className="simple-cta-band" id="book">
           <div className="site-shell simple-cta-inner">
             <span className="eyebrow">Ready to book?</span>
-            <h2>Book a physiotherapy home visit</h2>
-            <p>Leave your name and number and we&rsquo;ll call you to arrange a time, or choose a time and pay online.</p>
+            <h2>Ask for a physiotherapy home visit</h2>
+            <p>Leave your name and number and we&rsquo;ll call you to arrange a time, or reserve your time.</p>
             <div className="button-row" style={{ justifyContent: "center" }}>
               <Link className="button secondary cta-white" href={VISIT_REQUEST_PATH}>
                 Ask for a home visit

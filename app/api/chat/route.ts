@@ -294,7 +294,7 @@ export async function POST(req: NextRequest) {
         } else if (call.name === "open_booking") {
           actionForClient = {
             type: "open_booking",
-            label: fnArgs.service ? `Book ${fnArgs.service}` : "Book a session",
+            label: fnArgs.service ? `Book ${fnArgs.service}` : "Reserve your time",
             url: "/book",
           };
         }

@@ -16,7 +16,7 @@ describe("/plan (fridge magnet QR page)", () => {
     const { container } = render(<PlanPage />);
     expect(container.querySelector('a[href="/patient/exercises"]')?.textContent).toBe("Open my exercises");
     const books = [...container.querySelectorAll('a[href="/book?visit=home"]')].map((a) => a.textContent);
-    expect(books).toEqual(["Book my next visit", "Book a home visit"]);
+    expect(books).toEqual(["Reserve my next visit", "Ask for a home visit"]);
   });
 
   it("pitches evenings, weekends, family and the all-in price to a newcomer", () => {

@@ -421,7 +421,7 @@ export default async function ExerciseDetailPage({
       <section className="page-section">
         <RegionSwitch
           fallback={
-            <aside className="exlib-next-step" aria-label="Book an assessment">
+            <aside className="exlib-next-step" aria-label="Reserve your time">
               <p>
                 <strong>Not getting better, or not sure this is the right exercise for you?</strong>{" "}
                 A <NoSnippet>£{initialAssessmentPrice}</NoSnippet> video assessment, or a home visit around Glasgow, with an
@@ -436,7 +436,7 @@ export default async function ExerciseDetailPage({
                 growthEvent="exercise_booking_intent"
                 growthParams={{ ...exerciseGrowthParams, booking_context: "exercise_detail_after_steps" }}
               >
-                Book a <NoSnippet>£{initialAssessmentPrice}</NoSnippet> assessment
+                Reserve your <NoSnippet>£{initialAssessmentPrice}</NoSnippet> assessment
               </TrackedBookLink>
               <ConditionHelp
                 inline
@@ -466,7 +466,7 @@ export default async function ExerciseDetailPage({
                     growthEvent="exercise_booking_intent"
                     growthParams={{ ...exerciseGrowthParams, booking_context: "exercise_uk_offer_video" }}
                   >
-                    Book a video assessment
+                    Reserve a video assessment
                   </TrackedBookLink>
                 </div>
                 <div className="exlib-uk-offer__option">
@@ -479,7 +479,7 @@ export default async function ExerciseDetailPage({
                     growthEvent="exercise_booking_intent"
                     growthParams={{ ...exerciseGrowthParams, booking_context: "exercise_uk_offer_home" }}
                   >
-                    Request a call back
+                    Ring me back
                   </TrackedBookLink>
                 </div>
               </div>

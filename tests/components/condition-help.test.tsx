@@ -18,7 +18,7 @@ describe("ConditionHelp", () => {
       "href",
       conditionEmailHref("Neurological rehabilitation"),
     );
-    expect(screen.getByRole("link", { name: /request a call back/i })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: /ring me back/i })).toHaveAttribute(
       "href",
       "/request-visit?about=Neurological%20rehabilitation",
     );
@@ -32,13 +32,13 @@ describe("ConditionHelp", () => {
     render(<ConditionHelp about="Clamshell (exercise)" source="exercise_condition" inline />);
     fireEvent.click(screen.getByRole("link", { name: /email us about your condition/i }));
     expect(trackGrowthEvent).toHaveBeenCalledWith("email_click", { source: "exercise_condition", topic: "condition" });
-    fireEvent.click(screen.getByRole("link", { name: /request a call back/i }));
+    fireEvent.click(screen.getByRole("link", { name: /ring me back/i }));
     expect(trackGrowthEvent).toHaveBeenCalledWith("book_now_click", { source: "exercise_condition_callback" });
   });
 
   it("can leave out the call back where the page already offers one", () => {
     render(<ConditionHelp source="x" inline hideCallBack />);
-    expect(screen.queryByRole("link", { name: /request a call back/i })).toBeNull();
+    expect(screen.queryByRole("link", { name: /ring me back/i })).toBeNull();
     expect(screen.getByRole("link", { name: /email us about your condition/i })).toBeInTheDocument();
   });
 

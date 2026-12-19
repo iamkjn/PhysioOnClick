@@ -368,7 +368,7 @@ export const guides: Guide[] = [
       { label: "HCPC: professions and protected titles", url: "https://www.hcpc-uk.org/about-us/who-we-regulate/the-professions/" }
     ],
     related: [
-      { label: "Book an online appointment", href: "/book" },
+      { label: "Reserve a video appointment", href: "/book" },
       { label: "How online physiotherapy works", href: "/how-online-physiotherapy-works" },
       { label: "Claim physiotherapy on health insurance", href: "/guides/claim-physiotherapy-on-health-insurance" }
     ],

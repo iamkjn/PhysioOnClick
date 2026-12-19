@@ -64,7 +64,7 @@ describe("app/exercises/[slug] page", () => {
     const prompt = container.querySelector(".exlib-next-step")!;
     expect(prompt).not.toBeNull();
     const link = prompt.querySelector("a")!;
-    expect(link).toHaveTextContent(`Book a £${initialAssessmentPrice} assessment`);
+    expect(link).toHaveTextContent(`Reserve your £${initialAssessmentPrice} assessment`);
     expect(link.getAttribute("href")).toContain("service=initial-assessment");
     const steps = container.querySelector("[data-steps]")!;
     expect(steps.compareDocumentPosition(prompt) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
@@ -84,10 +84,10 @@ describe("app/exercises/[slug] page", () => {
       expect(offer).toHaveTextContent("In the UK?");
       expect(offer).toHaveTextContent(`£${initialAssessmentPrice}`);
       expect(offer).toHaveTextContent(homeVisitPrices.initial);
-      expect(screen.getByRole("link", { name: "Book a video assessment" }).getAttribute("href")).toContain(
+      expect(screen.getByRole("link", { name: "Reserve a video assessment" }).getAttribute("href")).toContain(
         "service=initial-assessment",
       );
-      expect(screen.getByRole("link", { name: "Request a call back" }).getAttribute("href")).toMatch(
+      expect(screen.getByRole("link", { name: "Ring me back" }).getAttribute("href")).toMatch(
         /^\/request-visit\?about=/,
       );
     });

@@ -146,13 +146,13 @@ export default async function OnlinePhysioLandingPage({
             params={{ slug }}
             extraEvent="book_now_click"
           >
-            Book a <NoSnippet>£{initialAssessmentPrice}</NoSnippet> video assessment
+            Reserve a <NoSnippet>£{initialAssessmentPrice}</NoSnippet> video assessment
           </TrackedBookLink>
         </p>
 
         <p data-home-visit>
           If you live in {HOME_VISIT_AREA_LABEL}, you can{" "}
-          <Link href="/book?visit=home">book a home visit</Link> instead of a video call. A home visit
+          <Link href="/book?visit=home">ask for a home visit</Link> instead of a video call. A home visit
           is <NoSnippet>{homeVisitPrices.initial}</NoSnippet> for the initial assessment and <NoSnippet>{homeVisitPrices.followUp}</NoSnippet> for a follow-up,
           and can include hands-on treatment (manual therapy) where appropriate. Video sessions cannot
           include hands-on treatment.
@@ -300,7 +300,7 @@ export default async function OnlinePhysioLandingPage({
             params={{ slug }}
             extraEvent="book_now_click"
           >
-            Book my assessment
+            Reserve your time
           </TrackedBookLink>
         </div>
       </section>

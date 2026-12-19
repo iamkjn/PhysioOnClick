@@ -29,7 +29,7 @@ const navItems = [
   { href: "/exercises/tests", label: "Self-checks" },
   { href: "/blog", label: "Blog" },
   { href: "/pricing", label: "Pricing" },
-  { href: "/book", label: "Book" },
+  { href: "/book", label: "Reserve" },
   { href: "/contact", label: "Contact" },
 ];
 

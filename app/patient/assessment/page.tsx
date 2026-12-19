@@ -132,9 +132,9 @@ function AssessmentPageInner() {
           <section className="page-section">
             <EmptyState
               illustration="calendar"
-              title="Book a session first"
+              title="Reserve a session first"
               body="Your assessment unlocks once you have an upcoming appointment. It only takes a few minutes and helps us make the most of your session."
-              cta={{ label: "Book a session", href: "/book" }}
+              cta={{ label: "Reserve your time", href: "/book" }}
             />
           </section>
         </>

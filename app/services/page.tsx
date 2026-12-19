@@ -128,7 +128,7 @@ export default function ServicesPage() {
                   serviceSlug={service.slug}
                   source="service_card"
                 >
-                  Book Assessment
+                  Reserve your time
                   <span className="sr-only"> for {service.title}</span>
                 </TrackedBookLink>
                 <p className="muted">Video assessment <NoSnippet>{formatCurrency(initialAssessmentPrice)}</NoSnippet></p>
@@ -183,7 +183,7 @@ export default function ServicesPage() {
             extraEvent="book_now_click"
             extraSource="service_list"
           >
-            Book assessment
+            Reserve your time
           </TrackedBookLink>
         </div>
       </section>

@@ -92,7 +92,7 @@ export default function AboutPage() {
             Ask us to call you
           </Link>
           <Link className="button secondary" href="/book">
-            Book Assessment
+            Reserve your time
           </Link>
         </div>
       </section>
@@ -227,9 +227,9 @@ export default function AboutPage() {
       <section className="simple-cta-band">
         <div className="site-shell simple-cta-inner">
           <h2>Book a consultation</h2>
-          <p>Ready to discuss your symptoms and treatment options? Book a home visit around Glasgow, or a video appointment from anywhere in the UK.</p>
+          <p>Ready to discuss your symptoms and treatment options? Ask for a home visit around Glasgow, or a video appointment from anywhere in the UK.</p>
           <Link className="button secondary cta-white" href="/book">
-            Book Assessment
+            Reserve your time
           </Link>
         </div>
       </section>

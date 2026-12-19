@@ -43,9 +43,9 @@ describe("HomeHelpPrompt", () => {
 
   it("offers a video appointment link only when given a booking link", () => {
     const { unmount } = render(<HomeHelpPrompt exerciseTitle="Clamshell" exerciseSlug="clamshell" />);
-    expect(screen.queryByText("Book a video appointment")).toBeNull();
+    expect(screen.queryByText("Reserve a video appointment")).toBeNull();
     unmount();
     render(<HomeHelpPrompt exerciseTitle="Clamshell" exerciseSlug="clamshell" videoBookingHref="/book?service=initial-assessment" />);
-    expect(screen.getByText("Book a video appointment").getAttribute("href")).toBe("/book?service=initial-assessment");
+    expect(screen.getByText("Reserve a video appointment").getAttribute("href")).toBe("/book?service=initial-assessment");
   });
 });

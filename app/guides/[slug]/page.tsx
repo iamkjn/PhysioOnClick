@@ -161,7 +161,7 @@ export default async function GuidePage({
             source="guide-cta-band"
             extraEvent="book_now_click"
           >
-            Book my assessment
+            Reserve your time
           </TrackedBookLink>
         </div>
       </section>

@@ -58,7 +58,7 @@ export function ConditionHelp({
             onClick={() => trackGrowthEvent("book_now_click", { source: `${source}_callback` })}
           >
             <PhoneCall className="contact-icon" size={18} aria-hidden="true" />
-            Request a call back
+            Ring me back
           </Link>
         )}
         <a

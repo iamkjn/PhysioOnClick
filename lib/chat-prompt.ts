@@ -44,7 +44,7 @@ export function buildSystemPrompt(patient?: PatientContext): string {
   ].join("\n");
 
   const siteMap = [
-    "- Book a session: /book",
+    "- Reserve your time: /book",
     "- Services overview: /services",
     "- Pricing: /pricing",
     "- Exercise library: /exercises",

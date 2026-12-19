@@ -30,7 +30,7 @@ async function sendFor(postcode: string) {
   type("Email", "john@example.com");
   next();
   screen.getAllByRole("checkbox").forEach((box) => fireEvent.click(box));
-  fireEvent.click(screen.getByRole("button", { name: /send booking request/i }));
+  fireEvent.click(screen.getByRole("button", { name: /ask us to ring me/i }));
   await screen.findByRole("heading", { name: /thanks, john/i });
 }
 

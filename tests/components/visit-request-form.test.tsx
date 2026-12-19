@@ -37,7 +37,7 @@ function fillDetails() {
   next();
 }
 const agree = () => screen.getAllByRole("checkbox").forEach((box) => fireEvent.click(box));
-const send = () => fireEvent.click(screen.getByRole("button", { name: /send booking request/i }));
+const send = () => fireEvent.click(screen.getByRole("button", { name: /ask us to ring me/i }));
 
 describe("VisitRequestForm", () => {
   beforeEach(() => {

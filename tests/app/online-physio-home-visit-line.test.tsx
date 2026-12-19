@@ -9,7 +9,7 @@ import { onlinePhysioPages } from "@/lib/online-physio-pages";
 import { HOME_VISIT_AREA_LABEL } from "@/lib/home-visit";
 import { homeVisitPrices } from "@/lib/home-visit-pricing";
 
-const LINE = "book a home visit";
+const LINE = "ask for a home visit";
 const NEURO = ["stroke-rehabilitation", "parkinsons", "multiple-sclerosis", "functional-neurological-disorder"];
 const POSTOP = ["knee-replacement-rehab", "hip-replacement-rehab", "rotator-cuff-repair-rehab"];
 

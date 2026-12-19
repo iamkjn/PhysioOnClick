@@ -15,7 +15,7 @@ describe("About page", () => {
 
     expect(links.map((a) => [a.textContent, a.getAttribute("href")])).toEqual([
       ["Ask us to call you", "/request-visit"],
-      ["Book Assessment", "/book"]
+      ["Reserve your time", "/book"]
     ]);
   });
 

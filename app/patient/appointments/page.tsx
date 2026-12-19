@@ -233,8 +233,8 @@ export default function AppointmentsPage() {
           <EmptyState
             illustration="calendar"
             title="No appointments yet"
-            body="Book your first session with a physio today."
-            cta={{ label: 'Book Now', href: '/book', variant: 'gold' }}
+            body="Reserve your first session with a physio today."
+            cta={{ label: 'Reserve your time', href: '/book', variant: 'gold' }}
           />
         </section>
       )}

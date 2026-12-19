@@ -115,7 +115,7 @@ export default function HowWeMakeThisPage() {
       <section className="simple-cta-band">
         <div className="site-shell simple-cta-inner">
           <span className="eyebrow">Want advice for your situation?</span>
-          <h2>Book an assessment</h2>
+          <h2>Reserve your time</h2>
           <p>
             Get a rehab plan matched to your condition and stage from an
             HCPC-registered physiotherapist, at home around Glasgow or by video anywhere in the UK.
@@ -126,7 +126,7 @@ export default function HowWeMakeThisPage() {
             serviceSlug="musculoskeletal-physiotherapy"
             source="exercise-library-methodology"
           >
-            Book assessment
+            Reserve your time
           </TrackedBookLink>
         </div>
       </section>

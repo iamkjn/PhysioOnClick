@@ -43,7 +43,7 @@ export function PricingChooser({
             source="pricing_chooser_home"
           >
             <PhoneCall className="contact-icon" size={18} aria-hidden="true" />
-            Request a call back
+            Ring me back
           </TrackedBookLink>
           <p className="pricing-chooser-alt">
             or{" "}
@@ -51,7 +51,7 @@ export function PricingChooser({
               href="/book?pay=online&visit=home"
               onClick={() => trackGrowthEvent("book_now_click", { source: "pricing_chooser_home_online" })}
             >
-              choose a time and pay online
+              reserve your time
             </Link>
           </p>
         </div>
@@ -69,7 +69,7 @@ export function PricingChooser({
             serviceSlug="initial-assessment"
             source="pricing_chooser_video"
           >
-            Book a video appointment
+            Reserve a video appointment
           </TrackedBookLink>
         </div>
 

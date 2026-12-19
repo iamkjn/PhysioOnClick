@@ -38,7 +38,7 @@ export default async function BookPage({ searchParams }: { searchParams: Promise
           // No page hero: the flow's left rail carries the title.
           <>
             <p className="book-callback-note">
-              Rather not pay yet? <Link href="/book">Send a booking request</Link> and we&rsquo;ll call to confirm.
+              Rather not pay yet? <Link href="/book">Ask us to ring you</Link> and we&rsquo;ll call to confirm.
             </p>
             <BookingFlow google={process.env.BOOKING_PROVIDER === "google"} />
           </>

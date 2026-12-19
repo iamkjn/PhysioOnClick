@@ -97,7 +97,7 @@ export default function ScotlandPage() {
               source="scotland_page"
               event="book_now_click"
             >
-              Book your session
+              Reserve your time
             </TrackedBookLink>
           </div>
         </div>
@@ -187,7 +187,7 @@ export default function ScotlandPage() {
             <p>Schedule your video appointment or Glasgow-area home visit now, or get in touch if you have a question first.</p>
             <div className="button-row" style={{ justifyContent: "center" }}>
               <Link className="button secondary cta-white" href="/book">
-                Book your session
+                Reserve your time
               </Link>
               <Link className="button inverted" href="/contact">
                 Contact us

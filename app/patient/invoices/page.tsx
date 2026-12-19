@@ -129,7 +129,7 @@ export default function InvoicesPage() {
             illustration="calendar"
             title="No invoices yet"
             body="Once you pay for a session, its receipt will appear here — for you and anyone you manage."
-            cta={{ label: "Book a session", onClick: () => router.push("/book") }}
+            cta={{ label: "Reserve your time", onClick: () => router.push("/book") }}
           />
         )}
 

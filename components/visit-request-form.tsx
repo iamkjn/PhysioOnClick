@@ -543,7 +543,7 @@ export function VisitRequestForm({ source = "request_visit_page" }: { source?: s
 
       <div className="request-actions">
         <button className="button primary" type="submit" disabled={state === "sending"} aria-busy={state === "sending"}>
-          {step !== "consent" ? "Continue" : state === "sending" ? "Sending…" : "Send booking request"}
+          {step !== "consent" ? "Continue" : state === "sending" ? "Sending…" : "Ask us to ring me"}
         </button>
         {index > 0 ? (
           <button className="request-back" type="button" onClick={() => go(-1)}>

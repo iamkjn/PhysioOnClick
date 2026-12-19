@@ -48,7 +48,7 @@ export function HomePostcodeCheck() {
               onChange={(e) => setPostcode(e.target.value)}
             />
             <button className="button primary" type="submit">
-              Request a visit
+              Ask for a home visit
             </button>
           </div>
         </form>

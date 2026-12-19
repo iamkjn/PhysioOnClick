@@ -29,15 +29,15 @@ describe("PricingChooser", () => {
 
   it("leads home visits with a call back, keeping online booking as the second option", () => {
     const { home } = renderChooser();
-    expect(within(home).getByRole("link", { name: /request a call back/i }).getAttribute("href")).toMatch(
+    expect(within(home).getByRole("link", { name: /ring me back/i }).getAttribute("href")).toMatch(
       /^\/request-visit\?about=Home%20visit/,
     );
-    expect(within(home).getByRole("link", { name: /pay online/i })).toHaveAttribute("href", "/book?pay=online&visit=home");
+    expect(within(home).getByRole("link", { name: /reserve your time/i })).toHaveAttribute("href", "/book?pay=online&visit=home");
   });
 
   it("books video online and lets the unsure ask by email, logging each tap", () => {
     const { video, unsure } = renderChooser();
-    expect(within(video).getByRole("link", { name: /book a video appointment/i })).toHaveAttribute(
+    expect(within(video).getByRole("link", { name: /reserve a video appointment/i })).toHaveAttribute(
       "href",
       "/book?service=initial-assessment",
     );

@@ -205,8 +205,8 @@ export default async function SelfTestPage({
         <div className="exlib-selftest-cta" data-selftest-cta>
           <h2 className="exlib-selftest-cta__title">Reproduced your pain?</h2>
           <p className="exlib-selftest-cta__body">
-            A positive result is worth getting looked at. Book a
-            <NoSnippet>£{initialAssessmentPrice}</NoSnippet> video assessment with an HCPC-registered physiotherapist, wherever you are in the UK, or book a home visit around Glasgow.
+            A positive result is worth getting looked at. Reserve a
+            <NoSnippet>£{initialAssessmentPrice}</NoSnippet> video assessment with an HCPC-registered physiotherapist, wherever you are in the UK, or ask for a home visit around Glasgow.
           </p>
           <TrackedBookLink
             className="button primary"
@@ -216,7 +216,7 @@ export default async function SelfTestPage({
             event="library_selftest_cta_click"
             params={{ slug: test.slug }}
           >
-            Book an assessment
+            Reserve your time
           </TrackedBookLink>
         </div>
       </section>
@@ -226,7 +226,7 @@ export default async function SelfTestPage({
           <span className="eyebrow">Not sure what your result means?</span>
           <h2>Get it checked properly</h2>
           <p>
-            Book a <NoSnippet>£{initialAssessmentPrice}</NoSnippet> video assessment, or a home visit around
+            Reserve a <NoSnippet>£{initialAssessmentPrice}</NoSnippet> video assessment, or a home visit around
             Glasgow, with an HCPC-registered physiotherapist and get a clear answer and a plan
             matched to your problem.
           </p>
@@ -236,7 +236,7 @@ export default async function SelfTestPage({
             serviceSlug="cta_band"
             source="self-test-cta-band"
           >
-            Book assessment
+            Reserve your time
           </TrackedBookLink>
           <UkServiceLinks />
         </div>

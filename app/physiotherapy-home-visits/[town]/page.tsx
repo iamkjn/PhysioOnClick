@@ -320,8 +320,8 @@ export default async function HomeVisitTownPage({
         <section className="simple-cta-band" id="book">
           <div className="site-shell simple-cta-inner">
             <span className="eyebrow">Ready to book?</span>
-            <h2>Book a home visit in {town.name}</h2>
-            <p>Leave your name and number and we&rsquo;ll call you to arrange a time, or choose a time and pay online.</p>
+            <h2>Ask for a home visit in {town.name}</h2>
+            <p>Leave your name and number and we&rsquo;ll call you to arrange a time, or reserve your time.</p>
             <div className="button-row" style={{ justifyContent: "center" }}>
               <Link className="button secondary cta-white" href={VISIT_REQUEST_PATH}>
                 Ask for a home visit

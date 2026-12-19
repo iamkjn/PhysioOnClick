@@ -89,7 +89,7 @@ export default function PricingPage() {
               source="pricing_page_home_visit"
               event="book_now_click"
             >
-              Book a home visit
+              Ask for a home visit
             </TrackedBookLink>
           </div>
         </div>
@@ -158,7 +158,7 @@ export default function PricingPage() {
           </details>
           <details>
             <summary>Do I pay before or after the session?</summary>
-            <p>You choose. Send a booking request and pay after your session: for a home visit in cash or by secure link, for video by secure link. Or <Link href="/book?pay=online">choose a time and pay online</Link> by card, and your appointment is confirmed immediately.</p>
+            <p>You choose. Ask us to ring you and pay after your session: for a home visit in cash or by secure link, for video by secure link. Or <Link href="/book?pay=online">reserve your time</Link> by card, and your appointment is confirmed immediately.</p>
           </details>
         </div>
       </section>
@@ -174,7 +174,7 @@ export default function PricingPage() {
             source="pricing_page"
             event="book_now_click"
           >
-            Book now
+            Reserve your time
           </TrackedBookLink>
           <ContactOptions topic="general" source="pricing_cta_band" tone="band" lead="Have a question about prices or cover? Message us." />
         </div>

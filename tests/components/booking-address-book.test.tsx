@@ -102,7 +102,7 @@ describe('booking address book', () => {
     const user = await chooseHome()
     await user.click(await screen.findByRole('radio', { name: /1 High St/ }))
     expect(screen.getByRole('alert')).toHaveTextContent(/EH1/)
-    expect(screen.getByRole('button', { name: 'Book a video consultation instead' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Choose a video consultation instead' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Continue to times/ })).not.toBeInTheDocument()
   })
 

@@ -36,7 +36,7 @@ export default function ContactPage() {
         <h1>
           Get in <span>Touch</span>
         </h1>
-        <p>Book an appointment, ask a question or enquire about our services.</p>
+        <p>Reserve your time, ask a question or enquire about our services.</p>
       </section>
 
       <section className="page-section contact-layout">
@@ -106,7 +106,7 @@ export default function ContactPage() {
               source="contact_page"
               event="book_now_click"
             >
-              Book an appointment
+              Reserve your time
             </TrackedBookLink>
           </div>
         </Reveal>

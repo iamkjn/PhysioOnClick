@@ -81,7 +81,7 @@ export default function GlasgowPage() {
           <h1>Physiotherapist in Glasgow: home visits and online appointments</h1>
           <p className="lead">
             PhysioOnClick is run by a Glasgow-based, HCPC registered physiotherapist. If you are in the
-            Glasgow area you can book a home visit, and video appointments are available anywhere in the UK.
+            Glasgow area you can ask for a home visit, and video appointments are available anywhere in the UK.
             The initial assessment is <NoSnippet>{homeInitial}</NoSnippet> as a home visit or <NoSnippet>{videoInitial}</NoSnippet> by video.
           </p>
           <p>{APPOINTMENT_HOURS_SENTENCE} No time off work needed.</p>
@@ -105,7 +105,7 @@ export default function GlasgowPage() {
               source="glasgow_page_video"
               event="book_now_click"
             >
-              Book a video appointment
+              Reserve a video appointment
             </TrackedBookLink>
           </div>
         </div>
@@ -160,7 +160,7 @@ export default function GlasgowPage() {
           <div className="panel stack image-panel">
             <h2>How video sessions work</h2>
             <ul className="clean-list">
-              <li>Book a session online in a few minutes</li>
+              <li>Reserve your time online in a few minutes</li>
               <li>Join your assessment by secure video call from anywhere in the UK</li>
               <li>Receive a personalised rehab plan and exercise prescription</li>
               <li>Track progress with follow-up sessions</li>
@@ -223,14 +223,14 @@ export default function GlasgowPage() {
         <section className="simple-cta-band" id="book">
           <div className="site-shell simple-cta-inner">
             <span className="eyebrow">Ready to book?</span>
-            <h2>Book a physiotherapy home visit in Glasgow</h2>
+            <h2>Ask for a physiotherapy home visit in Glasgow</h2>
             <p>Choose a home visit or a video appointment, or get in touch if you have a question first.</p>
             <div className="button-row" style={{ justifyContent: "center" }}>
               <Link className="button secondary cta-white" href={VISIT_REQUEST_PATH}>
                 Ask for a home visit
               </Link>
               <Link className="button secondary cta-white" href="/book">
-                Book a video appointment
+                Reserve a video appointment
               </Link>
               <Link className="button inverted" href="/contact">
                 Contact us

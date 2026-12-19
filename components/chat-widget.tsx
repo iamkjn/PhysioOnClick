@@ -92,7 +92,7 @@ const PRICING_TEXT = [
   ...pricing.filter((p) => p.mode === "Online").map((p) => `• ${p.title} (${p.duration}): £${p.price}`),
   "",
   HOME_VISIT_PRICE_NOTE,
-  `No GP referral required. Send a booking request, or book online. ${PAYMENT_CHOICE_SHORT}`,
+  `No GP referral required. Ask us to ring you, or book online. ${PAYMENT_CHOICE_SHORT}`,
   PAYMENT_METHODS_NOTE,
 ].join("\n");
 
@@ -103,8 +103,8 @@ const GREETING =
   "Hello, I'm the PhysioOnClick assistant. Tap an option below or type your question.\n\nI'm automated, not a clinician. In an emergency call 999.";
 
 const HOME_CHIPS: Chip[] = [
-  { emoji: "📅", label: "Book an appointment", action: "book" },
-  { emoji: "📞", label: "Request a call back", action: "callback" },
+  { emoji: "📅", label: "Reserve your time", action: "book" },
+  { emoji: "📞", label: "Ring me back", action: "callback" },
   { emoji: "📍", label: "Do you visit my area?", action: "area" },
   { emoji: "💰", label: "Prices", action: "pricing" },
   { emoji: "🏃", label: "Our services", action: "services" },
@@ -114,7 +114,7 @@ const HOME_CHIPS: Chip[] = [
 ];
 
 const BACK_CHIPS: Chip[] = [
-  { emoji: "📅", label: "Book an appointment", action: "book" },
+  { emoji: "📅", label: "Reserve your time", action: "book" },
   { emoji: "💬", label: "Talk to a person", action: "human" },
   { emoji: "🏠", label: "Main menu", action: "home" },
 ];

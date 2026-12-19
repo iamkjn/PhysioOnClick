@@ -94,7 +94,7 @@ export function HomeHelpPrompt({
             growthEvent="exercise_booking_intent"
             growthParams={{ exercise_slug: exerciseSlug, exercise_title: exerciseTitle, booking_context: "exercise_top_video" }}
           >
-            Book a video appointment
+            Reserve a video appointment
           </TrackedBookLink>
         </p>
       ) : null}

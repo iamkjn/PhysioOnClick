@@ -241,7 +241,7 @@ export function HomeDashboard({ user }: { user: User }) {
           {showRecoveryRing ? <RecoveryPercentCard uid={ownerUid} personId={personId} /> : null}
 
           {/* "Book a session" intentionally omitted — the header's persistent
-              "Book Now" button already covers booking, so repeating it here was
+              "Reserve your time" button already covers booking, so repeating it here was
               redundant. */}
           <nav className="home-dashboard-actions" aria-label="Quick links">
             {actions.map((action) => (

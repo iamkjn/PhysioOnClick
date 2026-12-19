@@ -112,7 +112,7 @@ describe('booking visit type', () => {
     const radios = screen.getAllByRole('radio')
     expect(radios[0]).toHaveAccessibleName(/Home visit in Glasgow/)
     expect(radios[1]).toHaveAccessibleName(/Video consultation/)
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Book your appointment')
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Reserve your time')
   })
 
   it('reveals required, length-capped address fields and the coverage status for a home visit', async () => {
@@ -178,7 +178,7 @@ describe('booking visit type', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent("Let's talk about EH1:")
     expect(screen.queryByLabelText('Address')).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Continue to times/ })).not.toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'Book a video consultation instead' }))
+    await user.click(screen.getByRole('button', { name: 'Choose a video consultation instead' }))
     expect(screen.getByRole('radio', { name: /Video consultation/ })).toHaveAttribute('aria-checked', 'true')
     expect(screen.getByRole('button', { name: /Continue to times/ })).toBeInTheDocument()
   })
@@ -486,12 +486,12 @@ describe('booking visit type', () => {
     expect(document.querySelector('.book-rail-total-price')?.textContent).toBe('£110')
   })
 
-  it('moves focus to the video card after "Book a video consultation instead"', async () => {
+  it('moves focus to the video card after "Choose a video consultation instead"', async () => {
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
     render(<BookingFlow />)
     await user.click(screen.getByRole('radio', { name: /Home visit in Glasgow/ }))
     await user.type(screen.getByLabelText('Postcode'), 'EH1 1AA')
-    await user.click(screen.getByRole('button', { name: 'Book a video consultation instead' }))
+    await user.click(screen.getByRole('button', { name: 'Choose a video consultation instead' }))
     expect(screen.getByRole('radio', { name: /Video consultation/ })).toHaveFocus()
   })
 

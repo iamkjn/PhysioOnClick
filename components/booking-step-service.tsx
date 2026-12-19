@@ -178,7 +178,7 @@ export function BookingStepService({
         Step 1 of 3
       </p>
       <h1 className="book-panel-title" ref={titleRef} tabIndex={-1}>
-        Book your appointment
+        Reserve your time
       </h1>
 
       <div className="book-panel-body">
@@ -291,7 +291,7 @@ export function BookingStepService({
                     cardRefs.current.video?.focus();
                   }}
                 >
-                  Book a video consultation instead
+                  Choose a video consultation instead
                 </button>
               </div>
             ) : null}
@@ -331,7 +331,7 @@ export function BookingStepService({
                       cardRefs.current.video?.focus();
                     }}
                   >
-                    Book a video consultation instead
+                    Choose a video consultation instead
                   </button>
                 </div>
               ) : (

@@ -172,7 +172,7 @@ export default function HowOnlinePhysiotherapyWorksPage() {
             source="how_it_works_page"
             event="book_now_click"
           >
-            Book your session
+            Reserve your time
           </TrackedBookLink>
         </div>
       </section>

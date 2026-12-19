@@ -256,8 +256,8 @@ export default async function HomePage() {
         <div className="site-shell simple-card-grid">
           <Reveal direction="up" delay={0}>
             <article className="simple-service-card">
-              <h3>1. Request a visit</h3>
-              <p>Send a home visit request with no payment, or book a time online for a home visit or video. Tell us what&rsquo;s going on so the first session starts with useful context.</p>
+              <h3>1. Ask for a home visit</h3>
+              <p>Ask for a home visit with nothing to pay, or reserve your time for a home visit or video. Tell us what&rsquo;s going on so the first session starts with useful context.</p>
             </article>
           </Reveal>
           <Reveal direction="up" delay={75}>
@@ -327,7 +327,7 @@ export default async function HomePage() {
         <div className="site-shell service-faqs">
           <details>
             <summary>Can I be seen in person?</summary>
-            <p>Yes, through home visits in the Glasgow area &mdash; <Link href={VISIT_REQUEST_PATH} prefetch>send a visit request</Link>, or choose &ldquo;Home visit in Glasgow&rdquo; when you book online. You can also <Link href="/glasgow-physiotherapist" prefetch>read about home visits in Glasgow</Link>. A home visit is <NoSnippet>{homeVisitPrices.initial}</NoSnippet> for the initial assessment and <NoSnippet>{homeVisitPrices.followUp}</NoSnippet> for a follow-up, and can include <Link href="/manual-therapy-glasgow" prefetch>hands-on treatment (manual therapy)</Link> where appropriate. {PAYMENT_METHODS_NOTE} We have no clinic or premises, and video appointments are available anywhere in the UK.</p>
+            <p>Yes, through home visits in the Glasgow area &mdash; <Link href={VISIT_REQUEST_PATH} prefetch>ask us for a home visit</Link>, or choose &ldquo;Home visit in Glasgow&rdquo; when you book online. You can also <Link href="/glasgow-physiotherapist" prefetch>read about home visits in Glasgow</Link>. A home visit is <NoSnippet>{homeVisitPrices.initial}</NoSnippet> for the initial assessment and <NoSnippet>{homeVisitPrices.followUp}</NoSnippet> for a follow-up, and can include <Link href="/manual-therapy-glasgow" prefetch>hands-on treatment (manual therapy)</Link> where appropriate. {PAYMENT_METHODS_NOTE} We have no clinic or premises, and video appointments are available anywhere in the UK.</p>
           </details>
           <details>
             <summary>Do I need a GP referral?</summary>
