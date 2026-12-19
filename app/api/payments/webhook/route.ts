@@ -145,7 +145,8 @@ export async function POST(request: Request) {
 
   // Check the same event type createCalBooking will book (home only with an address).
   const slotVisitType = intent.visitType === "home" && intent.homeVisitAddress ? "home" : undefined;
-  if ((await checkSlot(intent.service, intent.startISO, slotVisitType)) === "taken") {
+  // Google route: createNativeBooking checks the calendar itself; Cal.com has no say.
+  if (!googleBookingConfig() && (await checkSlot(intent.service, intent.startISO, slotVisitType)) === "taken") {
     // Cal confirmed the slot is gone between checkout and webhook. Record for
     // admin follow-up/refund. ("unknown" falls through to the booking attempt
     // below so a transient Cal error can't charge-without-booking.)

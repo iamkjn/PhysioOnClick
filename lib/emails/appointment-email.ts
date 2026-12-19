@@ -38,7 +38,7 @@ export function buildAppointmentEmail(input: AppointmentEmailInput) {
     ["Date", date],
     ["Time", `${time} (UK time), about ${input.durationMinutes} minutes`],
     ["Where", home ? input.homeVisitAddress || "Your home" : "Online, by Google Meet"],
-    ["Fee", input.paid ? `${input.price}, paid. Thank you.` : `${input.price}, payable after your session (cash or secure link)`],
+    ["Fee", !input.price ? "Included in your package" : input.paid ? `${input.price}, paid. Thank you.` : `${input.price}, payable after your session (cash or secure link)`],
   ];
   const steps = home
     ? ["Wear loose, comfortable clothing.", "Clear a little space where you can sit, stand and take a few steps.", "Have your medication list and any hospital or scan letters to hand."]
@@ -94,19 +94,24 @@ export async function sendAppointmentEmail(input: AppointmentEmailInput): Promis
     return { sent: false };
   }
   const { subject, html, text } = buildAppointmentEmail(input);
-  try {
-    const response = await fetch("https://api.resend.com/emails", {
+  const owners = (process.env.PAYMENT_NOTIFY_EMAIL ?? "").split(",").map((a) => a.trim()).filter(Boolean);
+  const post = (to: string[], line: string) =>
+    fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
       body: JSON.stringify({
         from: process.env.ENQUIRY_EMAIL_FROM || "PhysioOnClick <onboarding@resend.dev>",
-        to: [input.to],
+        to,
         reply_to: invoiceIssuer.contactEmail,
-        subject,
+        subject: line,
         html,
         text,
       }),
     });
+  try {
+    const response = await post([input.to], subject);
+    // The owner's alert is the same email, so they see exactly what the patient got.
+    if (owners.length) await post(owners, `New booking: ${input.patientName} - ${subject}`).catch(() => {});
     if (!response.ok) console.error("[appointment-email] Resend error", response.status);
     return { sent: response.ok };
   } catch (error) {

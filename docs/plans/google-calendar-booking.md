@@ -55,3 +55,15 @@ Key point: everything after the booking is created reads the Firestore `bookings
 
 ## Not changing
 Stripe, invoices, receipts, patient portal, assessments, reminders, admin tools, and the existing Cal.com route (until phase 5).
+
+## Go-live checklist (prepared 2026-12-19)
+
+1. Owner adds every upcoming Cal.com appointment to the physioonclick@gmail.com calendar (not verified by script).
+2. Owner runs `sh scripts/set-google-booking-secrets.sh` (keys only; stays off).
+3. Deploy this branch with /deploy-prod; confirm the live commit first. Behaviour is unchanged while the flag is unset.
+4. Set `BOOKING_PROVIDER=google` as a Worker secret. `/book` reads it at request time. Check `PAYMENT_NOTIFY_EMAIL` is set in production (new-booking alerts use it).
+5. Make one real test booking and cancel it from admin. Test pay-now once.
+6. Turn off the public cal.com booking page, or it can still double-book.
+
+Rollback: delete the `BOOKING_PROVIDER` secret.
+Not built: self-service reschedule, travel time by postcode distance.

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 
 import { createCalBooking } from "@/lib/cal-booking";
 import { serviceLabelFor } from "@/lib/cal-services";
+import { createNativeBooking, googleBookingConfig } from "@/lib/native-booking";
 import { FieldValue, getAdminAuth, getAdminDb } from "@/lib/firebase-admin";
 import type { VisitType } from "@/lib/home-visit";
 
@@ -176,7 +177,37 @@ export async function POST(request: NextRequest) {
       ? { visitType: "home" as const, homeVisitAddress: pack.homeVisitAddress.trim() }
       : null;
 
-  const booking = await createCalBooking({
+  const google = googleBookingConfig();
+  const packageRecord = {
+    notes: `Package session ${used + 1} of ${total}`,
+    source: "package-credit",
+    paid: true,
+    amountPaidPence: 0,
+    paymentProvider: "package-credit",
+    bookedBy: user.uid,
+    patientType: pack.patientId && pack.patientId !== user.uid ? "dependent" : "self",
+    patientId: pack.patientId || user.uid,
+    patientName: name,
+    patientAvatarUrl: "",
+    packageId,
+    packageSessionNumber: used + 1,
+    packageTotalSessions: total,
+  };
+  const booking = google
+    ? await createNativeBooking(
+        {
+          service: "follow-up",
+          visitType: homeVisit ? "home" : "video",
+          startISO: startDate.toISOString(),
+          name,
+          email,
+          homeVisitAddress: homeVisit?.homeVisitAddress,
+          prepaid: true,
+          record: packageRecord,
+        },
+        google,
+      )
+    : await createCalBooking({
     service: "follow-up",
     startISO: startDate.toISOString(),
     name,
@@ -207,7 +238,11 @@ export async function POST(request: NextRequest) {
     createdAt: FieldValue.serverTimestamp(),
   });
 
-  await db.collection("bookings").add({
+  // The Google route has already written the booking; only attach the check-in.
+  if (google) {
+    const written = await db.collection("bookings").where("calBookingUid", "==", booking.uid).limit(1).get();
+    if (!written.empty) await written.docs[0].ref.update({ packageFollowUpCheckInId: checkInRef.id });
+  } else await db.collection("bookings").add({
     fullName: name,
     email: email.trim().toLowerCase(),
     phone: "",

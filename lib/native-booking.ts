@@ -72,6 +72,8 @@ export type NativeBookingInput = {
   assessmentUid?: string;
   assessmentPersonId?: string;
   assessmentFormId?: string;
+  /** Extra booking fields (package sessions). */
+  record?: Record<string, unknown>;
 };
 
 export type NativeBookingResult =
@@ -176,6 +178,7 @@ export async function createNativeBooking(input: NativeBookingInput, config: Goo
       ...(owner
         ? { bookedBy: owner, patientType: "self", patientId: owner, patientName: input.name, patientAvatarUrl: "" }
         : {}),
+      ...input.record,
     });
     await linkAssessment(db, bookingRef, uid, input);
   } catch (error) {
@@ -195,7 +198,7 @@ export async function createNativeBooking(input: NativeBookingInput, config: Goo
     visitType: input.visitType,
     homeVisitAddress: input.homeVisitAddress,
     meetUrl: event.value.meetUrl,
-    price: formatPounds(sessionPricePence(input.service, input.visitType, postcode)),
+    price: input.record?.packageId ? "" : formatPounds(sessionPricePence(input.service, input.visitType, postcode)),
     paid: Boolean(input.prepaid),
   });
 

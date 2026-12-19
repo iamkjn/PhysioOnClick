@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 
 import { CAL_USERNAME, calSlugFor, isBookServiceId } from "@/lib/cal-services";
+import { availableSlots, googleBookingConfig } from "@/lib/native-booking";
 
 /**
  * Real Cal.com availability for the custom /book calendar.
@@ -59,6 +60,18 @@ export async function GET(request: NextRequest) {
       { error: `Date range must not exceed ${MAX_RANGE_DAYS} days.` },
       { status: 400 },
     );
+  }
+
+  // Switched over: the patient portal and mobile app keep this URL but see Google Calendar.
+  const google = googleBookingConfig();
+  if (google) {
+    const result = await availableSlots(
+      { service, visitType: searchParams.get("visit") === "home" ? "home" : "video", start, end },
+      google,
+    );
+    return result.ok
+      ? NextResponse.json({ slots: result.value })
+      : NextResponse.json({ error: "Unable to load available times." }, { status: 502 });
   }
 
   if (!CAL_USERNAME) {
