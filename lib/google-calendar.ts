@@ -199,3 +199,35 @@ export async function moveEvent(
     () => null,
   );
 }
+
+export type CalendarEntry = { id: string; title: string; start: string; end: string; where?: string; meetUrl?: string; free: boolean };
+
+/** Every event between two instants, for the admin calendar view. */
+export async function listEvents(
+  timeMinISO: string,
+  timeMaxISO: string,
+  config: GoogleCalendarConfig,
+  fetchImpl: FetchLike = fetch,
+): Promise<GoogleResult<CalendarEntry[]>> {
+  const query = new URLSearchParams({ singleEvents: "true", orderBy: "startTime", maxResults: "500", timeMin: timeMinISO, timeMax: timeMaxISO });
+  return call(
+    config,
+    fetchImpl,
+    `/calendars/${encodeURIComponent(config.calendarId)}/events?${query}`,
+    { method: "GET" },
+    (json) => {
+      type Item = { id?: string; summary?: string; status?: string; location?: string; hangoutLink?: string; transparency?: string; start?: { dateTime?: string; date?: string }; end?: { dateTime?: string; date?: string } };
+      return ((json as { items?: Item[] } | null)?.items ?? [])
+        .filter((e) => e.id && e.status !== "cancelled")
+        .map((e) => ({
+          id: e.id!,
+          title: e.summary || "(no title)",
+          start: e.start?.dateTime ?? e.start?.date ?? "",
+          end: e.end?.dateTime ?? e.end?.date ?? "",
+          where: e.location,
+          meetUrl: e.hangoutLink,
+          free: e.transparency === "transparent",
+        }));
+    },
+  );
+}

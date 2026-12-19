@@ -37,6 +37,7 @@ type QuickAction = {
 
 const QUICK_ACTIONS: QuickAction[] = [
   { href: "/admin/sessions", label: "Sessions", detail: "Today and upcoming", icon: CalendarDays },
+  { href: "/admin/calendar", label: "Calendar", detail: "Month view of bookings", icon: CalendarCheck2 },
   { href: "/admin/patients", label: "Patients", detail: "Records and assessments", icon: Users },
   { href: "/admin/recovery", label: "Recovery tools", detail: "Exercises and motion", icon: Activity },
   { href: "/admin/library", label: "Library", detail: "Exercises and self-tests", icon: BookOpenCheck },

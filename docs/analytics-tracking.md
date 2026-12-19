@@ -184,6 +184,7 @@ All `library_*` events go through the typed `trackLibraryEvent()` wrapper
 | `app/admin/reset-password/page.tsx` | `page_view` only. |
 | `app/admin/session/[bookingId]/page.tsx` | `page_view`. `exercise_video_play` / `exercises_marked_all_done` (via `AdminSessionView` → `AdminAssessmentReview`). |
 | `app/admin/session/[bookingId]/start/page.tsx` | `page_view`. `exercise_video_play` / `exercises_marked_all_done` (via `StartSessionFlow` → `AdminAssessmentReview`). |
+| `app/admin/calendar/page.tsx` | `page_view` only (month calendar of bookings). |
 | `app/admin/sessions/page.tsx` | `page_view` only (upcoming-sessions list). |
 
 ## Adding a new page

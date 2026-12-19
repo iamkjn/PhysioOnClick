@@ -20,6 +20,7 @@ import {
   MessageSquare,
   Users,
   X,
+  CalendarCheck2,
   type LucideIcon,
 } from "lucide-react";
 import { auth } from "@/lib/firebase";
@@ -43,6 +44,7 @@ type AdminNavItem = {
 const PRIMARY_NAV: AdminNavItem[] = [
   { href: "/admin", label: "Overview", icon: LayoutDashboard, exact: true },
   { href: "/admin/sessions", label: "Sessions", icon: CalendarDays, aliases: ["/admin/session"] },
+  { href: "/admin/calendar", label: "Calendar", icon: CalendarCheck2 },
   { href: "/admin/patients", label: "Patients", icon: Users },
   { href: "/admin/assistant", label: "AI assistant", icon: Bot },
   { href: "/admin/recovery", label: "Recovery tools", icon: Activity },
