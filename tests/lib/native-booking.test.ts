@@ -21,6 +21,9 @@ vi.mock("@/lib/firebase-admin", () => ({
   }),
 }));
 
+const mail = vi.hoisted(() => ({ sendAppointmentEmail: vi.fn() }));
+vi.mock("@/lib/emails/appointment-email", () => mail);
+
 import { createNativeBooking, isNativeBookingUid, lockIds } from "@/lib/native-booking";
 
 const config = { clientId: "a", clientSecret: "b", refreshToken: "c", calendarId: "primary" };
@@ -59,6 +62,13 @@ describe("createNativeBooking", () => {
     expect(result).toEqual({ ok: true, uid: "gcal_evt1", meetingUrl: "https://meet.google.com/x" });
     expect(db.created).toHaveLength(2);
     expect(db.add.mock.calls[0][0]).toMatchObject({ calBookingUid: "gcal_evt1", paid: false, paymentDue: "after_session", status: "upcoming" });
+  });
+
+  it("emails the patient the arranged appointment, priced by the home postcode", async () => {
+    await createNativeBooking({ ...input, visitType: "home", homeVisitAddress: "1 High Street, FK8 1AA" }, config);
+    expect(mail.sendAppointmentEmail).toHaveBeenCalledWith(
+      expect.objectContaining({ to: "test@example.com", price: "£110", paid: false, visitType: "home" }),
+    );
   });
 
   it("refuses a busy time without locking or creating anything", async () => {

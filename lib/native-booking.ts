@@ -9,6 +9,8 @@
 import { minutesFor, serviceLabelFor } from "@/lib/cal-services";
 import { guestBookingOwnerFields } from "@/lib/guest-booking";
 import { FieldValue, getAdminDb, isAlreadyExistsError } from "@/lib/firebase-admin";
+import { sendAppointmentEmail } from "@/lib/emails/appointment-email";
+import { formatPounds, sessionPricePence } from "@/lib/home-visit-pricing";
 import { createEvent, deleteEvent, getBusy, googleCalendarConfig, type GoogleCalendarConfig } from "@/lib/google-calendar";
 import type { VisitType } from "@/lib/home-visit";
 import { buildSlots, zonedTimeToUtc, PRACTICE_TIME_ZONE } from "@/lib/native-slots";
@@ -182,6 +184,20 @@ export async function createNativeBooking(input: NativeBookingInput, config: Goo
     await releaseLocks();
     return { ok: false, status: 502, error: "Unable to create booking." };
   }
+
+  const postcode = input.homeVisitAddress?.match(/[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}\s*$/i)?.[0];
+  await sendAppointmentEmail({
+    to: input.email,
+    patientName: input.name,
+    serviceLabel: label,
+    startISO: input.startISO,
+    durationMinutes: minutes,
+    visitType: input.visitType,
+    homeVisitAddress: input.homeVisitAddress,
+    meetUrl: event.value.meetUrl,
+    price: formatPounds(sessionPricePence(input.service, input.visitType, postcode)),
+    paid: Boolean(input.prepaid),
+  });
 
   return { ok: true, uid, ...(event.value.meetUrl ? { meetingUrl: event.value.meetUrl } : {}) };
 }

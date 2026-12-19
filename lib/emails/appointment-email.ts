@@ -1,9 +1,9 @@
 import { renderEmailLayout, toPlainText } from "@/lib/emails/email-layout";
 import { formatPersonName } from "@/lib/name-format";
-import { founder } from "@/lib/site-data";
+import { founder, invoiceIssuer } from "@/lib/site-data";
 
 /** The practice's own "your appointment is arranged" email, sent alongside the
- * calendar invite. Not yet wired into booking: the owner approves the look first. */
+ * calendar invite. Design approved by the owner 2026-12-19. */
 export type AppointmentEmailInput = {
   to: string;
   patientName: string;
@@ -84,4 +84,33 @@ export function buildAppointmentEmail(input: AppointmentEmailInput) {
   );
 
   return { subject, html: renderEmailLayout({ preheader: `${date} at ${time} with ${founder.name}`, bodyHtml }), text };
+}
+
+/** Best effort: a booking never fails because its email did. */
+export async function sendAppointmentEmail(input: AppointmentEmailInput): Promise<{ sent: boolean }> {
+  const apiKey = process.env.RESEND_API_KEY;
+  if (!apiKey) {
+    console.log("[appointment-email] RESEND_API_KEY unset; skipping");
+    return { sent: false };
+  }
+  const { subject, html, text } = buildAppointmentEmail(input);
+  try {
+    const response = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        from: process.env.ENQUIRY_EMAIL_FROM || "PhysioOnClick <onboarding@resend.dev>",
+        to: [input.to],
+        reply_to: invoiceIssuer.contactEmail,
+        subject,
+        html,
+        text,
+      }),
+    });
+    if (!response.ok) console.error("[appointment-email] Resend error", response.status);
+    return { sent: response.ok };
+  } catch (error) {
+    console.error("[appointment-email] send failed", error);
+    return { sent: false };
+  }
 }
