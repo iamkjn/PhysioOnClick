@@ -36,6 +36,8 @@ export type SlotOptions = {
 };
 
 const MINUTE = 60_000;
+/** No appointment starts in the last hour, however short it is (last start 8pm). */
+const LAST_START_BEFORE_CLOSE = 60 * MINUTE;
 
 /** Offset (ms) of `timeZone` from UTC at the given instant. */
 function zoneOffsetMs(instant: Date, timeZone: string): number {
@@ -104,7 +106,7 @@ export function buildSlots(options: SlotOptions): Record<string, string[]> {
     const open = zonedTimeToUtc(day, opens).getTime();
     const close = zonedTimeToUtc(day, closes).getTime();
     const starts: string[] = [];
-    for (let t = open; t + minutes * MINUTE <= close; t += stepMinutes * MINUTE) {
+    for (let t = open; t + minutes * MINUTE <= close && t <= close - LAST_START_BEFORE_CLOSE; t += stepMinutes * MINUTE) {
       if (t < earliest) continue;
       if (overlaps(t, t + minutes * MINUTE, busyMs, bufferMs)) continue;
       starts.push(new Date(t).toISOString());
@@ -137,6 +139,7 @@ export function isSlotBookable(
   const endMs = startMs + minutes * MINUTE;
   if (startMs < now.getTime() + noticeHours * 60 * MINUTE) return false;
   const day = new Intl.DateTimeFormat("en-CA", { timeZone: PRACTICE_TIME_ZONE }).format(new Date(startMs));
-  if (startMs < zonedTimeToUtc(day, opens).getTime() || endMs > zonedTimeToUtc(day, closes).getTime()) return false;
+  const close = zonedTimeToUtc(day, closes).getTime();
+  if (startMs < zonedTimeToUtc(day, opens).getTime() || endMs > close || startMs > close - LAST_START_BEFORE_CLOSE) return false;
   return !overlaps(startMs, endMs, parseBusy(busy), bufferMinutes * MINUTE);
 }

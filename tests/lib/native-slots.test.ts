@@ -26,6 +26,12 @@ describe("buildSlots", () => {
     expect(slots).toHaveLength(23); // 09:00 to 20:00 every 30 minutes
   });
 
+  it("starts nothing after 8pm, even a 30-minute follow-up", () => {
+    const slots = buildSlots({ ...base, minutes: 30 })["2026-12-21"];
+    expect(slots[slots.length - 1]).toBe("2026-12-21T20:00:00.000Z");
+    expect(isSlotBookable("2026-12-21T20:30:00.000Z", { minutes: 30, busy: [], now: NOW })).toBe(false);
+  });
+
   it("works on weekends too (hours are every day)", () => {
     const out = buildSlots({ ...base, start: "2026-12-26", end: "2026-12-27" });
     expect(Object.keys(out)).toEqual(["2026-12-26", "2026-12-27"]);
