@@ -1,5 +1,6 @@
 "use server";
 
+import { cancelNativeBooking, isNativeBookingUid } from "@/lib/native-booking";
 import { revalidatePath } from "next/cache";
 import { DecodedIdToken, FieldValue, Firestore, getAdminAuth, getAdminDb } from "@/lib/firebase-admin";
 import { formatPersonName } from "@/lib/name-format";
@@ -140,6 +141,11 @@ export async function cancelCalBooking(
   await requireAdmin(idToken);
   if (typeof calBookingUid !== "string" || !/^[A-Za-z0-9_-]+$/.test(calBookingUid)) {
     throw new Error("Invalid booking uid");
+  }
+  if (isNativeBookingUid(calBookingUid)) {
+    await cancelNativeBooking(calBookingUid);
+    revalidatePath("/admin");
+    return;
   }
   const res = await fetch(
     `https://api.cal.com/v2/bookings/${calBookingUid}/cancel`,

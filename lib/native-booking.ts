@@ -7,6 +7,7 @@
  * unchanged.
  */
 import { minutesFor, serviceLabelFor } from "@/lib/cal-services";
+import { guestBookingOwnerFields } from "@/lib/guest-booking";
 import { FieldValue, getAdminDb, isAlreadyExistsError } from "@/lib/firebase-admin";
 import { createEvent, deleteEvent, getBusy, googleCalendarConfig, type GoogleCalendarConfig } from "@/lib/google-calendar";
 import type { VisitType } from "@/lib/home-visit";
@@ -61,8 +62,14 @@ export type NativeBookingInput = {
   startISO: string;
   name: string;
   email: string;
-  phone: string;
+  phone?: string;
   homeVisitAddress?: string;
+  /** Set by the payment webhook: Stripe has taken the money, so nothing is due later. */
+  prepaid?: boolean;
+  /** The pre-booking assessment, when one was filled in: links it and says who the visit is for. */
+  assessmentUid?: string;
+  assessmentPersonId?: string;
+  assessmentFormId?: string;
 };
 
 export type NativeBookingResult =
@@ -103,7 +110,10 @@ export async function createNativeBooking(input: NativeBookingInput, config: Goo
   const event = await createEvent(
     {
       summary: `${label}: ${input.name}`,
-      description: `PhysioOnClick appointment. Pay after your session.\nPhone: ${input.phone}`,
+      description: [
+        `PhysioOnClick appointment. ${input.prepaid ? "Paid online." : "Pay after your session."}`,
+        ...(input.phone ? [`Phone: ${input.phone}`] : []),
+      ].join("\n"),
       startISO: input.startISO,
       minutes,
       attendeeEmail: input.email,
@@ -140,10 +150,12 @@ export async function createNativeBooking(input: NativeBookingInput, config: Goo
         break;
       }
     }
-    await db.collection("bookings").add({
+    const bookingRef = await db.collection("bookings").add({
       fullName: input.name,
       email: input.email,
-      phone: input.phone,
+      phone: input.phone ?? "",
+      startISO: input.startISO,
+      durationMinutes: minutes,
       service: label,
       appointmentDate: day,
       appointmentTime,
@@ -155,7 +167,7 @@ export async function createNativeBooking(input: NativeBookingInput, config: Goo
       provider: "google",
       calBookingUid: uid,
       paid: false,
-      paymentDue: "after_session",
+      ...(input.prepaid ? {} : { paymentDue: "after_session" }),
       createdAt: FieldValue.serverTimestamp(),
       ...(event.value.meetUrl ? { meetingUrl: event.value.meetUrl } : {}),
       ...(home ? { visitType: "home", homeVisitAddress: input.homeVisitAddress } : {}),
@@ -163,6 +175,7 @@ export async function createNativeBooking(input: NativeBookingInput, config: Goo
         ? { bookedBy: owner, patientType: "self", patientId: owner, patientName: input.name, patientAvatarUrl: "" }
         : {}),
     });
+    await linkAssessment(db, bookingRef, uid, input);
   } catch (error) {
     console.error("gcal booking record failed", error);
     await deleteEvent(event.value.eventId, config);
@@ -172,3 +185,53 @@ export async function createNativeBooking(input: NativeBookingInput, config: Goo
 
   return { ok: true, uid, ...(event.value.meetUrl ? { meetingUrl: event.value.meetUrl } : {}) };
 }
+
+/** Never fails a booking: the assessment can still be linked by hand. */
+async function linkAssessment(
+  db: NonNullable<ReturnType<typeof getAdminDb>>,
+  bookingRef: { update(data: Record<string, unknown>): Promise<void> },
+  uid: string,
+  input: NativeBookingInput,
+) {
+  const { assessmentUid, assessmentPersonId, assessmentFormId } = input;
+  if (!assessmentUid || !assessmentPersonId || !assessmentFormId) return;
+  try {
+    await db
+      .collection("patients").doc(assessmentUid)
+      .collection("people").doc(assessmentPersonId)
+      .collection("assessmentForms").doc(assessmentFormId)
+      .update({ bookingId: uid });
+    // The update above proves this uid wrote the form, so it can own the booking.
+    await bookingRef.update({
+      assessmentFormId,
+      assessmentCompletedAt: FieldValue.serverTimestamp(),
+      ...guestBookingOwnerFields({ assessmentUid, assessmentPersonId, patientName: input.name }),
+    });
+  } catch (error) {
+    console.error("gcal assessment linking failed", error);
+  }
+}
+
+/**
+ * Cancel a Google booking: remove the calendar event (Google emails the guest),
+ * free the time and mark the record. Works even if BOOKING_PROVIDER has since
+ * been switched back.
+ */
+export async function cancelNativeBooking(uid: string): Promise<void> {
+  const config = googleCalendarConfig();
+  const db = getAdminDb();
+  if (!config || !db) throw new Error("Google Calendar is not configured");
+  const removed = await deleteEvent(uid.replace(/^gcal_/, ""), config);
+  if (!removed.ok) throw new Error(`Google cancel failed: ${removed.status}`);
+  const snap = await db.collection("bookings").where("calBookingUid", "==", uid).limit(1).get();
+  if (snap.empty) return;
+  const booking = snap.docs[0].data() as { startISO?: string; durationMinutes?: number };
+  if (booking.startISO && booking.durationMinutes) {
+    const batch = db.batch();
+    for (const id of lockIds(booking.startISO, booking.durationMinutes)) batch.delete(db.collection("slotLocks").doc(id));
+    await batch.commit();
+  }
+  await snap.docs[0].ref.update({ status: "cancelled" });
+}
+
+export const isNativeBookingUid = (uid: string) => uid.startsWith("gcal_");

@@ -52,8 +52,20 @@ export async function POST(request: Request) {
     homeVisitAddress = home.homeVisitAddress;
   }
 
+  const id = (value: unknown) => (/^[A-Za-z0-9_-]{1,64}$/.test(text(value)) ? text(value) : undefined);
   const result = await createNativeBooking(
-    { service, visitType, startISO: start.toISOString(), name, email, phone, homeVisitAddress },
+    {
+      service,
+      visitType,
+      startISO: start.toISOString(),
+      name,
+      email,
+      phone,
+      homeVisitAddress,
+      assessmentUid: id(body.assessmentUid),
+      assessmentPersonId: id(body.assessmentPersonId),
+      assessmentFormId: id(body.assessmentFormId),
+    },
     config,
   );
   if (!result.ok) return fail(result.error, result.status);

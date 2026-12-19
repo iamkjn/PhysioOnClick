@@ -40,7 +40,7 @@ export default async function BookPage({ searchParams }: { searchParams: Promise
             <p className="book-callback-note">
               Rather not pay yet? <Link href="/book">Send a booking request</Link> and we&rsquo;ll call to confirm.
             </p>
-            <BookingFlow />
+            <BookingFlow google={process.env.BOOKING_PROVIDER === "google"} />
           </>
         ) : (
           <>

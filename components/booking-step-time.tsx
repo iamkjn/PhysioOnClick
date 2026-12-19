@@ -35,6 +35,8 @@ export type BookingVisit =
   | { visitType: "home"; homeAddressLine: string; homePostcode: string };
 
 type Props = {
+  /** Times and bookings come from Google Calendar, with a choice to pay after. */
+  google?: boolean;
   service: CalService & PricingItem;
   focusAreas: FocusArea[];
   /** Defaults to a video call when omitted. */
@@ -122,6 +124,7 @@ async function startGuestSession(firebaseAuth: Auth, email: string): Promise<Use
 }
 
 export function BookingStepTime({
+  google = false,
   service,
   focusAreas,
   visit = { visitType: "video" },
@@ -178,6 +181,9 @@ export function BookingStepTime({
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [consent, setConsent] = useState(false);
+  const [payAfter, setPayAfter] = useState(true);
+  const [phone, setPhone] = useState("");
+  const reserving = google && payAfter;
   const [selfDob, setSelfDob] = useState("");
 
   // Once account + slot are settled we collect the pre-payment self-assessment
@@ -252,7 +258,7 @@ export function BookingStepTime({
     // Home visits read the Glasgow home-visit event type's availability.
     if (visit.visitType === "home") params.set("visit", "home");
 
-    fetch(`/api/cal/slots?${params}`)
+    fetch(`/api/${google ? "gcal" : "cal"}/slots?${params}`)
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
       .then((data: { slots: SlotMap }) => {
         if (cancelled) return;
@@ -278,7 +284,7 @@ export function BookingStepTime({
     return () => {
       cancelled = true;
     };
-  }, [service.id, visit.visitType, viewMonth, today, retryToken]);
+  }, [service.id, visit.visitType, viewMonth, today, retryToken, google]);
 
   // The API returns only free times. Deriving the physio's usual hours from the
   // whole month lets us show genuinely-busy times struck through, rather than
@@ -374,6 +380,11 @@ export function BookingStepTime({
 
     if (!consent) {
       setError("Please confirm your consent before booking.");
+      return;
+    }
+
+    if (reserving && phone.replace(/\D/g, "").length < 10) {
+      setError("Please add a phone number we can reach you on.");
       return;
     }
 
@@ -522,7 +533,8 @@ export function BookingStepTime({
       // onto the new `bookings` record, then deletes it. Guests (who just
       // signed up/in above) are left out here — the webhook already
       // defaults an unmatched booking to "self", which is correct for them.
-      if (signedIn && db) {
+      // The Google route records who it is for from the assessment instead.
+      if (signedIn && db && !google) {
         const isSelf = !bookingForId || bookingForId === user!.uid;
         try {
           await setDoc(doc(db, "pendingSelections", user!.uid), {
@@ -583,6 +595,57 @@ export function BookingStepTime({
     if (!checkoutInfo) return;
     setSubmitting(true);
     setError(null);
+    if (reserving) {
+      try {
+        const res = await fetch("/api/gcal/book", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            service: service.id,
+            start: selectedSlot,
+            name: checkoutInfo.name,
+            email: checkoutInfo.email,
+            phone,
+            visitType: visit.visitType,
+            ...(visit.visitType === "home"
+              ? { homeAddressLine: visit.homeAddressLine, homePostcode: visit.homePostcode }
+              : {}),
+            ...(assessmentFormId
+              ? {
+                  assessmentFormId,
+                  assessmentUid: checkoutInfo.assessmentUid,
+                  assessmentPersonId: checkoutInfo.assessmentPersonId,
+                }
+              : {}),
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          setError(typeof data?.error === "string" ? data.error : "We couldn't reserve that time. Please try again.");
+          setPhase("details");
+          if (res.status === 409) {
+            onSelectSlot(null);
+            setRetryToken((n) => n + 1);
+          }
+          return;
+        }
+        onConfirmed({
+          uid: data.uid,
+          start: selectedSlot!,
+          serviceId: service.id,
+          name: checkoutInfo.completedBy,
+          visitType: visit.visitType,
+          ...(visit.visitType === "home" ? { homePostcode: visit.homePostcode } : {}),
+          payAfter: true,
+        });
+      } catch {
+        setError("We couldn't reserve that time. Please try again.");
+        setPhase("details");
+      } finally {
+        setSubmitting(false);
+      }
+      return;
+    }
     try {
       trackGrowthEvent("checkout_started", {
         service_id: service.id,
@@ -916,6 +979,26 @@ export function BookingStepTime({
             </div>
           )}
 
+          {google ? (
+            <fieldset className="book-pay-choice">
+              <legend>When would you like to pay?</legend>
+              <label>
+                <input type="radio" name="pay-when" checked={payAfter} onChange={() => setPayAfter(true)} />
+                After my session (cash or secure link)
+              </label>
+              <label>
+                <input type="radio" name="pay-when" checked={!payAfter} onChange={() => setPayAfter(false)} />
+                Now, online
+              </label>
+              {payAfter ? (
+                <div className="book-field">
+                  <label htmlFor="book-phone">Phone number</label>
+                  <input id="book-phone" type="tel" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} />
+                </div>
+              ) : null}
+            </fieldset>
+          ) : null}
+
           <label className="book-consent">
             <input
               type="checkbox"
@@ -946,7 +1029,9 @@ export function BookingStepTime({
                 : undefined
             }
           >
-            {submitting ? "Starting payment…" : `Continue to payment · ${formatCheckoutPrice(checkoutAmountPence)}`}
+            {reserving
+              ? submitting ? "Reserving…" : "Reserve my time"
+              : submitting ? "Starting payment…" : `Continue to payment · ${formatCheckoutPrice(checkoutAmountPence)}`}
           </button>
         </div>
       </form>

@@ -6,6 +6,7 @@ import { sendReceiptEmail } from "@/lib/emails/receipt-email";
 import { FieldValue, getAdminDb } from "@/lib/firebase-admin";
 import { guestBookingOwnerFields } from "@/lib/guest-booking";
 import { makeInvoiceNumber } from "@/lib/invoice";
+import { createNativeBooking, googleBookingConfig } from "@/lib/native-booking";
 import { metadataToIntent } from "@/lib/payments";
 import { settlePackagePayment } from "@/lib/package-payment-webhook";
 import { verifyStripeSignature } from "@/lib/payments/stripe";
@@ -177,7 +178,24 @@ export async function POST(request: Request) {
       ? { visitType: "home" as const, homeVisitAddress: intent.homeVisitAddress }
       : null;
 
-  const booking = await createCalBooking({
+  const google = googleBookingConfig();
+  const booking = google
+    ? await createNativeBooking(
+        {
+          service: intent.service,
+          visitType: homeVisit ? "home" : "video",
+          startISO: intent.startISO,
+          name: intent.name,
+          email: intent.email,
+          homeVisitAddress: homeVisit?.homeVisitAddress,
+          prepaid: true,
+          assessmentUid: intent.assessmentUid,
+          assessmentPersonId: intent.assessmentPersonId,
+          assessmentFormId: intent.assessmentFormId,
+        },
+        google,
+      )
+    : await createCalBooking({
     service: intent.service,
     startISO: intent.startISO,
     name: intent.name,

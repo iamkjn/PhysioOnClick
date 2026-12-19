@@ -1,3 +1,4 @@
+import { cancelNativeBooking, isNativeBookingUid } from "@/lib/native-booking";
 import type { FunctionDeclaration } from "@google/generative-ai";
 import { SchemaType } from "@google/generative-ai";
 import type { Firestore } from "@/lib/firebase-admin";
@@ -107,6 +108,15 @@ export async function executeFunction(
 
     if (ownerCheck.empty) {
       return JSON.stringify({ error: "Booking not found or does not belong to this patient" });
+    }
+
+    if (isNativeBookingUid(calBookingUid)) {
+      try {
+        await cancelNativeBooking(calBookingUid);
+      } catch {
+        return JSON.stringify({ error: "Cancel failed" });
+      }
+      return JSON.stringify({ ok: true, cancelled: calBookingUid });
     }
 
     const calApiKey = process.env.CAL_API_KEY;

@@ -21,7 +21,7 @@ vi.mock("@/lib/firebase-admin", () => ({
   }),
 }));
 
-import { createNativeBooking, lockIds } from "@/lib/native-booking";
+import { createNativeBooking, isNativeBookingUid, lockIds } from "@/lib/native-booking";
 
 const config = { clientId: "a", clientSecret: "b", refreshToken: "c", calendarId: "primary" };
 const tomorrowPlus = new Date(Date.now() + 3 * 86_400_000).toISOString().slice(0, 10);
@@ -85,5 +85,18 @@ describe("createNativeBooking", () => {
     expect(await createNativeBooking(input, config)).toMatchObject({ ok: false, status: 502 });
     expect(calendar.deleteEvent).toHaveBeenCalledWith("evt1", config);
     expect(db.deleted).toHaveLength(2);
+  });
+});
+
+describe("payment state", () => {
+  it("marks nothing due later when Stripe already took the money", async () => {
+    await createNativeBooking({ ...input, prepaid: true, phone: undefined }, config);
+    expect(db.add.mock.calls[0][0]).not.toHaveProperty("paymentDue");
+    expect(db.add.mock.calls[0][0]).toMatchObject({ durationMinutes: 60, startISO: input.startISO });
+  });
+
+  it("only treats gcal_ ids as Google bookings", () => {
+    expect(isNativeBookingUid("gcal_abc")).toBe(true);
+    expect(isNativeBookingUid("abc123")).toBe(false);
   });
 });

@@ -54,7 +54,9 @@ export function BookingStepDone({ confirmation, titleRef }: Props) {
           You&rsquo;re booked in, {firstName}.
         </h1>
         <p className="book-done-text">
-          {isHomeVisit
+          {confirmation.payAfter
+            ? "Google has emailed you a calendar invite. Nothing to pay now."
+            : isHomeVisit
             ? "We\u2019ve emailed your confirmation. Your physiotherapist will come to you for your home visit at the booked time."
             : "We\u2019ve emailed your confirmation and a link to join the session."}{" "}
           You can reschedule free of charge up to 24 hours before.
@@ -89,7 +91,7 @@ export function BookingStepDone({ confirmation, titleRef }: Props) {
           </div>
           <div className="book-summary-row">
             {/* No checkout route exists, so this is what's owed — not what's been charged. */}
-            <span className="book-summary-label">Total</span>
+            <span className="book-summary-label">{confirmation.payAfter ? "To pay after your session" : "Total"}</span>
             <span className="book-summary-value">{formatPounds(sessionPricePence(confirmation.serviceId, confirmation.visitType, confirmation.homePostcode))}</span>
           </div>
         </div>
@@ -101,7 +103,9 @@ export function BookingStepDone({ confirmation, titleRef }: Props) {
               1
             </span>
             <span className="book-next-text">
-              Fill in your intake form. It takes about 2 minutes and helps {founder.name} prepare.
+              {confirmation.payAfter
+                ? `Your intake form is in. ${founder.name} reads it before your session.`
+                : `Fill in your intake form. It takes about 2 minutes and helps ${founder.name} prepare.`}
             </span>
           </li>
           <li className="book-next-item">

@@ -18787,3 +18787,9 @@ body:has(.cookie-consent) .quick-chat {
 /* Reassurance line under the main buttons (pay after, cash accepted). */
 .pay-your-way { margin: 0.5rem 0 0; font-size: 0.95rem; line-height: 1.5; max-width: 52ch; color: var(--muted); }
 .location-banner .pay-your-way, .simple-cta-band .pay-your-way { color: inherit; opacity: 0.9; margin-left: auto; margin-right: auto; text-align: center; }
+
+/* Google booking route: pay after or now */
+.book-pay-choice { border: 0; padding: 0; margin: 0 0 20px; display: grid; gap: 10px; }
+.book-pay-choice legend { font-weight: 600; margin-bottom: 10px; padding: 0; }
+.book-pay-choice > label { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+.book-pay-choice .book-field { max-width: 320px; margin-top: 6px; }

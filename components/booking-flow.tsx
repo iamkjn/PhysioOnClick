@@ -34,6 +34,8 @@ export type BookingConfirmation = {
   visitType?: VisitType;
   /** Home visits only: sets the price shown on the confirmation. Never stored or logged. */
   homePostcode?: string;
+  /** Reserved without payment (Google Calendar route). */
+  payAfter?: boolean;
 };
 
 function initials(name: string) {
@@ -89,7 +91,7 @@ export function formatSlotChip(iso: string) {
   return `${date} · ${time} · ${tzName} (UK)`;
 }
 
-export function BookingFlow() {
+export function BookingFlow({ google = false }: { google?: boolean }) {
   const services = useMemo(() => allBookServices(), []);
 
   const [step, setStep] = useState<1 | 2 | 3>(1);
@@ -529,6 +531,7 @@ export function BookingFlow() {
         />
       ) : (
         <BookingStepTime
+          google={google}
           service={service}
           focusAreas={focusAreas}
           visit={
