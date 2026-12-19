@@ -122,7 +122,7 @@ export function PatientLiveOverview() {
               ))}
             </div>
           ) : (
-            <p className="muted">No bookings yet. Once you book an appointment, it will show up here.</p>
+            <p className="muted">No bookings yet. Once you reserve an appointment, it will show up here.</p>
           )}
         </div>
 

@@ -365,7 +365,7 @@ export default async function HomePage() {
             Ask for a home visit
           </Link>
           <p>
-            <Link href="/book">Or book a time online</Link>
+            <Link href="/book">Or reserve your time online</Link>
           </p>
           <ContactOptions topic="general" source="home_cta_band" tone="band" lead="Have a question first? Message us." />
         </div>

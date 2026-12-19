@@ -497,7 +497,7 @@ export function BookingFlow({ google = false }: { google?: boolean }) {
         </div>
         <p className="book-rail-reassure">Free to reschedule up to 24 hours before your session.</p>
         <Link href="/how-online-physiotherapy-works" className="book-rail-reassure" style={{ textDecoration: "underline" }}>
-          What happens after I book?
+          What happens after I reserve?
         </Link>
       </aside>
 

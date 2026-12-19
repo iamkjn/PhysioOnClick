@@ -624,7 +624,7 @@ export const guides: Guide[] = [
         heading: "How we decide at triage",
         paragraphs: [
           "Before we treat anyone, we ask about your symptoms, your history and your goals, and check whether video care is suitable. In our service, if something suggests you need a different route, we tell you plainly and point you to your GP, urgent care or an in-person clinician instead of keeping you in an online plan that is not the right fit.",
-          "That approach matches CSP guidance that safe remote services need good triage and a way to refer people for in-person assessment when they need it. You can see our [assessment and pricing](/pricing) before you decide to book, and you can [book an appointment](/book) when you are ready."
+          "That approach matches CSP guidance that safe remote services need good triage and a way to refer people for in-person assessment when they need it. You can see our [assessment and pricing](/pricing) before you decide to book, and you can [reserve an appointment](/book) when you are ready."
         ]
       }
     ],
@@ -835,7 +835,7 @@ export const guides: Guide[] = [
         heading: "How to decide what to do next",
         paragraphs: [
           "If you think it might be an emergency, call 999 or go to A&E. If you are not sure, call 111 or speak to your GP. If your problem is not urgent but may need hands-on care, a home visit (Glasgow area) or an in-person physiotherapist near you is the right choice.",
-          "If it is a problem where exercise, advice and guided movement are the main treatment, video may well suit you. Read the evidence in our guide on [whether online physiotherapy works](/guides/does-online-physiotherapy-work), and [book an appointment](/book) if you want to go ahead."
+          "If it is a problem where exercise, advice and guided movement are the main treatment, video may well suit you. Read the evidence in our guide on [whether online physiotherapy works](/guides/does-online-physiotherapy-work), and [reserve an appointment](/book) if you want to go ahead."
         ]
       }
     ],
