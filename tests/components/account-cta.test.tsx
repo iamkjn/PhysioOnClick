@@ -9,6 +9,7 @@ vi.mock("@/components/auth-panel", () => ({
 }));
 
 import { AccountCta } from "@/components/exercise-library/account-cta";
+import { addToPlan } from "@/lib/exercise-plan-store";
 
 describe("AccountCta", () => {
   it("opens sign up or sign in from the matching button", async () => {
@@ -25,5 +26,21 @@ describe("AccountCta", () => {
     account.user = { uid: "u1" };
     render(<AccountCta about="x" />);
     expect(screen.getByRole("link", { name: "See my plan" })).toBeInTheDocument();
+  });
+
+  it("sends a signed-in visitor with nothing saved to the catalogue on the library page", () => {
+    account.user = { uid: "u1" };
+    localStorage.clear();
+    render(<AccountCta about="x" onLibrary />);
+    expect(screen.getByRole("link", { name: "Browse exercises" })).toHaveAttribute("href", "#exercise-browser");
+    expect(screen.queryByRole("link", { name: "See my plan" })).not.toBeInTheDocument();
+  });
+
+  it("drops the button on the library page once something is saved", () => {
+    account.user = { uid: "u1" };
+    addToPlan("sit-to-stand");
+    render(<AccountCta about="x" onLibrary />);
+    expect(screen.queryByRole("link", { name: /See my plan|Browse exercises/ })).not.toBeInTheDocument();
+    localStorage.clear();
   });
 });

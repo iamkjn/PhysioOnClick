@@ -159,7 +159,7 @@ export default function ExerciseLibraryIndexPage() {
 
       <section className="exlib-index-section" id="my-plan">
         <h2>Your saved exercises</h2>
-        <AccountCta about="my exercises" />
+        <AccountCta about="my exercises" onLibrary />
         <SavedPlanList
           hideWhenEmpty
           items={browserExercises.map((exercise) => ({
