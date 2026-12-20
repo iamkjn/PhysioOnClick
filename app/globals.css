@@ -18862,3 +18862,15 @@ body:has(.cookie-consent) .chat-trigger { bottom: calc(var(--contact-bar-h, 0px)
   .simple-page-hero.exlib-hub-hero > span:first-child,
   .simple-page-hero.exlib-hub-hero p + p { display: none; }
 }
+
+/* Signed in, the bell and "Sign out" make the header actions wider, so the ten
+   nav links ran into the logo. Tighter links up to 1500px; logo mark only up to 1100px. */
+@media (min-width: 961px) and (max-width: 1500px) {
+  .simple-nav-links { gap: 0; }
+  .simple-nav-links a { padding: 0.55rem 0.42rem; font-size: 0.86rem; }
+  .simple-nav-actions { gap: 0.4rem; }
+}
+@media (min-width: 961px) and (max-width: 1100px) {
+  .simple-brand > :not(.brand-mark) { display: none; }
+  .simple-nav-links a { padding: 0.55rem 0.26rem; font-size: 0.82rem; }
+}
