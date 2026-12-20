@@ -1,9 +1,10 @@
 "use client";
 
 import { collection, limit, onSnapshot, orderBy, query, where } from "firebase/firestore";
+import { ExerciseAccountStats } from "@/components/admin-growth-exercise-accounts";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { Activity, ArrowDownRight, BookmarkCheck, CalendarCheck2, Dumbbell, Flag, Globe2, MessageSquare, MousePointerClick, PhoneCall, Send } from "lucide-react";
+import { Activity, ArrowDownRight, CalendarCheck2, Dumbbell, Flag, Globe2, MessageSquare, MousePointerClick, PhoneCall, Send } from "lucide-react";
 
 import { db } from "@/lib/firebase";
 import { SkeletonStatGrid } from "@/components/skeleton";
@@ -395,12 +396,12 @@ export function AdminGrowthDashboard() {
           <strong>{stats.bookings}</strong>
           <small>Open confirmed records</small>
         </Link>
-        <Link className="admin-growth-stat admin-growth-stat-link" href={forDay("/admin/growth/saved-exercises")}>
-          <BookmarkCheck aria-hidden="true" />
-          <span>Saved exercises</span>
-          <strong>{stats.exerciseSaves}</strong>
-          <small>Open saved records</small>
-        </Link>
+        <ExerciseAccountStats
+          events={events}
+          phrase={phrase}
+          savedHref={forDay("/admin/growth/saved-exercises")}
+          accountsHref={forDay("/admin/growth/new-accounts")}
+        />
         <Link className="admin-growth-stat admin-growth-stat-link" href={forDay("/admin/growth/chat-leads")}>
           <MessageSquare aria-hidden="true" />
           <span>Chat leads</span>

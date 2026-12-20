@@ -89,6 +89,12 @@ const METRICS: Record<string, MetricConfig> = {
     events: ["exercise_plan_saved"],
     empty: "No saved exercise events have been tracked yet.",
   },
+  "new-accounts": {
+    title: "New accounts",
+    description: "Accounts created from the sign-in forms, with the page each person was on.",
+    events: ["account_created"],
+    empty: "No new accounts have been tracked yet.",
+  },
   "chat-leads": {
     title: "Chat leads",
     description: "Website assistant questions and chat booking intent events.",
