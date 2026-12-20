@@ -19,8 +19,12 @@ const rateLimitMap = new Map<string, number>();
 // Anything else (including protocol-relative URLs like //evil.com) falls back to "/patient".
 const ALLOWED_RETURN_PATHS = new Set<string>(["/book", "/patient", "/patient/assessment"]);
 
+const EXERCISE_PATH = /^\/exercises(\/[a-z0-9-]+){0,2}$/;
+
 function sanitizeReturnPath(value: unknown): string {
-  return typeof value === "string" && ALLOWED_RETURN_PATHS.has(value) ? value : "/patient";
+  return typeof value === "string" && (ALLOWED_RETURN_PATHS.has(value) || EXERCISE_PATH.test(value))
+    ? value
+    : "/patient";
 }
 
 export async function POST(request: Request) {

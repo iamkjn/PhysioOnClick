@@ -53,8 +53,10 @@ async function accountLacksPassword(idToken: string): Promise<boolean> {
 // inbox, so this is validated here too, not just server-side when the link is issued.
 const ALLOWED_RETURN_PATHS = new Set<string>(["/book", "/patient", "/patient/assessment"]);
 
+const EXERCISE_PATH = /^\/exercises(\/[a-z0-9-]+){0,2}$/;
+
 function sanitizeReturnPath(value: string | null): string {
-  return value && ALLOWED_RETURN_PATHS.has(value) ? value : "/patient";
+  return value && (ALLOWED_RETURN_PATHS.has(value) || EXERCISE_PATH.test(value)) ? value : "/patient";
 }
 
 /**

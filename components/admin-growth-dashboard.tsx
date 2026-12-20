@@ -132,6 +132,7 @@ const EXERCISE_CONVERSION: { event: string; label: string }[] = [
   { event: "library_view", label: "Exercise guide viewed" },
   { event: "exercise_click", label: "Exercise opened" },
   { event: "exercise_plan_saved", label: "Saved to plan" },
+  { event: "account_created", label: "New account created" },
   { event: "exercise_booking_intent", label: "Exercise-to-booking click" },
   { event: "saved_plan_booking_intent", label: "Saved-plan booking click" },
   { event: "quick_chat_shown", label: "Free-chat card shown" },

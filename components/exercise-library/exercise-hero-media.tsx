@@ -93,10 +93,11 @@ export function ExerciseHeroMedia({ slug, title, main, helpers, view, togglePlac
       type="button"
       className={below ? "exlib-hero-media__toggle exlib-hero-media__toggle--below" : "exlib-hero-media__toggle"}
       onClick={open ? hide : show}
+      aria-label={open ? undefined : LABELS[togglePlacement].show}
       onPointerEnter={open || failed ? undefined : warmOnHover}
       onFocus={open || failed ? undefined : warm}
     >
-      {open ? LABELS[togglePlacement].hide : LABELS[togglePlacement].show}
+      {open ? LABELS[togglePlacement].hide : "3D"}
     </button>
   ) : null;
 

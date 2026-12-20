@@ -1,4 +1,6 @@
-import { describe, it, expect, beforeEach } from "vitest";
+import { describe, it, expect, beforeEach , vi } from "vitest";
+// Signed in: saving is covered for signed-out visitors in exercise-account.test.tsx.
+vi.mock("@/lib/use-account-user", () => ({ useAccountUser: () => ({ uid: "u1" }) }));
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { AddToPlanButton } from "@/components/exercise-library/add-to-plan-button";

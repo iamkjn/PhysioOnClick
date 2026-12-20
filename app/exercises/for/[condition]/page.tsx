@@ -15,7 +15,8 @@ import { pricing } from "@/lib/site-data";
 import { breadcrumbs, conditionWebPage } from "@/lib/structured-data";
 import { ByLine } from "@/components/exercise-library/by-line";
 import { ConditionCard } from "@/components/exercise-library/condition-card";
-import { ConditionPdfForm } from "@/components/exercise-library/condition-pdf-form";
+import { AccountCta } from "@/components/exercise-library/account-cta";
+import { DownloadPlanButton } from "@/components/exercise-library/download-plan-button";
 import { ExerciseSafetyNote } from "@/components/exercise-library/exercise-safety-note";
 import { FaqAccordion } from "@/components/exercise-library/faq-accordion";
 import { StagedProgram } from "@/components/exercise-library/staged-program";
@@ -303,10 +304,8 @@ export default async function ConditionHubPage({
                 </Link>
               </p>
             ) : null}
-            <ConditionPdfForm
-              conditionSlug={condition.slug}
-              conditionName={condition.name}
-            />
+            <DownloadPlanButton conditionSlug={condition.slug} label="Download this plan to print" />
+            <AccountCta about={`${condition.name} (exercises)`} />
           </div>
         </aside>
       </div>

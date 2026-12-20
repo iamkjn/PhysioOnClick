@@ -18814,3 +18814,51 @@ body:has(.cookie-consent) .quick-chat {
   .admin-cal-day { min-height: 52px; }
   .admin-cal-chip, .admin-cal-more { font-size: 0; height: 6px; padding: 0; }
 }
+
+/* Account step for saving and printing exercise plans. */
+.exlib-account { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 1rem; background: rgb(16 35 58 / 0.55); }
+.exlib-account__box { width: min(100%, 30rem); max-height: 92vh; overflow-y: auto; background: #fffdf7; border-radius: 16px; padding: 1rem; display: grid; gap: 0.75rem; }
+.exlib-account__head { display: flex; gap: 0.75rem; align-items: flex-start; justify-content: space-between; }
+.exlib-account__head p { margin: 0; line-height: 1.5; }
+
+.exlib-account-cta { display: grid; gap: 0.5rem; margin-top: 1rem; padding: 1rem 1.25rem; border: 1px solid var(--line, #d9d4c7); border-left: 4px solid var(--primary, #0a77a8); border-radius: 14px; background: #fffdf7; }
+.exlib-account-cta p { margin: 0; line-height: 1.5; }
+.exlib-account-cta__title { font-size: 1.15rem; }
+.exlib-account-cta__actions { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.exlib-account-cta__visit { font-size: 0.92rem; }
+
+/* Library hub hero: text runs the full content width, not a narrow centred column. */
+.simple-page-hero.exlib-hub-hero {
+  text-align: left;
+  padding: 1.75rem max(0px, calc(50vw - var(--shell) / 2)) 1.5rem;
+}
+@media (max-width: 1240px) {
+  .simple-page-hero.exlib-hub-hero { padding-left: 1rem; padding-right: 1rem; }
+}
+.simple-page-hero.exlib-hub-hero p { max-width: none; margin-left: 0; margin-right: 0; }
+
+/* Cookie notice on phones: one slim strip docked on the contact bar, not a card. */
+.cookie-consent-short { display: none; }
+.cookie-consent { left: 0; right: 0; max-width: none; justify-content: center; flex-wrap: nowrap; padding: 6px 16px; border-width: 1px 0 0; border-radius: 0; bottom: 0; box-shadow: none; }
+.cookie-consent-text { flex: 0 1 auto; }
+.cookie-consent-actions { margin-left: 0; }
+.cookie-consent-btn { padding: 5px 12px; }
+body:has(.contact-bar) .cookie-consent { bottom: calc(var(--contact-bar-h) + env(safe-area-inset-bottom, 0px)); }
+body:has(.cookie-consent) .chat-trigger { bottom: calc(var(--contact-bar-h, 0px) + var(--cookie-consent-h, 46px) + 10px + env(safe-area-inset-bottom, 0px)); }
+@media (max-width: 640px) {
+  .cookie-consent { left: 0; right: 0; flex-wrap: nowrap; gap: 8px; padding: 6px 10px; border-width: 1px 0 0; border-radius: 0; bottom: 0; box-shadow: none; }
+  body:has(.contact-bar) .cookie-consent { bottom: calc(var(--contact-bar-h) + env(safe-area-inset-bottom, 0px)); }
+  .cookie-consent-long, .cookie-consent-extra { display: none; }
+  .cookie-consent-short { display: inline; }
+  .cookie-consent-text { flex: 1 1 auto; min-width: 0; font-size: 0.75rem; }
+  .cookie-consent-actions { width: auto; gap: 6px; }
+  .cookie-consent-btn { flex: 0 0 auto; padding: 6px 12px; font-size: 0.78rem; }
+  body:has(.cookie-consent) .chat-trigger { bottom: calc(var(--contact-bar-h, 0px) + var(--cookie-consent-h, 46px) + 10px + env(safe-area-inset-bottom, 0px)); }
+}
+
+/* Library hub on phones: heading and one line only, so the exercises show sooner. */
+@media (max-width: 640px) {
+  .simple-page-hero.exlib-hub-hero { padding-top: 1rem; padding-bottom: 1rem; }
+  .simple-page-hero.exlib-hub-hero > span:first-child,
+  .simple-page-hero.exlib-hub-hero p + p { display: none; }
+}

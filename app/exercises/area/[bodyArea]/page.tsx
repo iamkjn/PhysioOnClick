@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { UkServiceLinks } from "@/components/uk-service-links";
 import Link from "next/link";
+import { AccountCta } from "@/components/exercise-library/account-cta";
 import { notFound } from "next/navigation";
 
 import {
@@ -142,6 +143,8 @@ export default async function ExerciseAreaPage({
           </p>
         ) : null}
       </section>
+
+      <AccountCta about={`${area.label} exercises`} />
 
       <section className="exlib-index-section">
         <div className="section-heading">

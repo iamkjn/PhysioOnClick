@@ -23,7 +23,7 @@ import {
 } from "@/components/exercise-library/exercise-browser";
 import { ExerciseCard } from "@/components/exercise-library/exercise-card";
 import { ExerciseSafetyNote } from "@/components/exercise-library/exercise-safety-note";
-import { QuickChatCard } from "@/components/exercise-library/quick-chat-card";
+import { AccountCta } from "@/components/exercise-library/account-cta";
 import { SavedPlanList } from "@/components/exercise-library/saved-plan-list";
 import { TrackedBookLink } from "@/components/tracked-book-link";
 import { TrackView } from "@/components/track-view";
@@ -121,7 +121,6 @@ export default function ExerciseLibraryIndexPage() {
 
   return (
     <div className="site-shell">
-      <QuickChatCard />
       <TrackView event="library_hub_view" slug="exercises" />
       <script
         type="application/ld+json"
@@ -135,19 +134,7 @@ export default function ExerciseLibraryIndexPage() {
         }}
       />
 
-      <nav aria-label="Breadcrumb">
-        <Link href="/">Home</Link>
-        <span className="muted" aria-hidden="true">
-          {" "}
-          /{" "}
-        </span>
-        <span className="muted" aria-current="page">
-          Exercise library
-        </span>
-      </nav>
-
-      <section className="simple-page-hero">
-        <span className="eyebrow">Exercise library</span>
+      <section className="simple-page-hero exlib-hub-hero">
         <h1>Exercise library</h1>
         <p>
           Clear, step-by-step physiotherapy exercises and staged recovery
@@ -170,6 +157,20 @@ export default function ExerciseLibraryIndexPage() {
         </p>
       </section>
 
+      <section className="exlib-index-section" id="my-plan">
+        <h2>Your saved exercises</h2>
+        <AccountCta about="my exercises" />
+        <SavedPlanList
+          hideWhenEmpty
+          items={browserExercises.map((exercise) => ({
+            slug: exercise.slug,
+            title: exercise.title,
+            bodyPart: exercise.bodyPart,
+            stage: exercise.stage,
+          }))}
+        />
+      </section>
+
       <section className="exlib-index-section">
         <ExerciseBrowser
           exercises={browserExercises}
@@ -179,23 +180,6 @@ export default function ExerciseLibraryIndexPage() {
       </section>
 
       <BodyMap />
-
-      <section className="exlib-index-section" id="my-plan">
-        <h2>Your saved exercises</h2>
-        <p className="muted">
-          Exercises you save while browsing show up here. This list lives in
-          this browser - sign in and book to turn it into a plan your
-          physiotherapist can see.
-        </p>
-        <SavedPlanList
-          items={browserExercises.map((exercise) => ({
-            slug: exercise.slug,
-            title: exercise.title,
-            bodyPart: exercise.bodyPart,
-            stage: exercise.stage,
-          }))}
-        />
-      </section>
 
       <section className="exlib-index-section">
         <div className="section-heading">

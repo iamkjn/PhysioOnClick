@@ -11,6 +11,8 @@ import {
   onPlanChange,
   removeFromPlan,
 } from "@/lib/exercise-plan-store";
+import { AccountPrompt } from "@/components/exercise-library/account-prompt";
+import { useAccountUser } from "@/lib/use-account-user";
 import { trackLibraryEvent } from "@/lib/analytics";
 import { trackGrowthEvent } from "@/lib/growth-tracking";
 
@@ -22,6 +24,8 @@ export function AddToPlanButton({
   exerciseTitle: string;
 }) {
   const [inPlan, setInPlan] = useState(false);
+  const [wanted, setWanted] = useState(false);
+  const user = useAccountUser();
 
   useEffect(() => {
     setInPlan(getPlan().includes(exerciseSlug));
@@ -33,6 +37,13 @@ export function AddToPlanButton({
       setInPlan(removeFromPlan(exerciseSlug).includes(exerciseSlug));
       return;
     }
+    setWanted(true);
+  }
+
+  // Saving needs an account: the click waits here until the visitor has one.
+  useEffect(() => {
+    if (!wanted || !user) return;
+    setWanted(false);
     const nextPlan = addToPlan(exerciseSlug);
     setInPlan(nextPlan.includes(exerciseSlug));
     trackLibraryEvent("library_add_to_plan", exerciseSlug);
@@ -42,9 +53,10 @@ export function AddToPlanButton({
       exercise_title: exerciseTitle,
       saved_count: nextPlan.length,
     });
-  }
+  }, [wanted, user, exerciseSlug, exerciseTitle]);
 
   return (
+    <>
     <button
       type="button"
       className="exlib-add-btn"
@@ -58,5 +70,9 @@ export function AddToPlanButton({
       {inPlan ? "In your plan" : "Add to my plan"}
       <span className="sr-only">: {exerciseTitle}</span>
     </button>
+    {wanted && user === null ? (
+      <AccountPrompt reason="Create an account to save exercises." onClose={() => setWanted(false)} />
+    ) : null}
+    </>
   );
 }

@@ -15,15 +15,31 @@ import {
 
 import { auth, firebaseEnabled } from "@/lib/firebase";
 import { track } from "@/lib/analytics";
+import { trackGrowthEvent } from "@/lib/growth-tracking";
 import { ensureAppUserRecord, ensurePatientRecord } from "@/lib/patient-account";
 import { requestEmailVerification } from "@/lib/email-verification";
 import { LIMITS, validateDob, validateEmail, validateName } from "@/lib/validation";
 import { formatPersonName } from "@/lib/name-format";
 import { PasswordInput } from "@/components/password-input";
 
-export function AuthPanel({ role, redirectTo = "/patient" }: { role: "patient" | "admin"; redirectTo?: string | null }) {
+// A Google sign-in creates the account on first use; both times then match.
+function trackNewGoogleAccount(user: { metadata?: { creationTime?: string; lastSignInTime?: string } }) {
+  const made = user.metadata?.creationTime;
+  if (made && made === user.metadata?.lastSignInTime) trackGrowthEvent("account_created", { method: "google" });
+}
+
+export function AuthPanel({
+  role,
+  redirectTo = "/patient",
+  startWithSignup = false,
+}: {
+  role: "patient" | "admin";
+  redirectTo?: string | null;
+  /** Exercise library: most visitors there have no account yet. */
+  startWithSignup?: boolean;
+}) {
   const router = useRouter();
-  const [mode, setMode] = useState<"signin" | "signup" | "magic-link">("signin");
+  const [mode, setMode] = useState<"signin" | "signup" | "magic-link">(startWithSignup ? "signup" : "signin");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [message, setMessage] = useState(
     firebaseEnabled ? "Use Firebase Authentication to sign in securely." : "Firebase Authentication is not configured yet."
@@ -73,6 +89,7 @@ export function AuthPanel({ role, redirectTo = "/patient" }: { role: "patient" |
     getRedirectResult(auth)
       .then(async (result) => {
         if (!result) return;
+        trackNewGoogleAccount(result.user);
         await ensurePatientRecord(result.user);
         completePatientSignIn("Google sign-in successful.");
       })
@@ -155,6 +172,7 @@ export function AuthPanel({ role, redirectTo = "/patient" }: { role: "patient" |
         // carer access needs a verified email (lib/email-verification.ts).
         runAfterSignIn(requestEmailVerification(credential.user), "requestEmailVerification");
         track("sign_up", { method: "password" });
+        trackGrowthEvent("account_created", { method: "password" });
         completePatientSignIn("Patient account created. We've emailed you a link to confirm your address.");
         return;
       }
@@ -224,6 +242,7 @@ export function AuthPanel({ role, redirectTo = "/patient" }: { role: "patient" |
       const provider = new GoogleAuthProvider();
       provider.setCustomParameters({ prompt: "select_account" });
       const credential = await signInWithPopup(auth, provider);
+      trackNewGoogleAccount(credential.user);
       runAfterSignIn(ensurePatientRecord(credential.user), "ensurePatientRecord");
       track("login", { method: "google", role: "patient" });
       completePatientSignIn("Google sign-in successful.");
@@ -244,7 +263,7 @@ export function AuthPanel({ role, redirectTo = "/patient" }: { role: "patient" |
   return (
     <div className="panel auth-panel">
       <div className="auth-panel-header">
-        <span className="auth-panel-eyebrow">{role === "admin" ? "Secure admin access" : "Patient access"}</span>
+        <span className="auth-panel-eyebrow">{role === "admin" ? "Secure admin access" : startWithSignup ? "Free account" : "Patient access"}</span>
         <h3>
           {role === "admin"
             ? "Admin login"
@@ -259,6 +278,8 @@ export function AuthPanel({ role, redirectTo = "/patient" }: { role: "patient" |
             ? "Use your secure admin credentials to access bookings, enquiries and patient operations."
             : mode === "magic-link"
             ? "Enter your booking email and we will send you a sign-in link. No password needed."
+            : startWithSignup
+            ? "Your saved exercises stay on your account, ready on any device."
             : "Use the same email you want to use for bookings, rehab updates and secure uploads."}
         </p>
       </div>
@@ -321,7 +342,7 @@ export function AuthPanel({ role, redirectTo = "/patient" }: { role: "patient" |
             disabled={isSubmitting}
             style={{ opacity: isSubmitting ? 0.7 : 1, cursor: isSubmitting ? "not-allowed" : "pointer" }}
           >
-            {isSubmitting ? "Please wait…" : isSignup ? "Create patient account" : "Continue"}
+            {isSubmitting ? "Please wait…" : isSignup ? (startWithSignup ? "Create free account" : "Create patient account") : "Continue"}
           </button>
         </form>
       )}

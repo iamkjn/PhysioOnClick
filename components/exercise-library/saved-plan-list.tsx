@@ -10,6 +10,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 
 import { getPlan, onPlanChange, removeFromPlan } from "@/lib/exercise-plan-store";
+import { DownloadPlanButton } from "@/components/exercise-library/download-plan-button";
 import { TrackedBookLink } from "@/components/tracked-book-link";
 
 type SavedExerciseSummary = {
@@ -21,8 +22,10 @@ type SavedExerciseSummary = {
 
 export function SavedPlanList({
   items,
+  hideWhenEmpty = false,
 }: {
   items: SavedExerciseSummary[];
+  hideWhenEmpty?: boolean;
 }) {
   const [slugs, setSlugs] = useState<string[]>([]);
 
@@ -37,6 +40,7 @@ export function SavedPlanList({
     .filter((item): item is SavedExerciseSummary => Boolean(item));
 
   if (saved.length === 0) {
+    if (hideWhenEmpty) return null;
     return (
       <div className="exlib-saved exlib-saved--empty">
         <div className="exlib-saved__empty-icon" aria-hidden="true">+</div>
@@ -80,6 +84,7 @@ export function SavedPlanList({
           Review with a physio
         </TrackedBookLink>
       </div>
+      <DownloadPlanButton slugs={saved.map((item) => item.slug)} label="Download my plan to print" />
       <ul className="exlib-saved__list">
         {saved.map((item, index) => (
           <li key={item.slug} className="exlib-saved__item">

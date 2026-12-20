@@ -202,12 +202,10 @@ describe("app/exercises/for/[condition] page", () => {
     expect(container).toHaveTextContent(`starting from £${from}`);
   });
 
-  it("renders a ConditionPdfForm with an email field and a honeypot", async () => {
-    const { container } = await renderPage(SLUG);
-    expect(container.querySelector('input[type="email"]')).not.toBeNull();
-    const honeypot = container.querySelector('input[name="website"]');
-    expect(honeypot).not.toBeNull();
-    expect(honeypot).toHaveAttribute("tabindex", "-1");
+  it("offers the plan as a printable PDF behind an account, not an email form", async () => {
+    const { getByRole } = await renderPage(SLUG);
+    expect(getByRole("button", { name: /download this plan to print/i })).toBeInTheDocument();
+    expect(document.querySelector('input[name="website"]')).toBeNull();
   });
 
   it("links to every related condition hub and to the service page", async () => {

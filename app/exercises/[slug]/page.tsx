@@ -23,12 +23,13 @@ import { initialAssessmentPrice } from "@/lib/site-data";
 import { homeVisitPrices } from "@/lib/home-visit-pricing";
 import { visitRequestHrefAbout } from "@/lib/visit-request";
 import { breadcrumbs, exerciseWebPage } from "@/lib/structured-data";
+import { DownloadPlanButton } from "@/components/exercise-library/download-plan-button";
+import { AccountCta } from "@/components/exercise-library/account-cta";
 import { AddToPlanButton } from "@/components/exercise-library/add-to-plan-button";
 import { ByLine } from "@/components/exercise-library/by-line";
 import { ExerciseCard } from "@/components/exercise-library/exercise-card";
 import { ExerciseSafetyNote } from "@/components/exercise-library/exercise-safety-note";
 import { HomeHelpPrompt } from "@/components/exercise-library/home-help-prompt";
-import { QuickChatCard } from "@/components/exercise-library/quick-chat-card";
 import { ReferenceOnlyNote } from "@/components/exercise-library/reference-only-label";
 import { EmbedExerciseButton } from "@/components/exercise-library/embed-exercise-button";
 import { ExerciseAnatomySection } from "@/components/exercise-library/exercise-anatomy-section";
@@ -175,7 +176,6 @@ export default async function ExerciseDetailPage({
   return (
     <div className="site-shell">
       <TrackView event="library_exercise_view" slug={exercise.slug} />
-      <QuickChatCard key={exercise.slug} exerciseTitle={exercise.title} />
       {/* Google retired HowTo and FAQPage rich results, so the step list rides
           along inside MedicalWebPage and is rendered as plain semantic HTML
           below. The practitioner node is shared sitewide by @id. */}
@@ -247,6 +247,40 @@ export default async function ExerciseDetailPage({
           {exercise.aka?.length ? (
             <p className="muted">Also known as {exercise.aka.join(", ")}.</p>
           ) : null}
+          <div className="exlib-detail-hero__actions">
+            <TrackedBookLink
+              className="button primary"
+              href={bookingHref}
+              serviceSlug="initial-assessment"
+              source="exercise-page"
+              event="library_cta_click"
+              params={{ slug: exercise.slug }}
+              growthEvent="exercise_booking_intent"
+              growthParams={{
+                exercise_slug: exercise.slug,
+                exercise_title: exercise.title,
+                body_part: exercise.bodyPart,
+                stage: exercise.stage,
+                booking_context: "exercise_detail_primary",
+              }}
+            >
+              Check if this is right for me
+            </TrackedBookLink>
+            <AddToPlanButton
+              exerciseSlug={exercise.slug}
+              exerciseTitle={exercise.title}
+            />
+            <DownloadPlanButton slugs={[exercise.slug]} />
+            {EMBEDS_ENABLED ? (
+              <EmbedExerciseButton
+                slug={exercise.slug}
+                title={exercise.title}
+                snippet={buildEmbedSnippet(exercise)}
+                previewSrc={embedPath(exercise.slug)}
+              />
+            ) : null}
+          </div>
+          <AccountCta about={`${exercise.title} (exercise)`} />
           {/* Quick answer: the what / how much / what for that a searcher wants,
               in the first lines under the H1 so it can be lifted as a
               snippet. Built only from reviewed catalogue fields. */}
@@ -327,39 +361,6 @@ export default async function ExerciseDetailPage({
               your condition or stage.
             </p>
           ) : null}
-
-          <div className="exlib-detail-hero__actions">
-            <TrackedBookLink
-              className="button primary"
-              href={bookingHref}
-              serviceSlug="initial-assessment"
-              source="exercise-page"
-              event="library_cta_click"
-              params={{ slug: exercise.slug }}
-              growthEvent="exercise_booking_intent"
-              growthParams={{
-                exercise_slug: exercise.slug,
-                exercise_title: exercise.title,
-                body_part: exercise.bodyPart,
-                stage: exercise.stage,
-                booking_context: "exercise_detail_primary",
-              }}
-            >
-              Check if this is right for me
-            </TrackedBookLink>
-            <AddToPlanButton
-              exerciseSlug={exercise.slug}
-              exerciseTitle={exercise.title}
-            />
-            {EMBEDS_ENABLED ? (
-              <EmbedExerciseButton
-                slug={exercise.slug}
-                title={exercise.title}
-                snippet={buildEmbedSnippet(exercise)}
-                previewSrc={embedPath(exercise.slug)}
-              />
-            ) : null}
-          </div>
         </div>
       </section>
 

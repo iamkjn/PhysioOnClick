@@ -73,15 +73,16 @@ export function CookieConsent() {
   return (
     <div ref={bannerRef} className="cookie-consent" role="dialog" aria-live="polite" aria-label="Cookie consent">
       <p className="cookie-consent-text">
-        We keep visit statistics, plus Google cookies if you accept.{" "}
+        <span className="cookie-consent-long">We keep visit statistics, plus Google cookies if you accept. </span>
+        <span className="cookie-consent-short">Cookies for visit stats. </span>
         <Link href="/privacy-policy">Privacy</Link>
       </p>
       <div className="cookie-consent-actions">
-        <button type="button" className="cookie-consent-btn secondary" onClick={() => choose(false)}>
-          Reject analytics
+        <button type="button" className="cookie-consent-btn secondary" aria-label="Reject analytics" onClick={() => choose(false)}>
+          Reject<span className="cookie-consent-extra"> analytics</span>
         </button>
-        <button type="button" className="cookie-consent-btn primary" onClick={() => choose(true)}>
-          Accept all
+        <button type="button" className="cookie-consent-btn primary" aria-label="Accept all" onClick={() => choose(true)}>
+          Accept<span className="cookie-consent-extra"> all</span>
         </button>
       </div>
     </div>
