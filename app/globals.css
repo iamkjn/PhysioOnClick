@@ -18874,3 +18874,7 @@ body:has(.cookie-consent) .chat-trigger { bottom: calc(var(--contact-bar-h, 0px)
   .simple-brand > :not(.brand-mark) { display: none; }
   .simple-nav-links a { padding: 0.55rem 0.26rem; font-size: 0.82rem; }
 }
+
+.exlib-signup-nudge { margin: 0.75rem 0 0; font-size: 0.95rem; line-height: 1.5; }
+.exlib-signup-nudge__btn { background: none; border: 0; padding: 0; font: inherit; font-weight: 600; color: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.exlib-signup-nudge__btn:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }

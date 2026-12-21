@@ -41,7 +41,10 @@ export type GrowthEventName =
   | "quick_chat_closed"
   | "home_postcode_checked"
   | "visit_request_step"
-  | "account_created";
+  | "account_created"
+  | "account_prompt_shown"
+  | "account_prompt_closed"
+  | "account_nudge_click";
 
 export type GrowthEventParams = Record<string, string | number | boolean | null | undefined>;
 
