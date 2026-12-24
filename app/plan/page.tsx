@@ -66,7 +66,7 @@ export default function PlanPage() {
               source="fridge_magnet_new"
               event="book_now_click"
             >
-              Ask for a home visit
+              Reserve your visit
             </TrackedBookLink>
             <Link className="button secondary" href="/physiotherapy-home-visits-glasgow" prefetch>
               About home visits

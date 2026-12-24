@@ -19,7 +19,8 @@ describe("pricing page home visits", () => {
     for (const id of ["initial-assessment", "follow-up"] as const) {
       expect(list.getByText(`starting from ${formatPounds(homeVisitPricePence(id))}*`)).toBeInTheDocument();
     }
-    expect(screen.getByRole("link", { name: /Ask for a home visit/ })).toHaveAttribute("href", "/book?visit=home");
+    const homeLinks = screen.getAllByRole("link", { name: /Reserve your visit/ }).filter((a) => a.getAttribute("href") === "/book?visit=home");
+    expect(homeLinks).toHaveLength(1);
   });
 
   it("shows no travel fee and no video-plus-fee breakdown", async () => {
@@ -53,7 +54,7 @@ describe("pricing page home visits", () => {
 
   it("tracks the home-visit book link like the page's other book CTAs", () => {
     render(<PricingPage />);
-    fireEvent.click(screen.getByRole("link", { name: /Ask for a home visit/ }));
+    fireEvent.click(screen.getAllByRole("link", { name: /Reserve your visit/ }).find((a) => a.getAttribute("href") === "/book?visit=home") as HTMLElement);
     expect(tracked.trackGrowthEvent).toHaveBeenCalledWith("book_now_click", expect.objectContaining({ source: "pricing_page_home_visit" }));
     expect(tracked.track).toHaveBeenCalledWith("book_now_click", expect.objectContaining({ source: "pricing_page_home_visit" }));
   });

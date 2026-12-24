@@ -89,7 +89,7 @@ export default function PricingPage() {
               source="pricing_page_home_visit"
               event="book_now_click"
             >
-              Ask for a home visit
+              Reserve your visit
             </TrackedBookLink>
           </div>
         </div>
