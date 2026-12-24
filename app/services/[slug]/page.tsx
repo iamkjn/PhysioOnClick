@@ -203,7 +203,7 @@ export default async function ServiceDetailPage({
                   serviceSlug={service.slug}
                   source="service_detail_page"
                 >
-                  Reserve your time
+                  Reserve your visit
                   <span className="sr-only"> for {service.title}</span>
                 </TrackedBookLink>
                 <p className="muted">Video assessment <NoSnippet>{formatCurrency(initialAssessmentPrice)}</NoSnippet></p>
@@ -349,7 +349,7 @@ export default async function ServiceDetailPage({
             extraEvent="book_now_click"
             extraSource="service_detail"
           >
-            Reserve your time
+            Reserve your visit
           </TrackedBookLink>
         </div>
       </section>
