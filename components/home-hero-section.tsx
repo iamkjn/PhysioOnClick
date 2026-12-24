@@ -119,6 +119,17 @@ export function HomeHeroSection({
             Physiotherapy at home
             <span> in Glasgow</span>
           </h1>
+          <p className="home-hero-physio">
+            <Image
+              src="/images/shivaliba-zala-thumbnail.webp"
+              alt=""
+              width={44}
+              height={44}
+            />
+            <span>
+              Every visit is with <strong>{founderName}</strong>, HCPC registered physiotherapist
+            </span>
+          </p>
           <div className="button-row">
             <Link
               className="button primary"

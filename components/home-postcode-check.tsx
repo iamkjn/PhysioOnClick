@@ -16,6 +16,11 @@ export function HomePostcodeCheck() {
   const [postcode, setPostcode] = useState("");
   const normalised = normalisePostcode(postcode.trim());
   const complete = FULL_POSTCODE.test(normalised);
+  // Answer as soon as the district is typed ("G31 "), not only after the full
+  // postcode, so the visitor gets "yes, from £X" while still typing.
+  const district = complete ? outwardCode(normalised) : (/^([A-Z]{1,2}\d[A-Z\d]?)\s/.exec(postcode.trim().toUpperCase())?.[1] ?? "");
+  const known = district !== "";
+  const covered = known && isCoveredPostcode(`${district} 0AA`);
 
   function submit(event: React.FormEvent) {
     event.preventDefault();
@@ -52,12 +57,12 @@ export function HomePostcodeCheck() {
             </button>
           </div>
         </form>
-        <p role="status" className={complete && isCoveredPostcode(normalised) ? "visit-coverage is-covered" : "visit-coverage"}>
-          {!complete
+        <p role="status" className={covered ? "visit-coverage is-covered" : "visit-coverage"}>
+          {!known
             ? "No payment to send a request."
-            : isCoveredPostcode(normalised)
-              ? `Yes, we visit ${outwardCode(normalised)}. First visit ${formatPounds(sessionPricePence("initial-assessment", "home", normalised))}.`
-              : `Ask us about ${outwardCode(normalised)} and we'll talk through the options.`}
+            : covered
+              ? `Yes, we visit ${district}. First visit ${formatPounds(sessionPricePence("initial-assessment", "home", `${district} 0AA`))}.`
+              : `Ask us about ${district} and we'll talk through the options.`}
         </p>
         <p className="visit-request-small">
           Rather talk? Call <a href={PRACTICE_PHONE_HREF}>{PRACTICE_PHONE}</a>.

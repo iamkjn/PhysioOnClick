@@ -96,6 +96,10 @@ export default async function HomePage() {
         </section>
       </Reveal>
 
+      {/* Moved up (Dec 2026 competitor review): the postcode check is the visitor's
+          first qualifying question, so it sits straight under the hero. */}
+      <HomePostcodeCheck />
+
       {/* The two things worth telling a friend about: visits outside working
           hours, and teaching the family who help at home. They reinforce each
           other: an evening or weekend visit is when that family can be there. */}
@@ -131,8 +135,6 @@ export default async function HomePage() {
           </Reveal>
         </div>
       </section>
-
-      <HomePostcodeCheck />
 
       {/* What happens after "Request a home visit": the unknowns that stop a
           nervous first-timer (is it a commitment? who comes? when do I pay?). */}
