@@ -361,13 +361,13 @@ export default async function HomePage() {
       <section className="simple-cta-band" id="book">
         <div className="site-shell simple-cta-inner">
           <span className="eyebrow">Ready when you are</span>
-          <h2>Request your first home visit</h2>
+          <h2>Reserve your first home visit</h2>
           <p>A home visit in Glasgow any day from 9am to 9pm, or a video appointment anywhere in the UK.</p>
           <Link className="button secondary cta-white" href="/book?visit=home">
             Reserve your visit
           </Link>
           <p>
-            <Link href="/book">Or reserve your time online</Link>
+            <Link href="/book">Or book a video appointment</Link>
           </p>
           <ContactOptions topic="general" source="home_cta_band" tone="band" lead="Have a question first? Message us." />
         </div>
