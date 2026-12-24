@@ -61,8 +61,8 @@ export function SpecialtyLanding({ page }: { page: SpecialtyPage }) {
           </p>
           <ContactOptions topic="condition" source={`${source}_page`} lead="Not sure it is right for you? Ask us first, with no obligation to book." />
           <div className="button-row">
-            <TrackedBookLink className="button primary" href={VISIT_REQUEST_PATH} source={`${source}_page`} event="book_now_click">
-              Ask for a home visit
+            <TrackedBookLink className="button primary" href="/book?visit=home" source={`${source}_page`} event="book_now_click">
+              Reserve your visit
             </TrackedBookLink>
           </div>
         </div>
@@ -142,7 +142,7 @@ export function SpecialtyLanding({ page }: { page: SpecialtyPage }) {
             <h2>Request a physiotherapy home visit</h2>
             <p>Tell us what is going on and when suits you. A booking request needs no upfront payment.</p>
             <div className="button-row" style={{ justifyContent: "center" }}>
-              <Link className="button secondary cta-white" href={VISIT_REQUEST_PATH}>Ask for a home visit</Link>
+              <Link className="button secondary cta-white" href="/book?visit=home">Reserve your visit</Link>
             </div>
           </div>
         </section>

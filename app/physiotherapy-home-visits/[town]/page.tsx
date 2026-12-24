@@ -130,8 +130,8 @@ export default async function HomeVisitTownPage({
             lead={`Not sure a home visit in ${town.name} is right for you? Ask us first, with no obligation to book.`}
           />
           <div className="button-row">
-            <TrackedBookLink className="button primary" href={VISIT_REQUEST_PATH} source={source} event="book_now_click">
-              Ask for a home visit
+            <TrackedBookLink className="button primary" href="/book?visit=home" source={source} event="book_now_click">
+              Reserve your visit
             </TrackedBookLink>
           </div>
             <p className="pay-your-way">{PAYMENT_REASSURANCE}</p>
@@ -190,8 +190,8 @@ export default async function HomeVisitTownPage({
                 ))}
               </ul>
               <div className="button-row">
-                <TrackedBookLink className="button primary" href={VISIT_REQUEST_PATH} source={`${source}_steps`} event="book_now_click">
-                  Ask for a home visit
+                <TrackedBookLink className="button primary" href="/book?visit=home" source={`${source}_steps`} event="book_now_click">
+                  Reserve your visit
                 </TrackedBookLink>
               </div>
             </aside>
@@ -315,8 +315,8 @@ export default async function HomeVisitTownPage({
             <h2>Ask for a home visit in {town.name}</h2>
             <p>Leave your name and number and we&rsquo;ll call you to arrange a time.</p>
             <div className="button-row" style={{ justifyContent: "center" }}>
-              <Link className="button secondary cta-white" href={VISIT_REQUEST_PATH}>
-                Ask for a home visit
+              <Link className="button secondary cta-white" href="/book?visit=home">
+                Reserve your visit
               </Link>
             </div>
             <p className="pay-your-way">{PAYMENT_REASSURANCE}</p>

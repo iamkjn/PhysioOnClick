@@ -147,11 +147,11 @@ export default function ManualTherapyGlasgowPage() {
           <div className="button-row">
             <TrackedBookLink
               className="button primary"
-              href={VISIT_REQUEST_PATH}
+              href="/book?visit=home"
               source="manual_therapy_page"
               event="book_now_click"
             >
-              Ask for a home visit
+              Reserve your visit
             </TrackedBookLink>
           </div>
         </div>
@@ -247,8 +247,8 @@ export default function ManualTherapyGlasgowPage() {
               call you.
             </p>
             <div className="button-row" style={{ justifyContent: "center" }}>
-              <Link className="button secondary cta-white" href={VISIT_REQUEST_PATH}>
-                Ask for a home visit
+              <Link className="button secondary cta-white" href="/book?visit=home">
+                Reserve your visit
               </Link>
             </div>
           </div>

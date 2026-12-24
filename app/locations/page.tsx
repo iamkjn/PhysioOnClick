@@ -77,8 +77,8 @@ export default function LocationsPage() {
             <h2>Ask for a physiotherapy home visit</h2>
             <p>Leave your name and number and we&rsquo;ll call you to arrange a time.</p>
             <div className="button-row" style={{ justifyContent: "center" }}>
-              <Link className="button secondary cta-white" href={VISIT_REQUEST_PATH}>
-                Ask for a home visit
+              <Link className="button secondary cta-white" href="/book?visit=home">
+                Reserve your visit
               </Link>
             </div>
           </div>

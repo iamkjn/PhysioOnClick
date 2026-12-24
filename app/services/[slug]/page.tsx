@@ -247,11 +247,11 @@ export default async function ServiceDetailPage({
           <div className="service-local-actions">
             <TrackedBookLink
               className="button primary"
-              href={VISIT_REQUEST_PATH}
+              href="/book?visit=home"
               serviceSlug={service.slug}
               source="service_detail_glasgow_home_visits"
             >
-              Ask for a home visit
+              Reserve your visit
             </TrackedBookLink>
             <Link className="inline-link" href="/physiotherapy-home-visits-glasgow">
               How home visits in Glasgow work

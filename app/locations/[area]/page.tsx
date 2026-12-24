@@ -166,8 +166,8 @@ export default async function LocationAreaPage({ params }: { params: Promise<{ a
           <h1>Physiotherapy home visits in {area.name}</h1>
           <p>{area.intro}</p>
           <div className="button-row">
-            <TrackedBookLink className="button secondary cta-white" href={VISIT_REQUEST_PATH} source={source} event="book_now_click">
-              Ask for a home visit
+            <TrackedBookLink className="button secondary cta-white" href="/book?visit=home" source={source} event="book_now_click">
+              Reserve your visit
             </TrackedBookLink>
           </div>
             <p className="pay-your-way">{PAYMENT_REASSURANCE}</p>
