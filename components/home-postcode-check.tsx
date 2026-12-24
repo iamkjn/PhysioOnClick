@@ -18,7 +18,7 @@ export function HomePostcodeCheck() {
   const complete = FULL_POSTCODE.test(normalised);
   // Answer as soon as the district is typed ("G31 "), not only after the full
   // postcode, so the visitor gets "yes, from £X" while still typing.
-  const district = complete ? outwardCode(normalised) : (/^([A-Z]{1,2}\d[A-Z\d]?)\s/.exec(postcode.trim().toUpperCase())?.[1] ?? "");
+  const district = complete ? outwardCode(normalised) : (/^([A-Z]{1,2}\d[A-Z\d]?)\s/.exec(postcode.trimStart().toUpperCase())?.[1] ?? "");
   const known = district !== "";
   const covered = known && isCoveredPostcode(`${district} 0AA`);
 
