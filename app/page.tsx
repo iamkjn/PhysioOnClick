@@ -107,7 +107,7 @@ export default async function HomePage() {
         <Reveal direction="up">
           <div className="site-shell section-heading">
             <span className="eyebrow">Built around your week</span>
-            <h2 id="home-week-heading">Physio that fits around work and family</h2>
+            <h2 id="home-week-heading" className="home-week-heading">Physio that fits around work and family</h2>
           </div>
         </Reveal>
         <div className="site-shell simple-card-grid">
@@ -258,8 +258,8 @@ export default async function HomePage() {
         <div className="site-shell simple-card-grid">
           <Reveal direction="up" delay={0}>
             <article className="simple-service-card">
-              <h3>1. Ask for a home visit</h3>
-              <p>Ask for a home visit with nothing to pay, or reserve your time for a home visit or video. Tell us what&rsquo;s going on so the first session starts with useful context.</p>
+              <h3>1. Reserve your visit</h3>
+              <p>Reserve your time for a home visit or video, with nothing to pay up front. Tell us what&rsquo;s going on so the first session starts with useful context.</p>
             </article>
           </Reveal>
           <Reveal direction="up" delay={75}>
@@ -363,8 +363,8 @@ export default async function HomePage() {
           <span className="eyebrow">Ready when you are</span>
           <h2>Request your first home visit</h2>
           <p>A home visit in Glasgow any day from 9am to 9pm, or a video appointment anywhere in the UK.</p>
-          <Link className="button secondary cta-white" href={VISIT_REQUEST_PATH}>
-            Ask for a home visit
+          <Link className="button secondary cta-white" href="/book?visit=home">
+            Reserve your visit
           </Link>
           <p>
             <Link href="/book">Or reserve your time online</Link>

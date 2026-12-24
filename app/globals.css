@@ -18878,3 +18878,5 @@ body:has(.cookie-consent) .chat-trigger { bottom: calc(var(--contact-bar-h, 0px)
 /* Physio face + name beside the first button (Dec 2026 competitor review). */
 .home-hero-physio { display: flex; align-items: center; gap: 0.6rem; margin: 0 0 1rem; font-size: 0.95rem; }
 .home-hero-physio img { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; border: 2px solid rgba(255,255,255,0.85); flex: none; }
+
+.home-week-heading{white-space:nowrap;font-size:clamp(1.05rem,5vw,2.4rem)}
