@@ -7,7 +7,7 @@ import { isCoveredPostcode, outwardCode } from "@/lib/home-visit-area";
 import { formatPounds, sessionPricePence } from "@/lib/home-visit-pricing";
 import { normalisePostcode } from "@/lib/home-visit";
 import { PRACTICE_PHONE, PRACTICE_PHONE_HREF } from "@/lib/practice-contact";
-import { REQUEST_POSTCODE_KEY, VISIT_REQUEST_PATH } from "@/lib/visit-request";
+import { REQUEST_POSTCODE_KEY } from "@/lib/visit-request";
 
 const FULL_POSTCODE = /^[A-Z]{1,2}\d[A-Z\d]? \d[A-Z]{2}$/;
 
@@ -33,7 +33,7 @@ export function HomePostcodeCheck() {
     } catch {
       // Storage blocked: the form asks again.
     }
-    window.location.assign(VISIT_REQUEST_PATH);
+    window.location.assign("/book?visit=home");
   }
 
   return (
@@ -53,19 +53,19 @@ export function HomePostcodeCheck() {
               onChange={(e) => setPostcode(e.target.value)}
             />
             <button className="button primary" type="submit">
-              Ask for a home visit
+              Reserve your visit
             </button>
           </div>
         </form>
         <p role="status" className={covered ? "visit-coverage is-covered" : "visit-coverage"}>
           {!known
-            ? "No payment to send a request."
+            ? "Type your postcode to see if we visit and the price."
             : covered
               ? `Yes, we visit ${district}. First visit ${formatPounds(sessionPricePence("initial-assessment", "home", `${district} 0AA`))}.`
               : `Ask us about ${district} and we'll talk through the options.`}
         </p>
         <p className="visit-request-small">
-          Rather talk? Call <a href={PRACTICE_PHONE_HREF}>{PRACTICE_PHONE}</a>.
+          Rather talk? Call <a href={PRACTICE_PHONE_HREF}>{PRACTICE_PHONE}</a> or <a href="/request-visit">ask for a call back</a>.
         </p>
       </div>
     </section>

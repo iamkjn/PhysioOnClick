@@ -133,11 +133,11 @@ export function HomeHeroSection({
           <div className="button-row">
             <Link
               className="button primary"
-              href={VISIT_REQUEST_PATH}
+              href="/book?visit=home"
               prefetch
               onClick={() => track("book_now_click", { source: "homepage_hero" })}
             >
-              Ask for a home visit
+              Reserve your visit
             </Link>
             <Link className="button secondary inverted" href="/physiotherapy-home-visits-glasgow" prefetch>
               Check areas &amp; prices
@@ -159,6 +159,13 @@ export function HomeHeroSection({
             style={{ color: "inherit", textDecoration: "underline", opacity: 0.85, marginTop: "0.75rem" }}
           >
             Outside Glasgow? See how video appointments work
+          </Link>
+          <Link
+            href={VISIT_REQUEST_PATH}
+            className="home-hero-secondary-link"
+            style={{ color: "inherit", textDecoration: "underline", opacity: 0.85, marginTop: "0.5rem", display: "block" }}
+          >
+            Prefer a call back first? Ask for a home visit
           </Link>
         </div>
       </div>

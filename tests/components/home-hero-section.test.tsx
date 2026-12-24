@@ -40,14 +40,19 @@ describe('HomeHeroSection', () => {
     expect(copy.indexOf('Home assessment £80')).toBeLessThan(copy.indexOf('£40 by video anywhere in the UK'))
   })
 
-  it('leads with the short home-visit request form and makes the home-visits page prominent', () => {
+  it('leads with Reserve your visit (home booking) and makes the home-visits page prominent', () => {
     render(<HomeHeroSection {...props} />)
-    const book = screen.getByRole('link', { name: 'Ask for a home visit' })
-    expect(book).toHaveAttribute('href', '/request-visit')
+    const book = screen.getByRole('link', { name: 'Reserve your visit' })
+    expect(book).toHaveAttribute('href', '/book?visit=home')
     expect(book).toHaveClass('button', 'primary')
     const homeVisits = screen.getByRole('link', { name: 'Check areas & prices' })
     expect(homeVisits).toHaveAttribute('href', '/physiotherapy-home-visits-glasgow')
     expect(homeVisits).toHaveClass('button')
+  })
+
+  it('keeps a quiet call-back option for visitors not ready to book', () => {
+    render(<HomeHeroSection {...props} />)
+    expect(screen.getByRole('link', { name: /Prefer a call back first/ })).toHaveAttribute('href', '/request-visit')
   })
 
   it('offers video across the UK as the second option', () => {
