@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 
 import { AuthPanel } from "@/components/auth-panel";
+import { trackGrowthEvent } from "@/lib/growth-tracking";
 
 /** Sign in or create an account without leaving the exercise page. */
 export function AccountPrompt({
@@ -14,6 +15,13 @@ export function AccountPrompt({
   onClose: () => void;
   signIn?: boolean;
 }) {
+  // Shown / closed are counted so the Growth tab can tell a prompt nobody sees
+  // from one people open and walk away from.
+  useEffect(() => {
+    trackGrowthEvent("account_prompt_shown", { reason });
+    return () => trackGrowthEvent("account_prompt_closed", { reason });
+  }, [reason]);
+
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => event.key === "Escape" && onClose();
     window.addEventListener("keydown", onKey);

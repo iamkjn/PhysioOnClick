@@ -26,6 +26,7 @@ import { breadcrumbs, exerciseWebPage } from "@/lib/structured-data";
 import { DownloadPlanButton } from "@/components/exercise-library/download-plan-button";
 import { AccountCta } from "@/components/exercise-library/account-cta";
 import { AddToPlanButton } from "@/components/exercise-library/add-to-plan-button";
+import { SignupNudge } from "@/components/exercise-library/signup-nudge";
 import { ByLine } from "@/components/exercise-library/by-line";
 import { ExerciseCard } from "@/components/exercise-library/exercise-card";
 import { ExerciseSafetyNote } from "@/components/exercise-library/exercise-safety-note";
@@ -280,6 +281,7 @@ export default async function ExerciseDetailPage({
               />
             ) : null}
           </div>
+          <SignupNudge exerciseSlug={exercise.slug} />
           <AccountCta about={`${exercise.title} (exercise)`} />
           {/* Quick answer: the what / how much / what for that a searcher wants,
               in the first lines under the H1 so it can be lifted as a

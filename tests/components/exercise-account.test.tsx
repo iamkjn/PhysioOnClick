@@ -36,6 +36,31 @@ describe("saving and printing need an account", () => {
     render(<DownloadPlanButton slugs={["clamshell"]} />);
     await userEvent.click(screen.getByRole("button", { name: /download pdf/i }));
     expect(screen.getByRole("dialog")).toBeInTheDocument();
-    expect(fetchSpy).not.toHaveBeenCalled();
+    // Only visit statistics may be sent; no PDF request.
+    const urls = fetchSpy.mock.calls.map(([input]) => String(input));
+    expect(urls.filter((url) => !url.includes("/api/growth/track"))).toEqual([]);
+  });
+});
+
+import { SignupNudge } from "@/components/exercise-library/signup-nudge";
+
+describe("free-account nudge on exercise pages", () => {
+  it("shows to a signed-out visitor and opens the sign-up box", async () => {
+    render(<SignupNudge exerciseSlug="clamshell" />);
+    expect(screen.getByText(/free account/i)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: /create one/i }));
+    expect(screen.getByRole("dialog")).toHaveTextContent("sign-in form");
+  });
+
+  it("is hidden once signed in", () => {
+    account.user = { uid: "u1" };
+    render(<SignupNudge exerciseSlug="clamshell" />);
+    expect(screen.queryByText(/free account/i)).toBeNull();
+  });
+
+  it("is hidden while the sign-in state is still loading", () => {
+    account.user = undefined;
+    render(<SignupNudge exerciseSlug="clamshell" />);
+    expect(screen.queryByText(/free account/i)).toBeNull();
   });
 });
