@@ -41,6 +41,8 @@ const ALLOWED_EVENTS = new Set([
   "visit_request_error",
   "visit_request_failed",
   "visit_request_abandoned",
+  "booking_exit_prompt_shown",
+  "booking_exit_reason",
   "booking_abandoned",
   "call_click",
   "account_created",
@@ -55,6 +57,7 @@ const ALLOWED_EVENTS = new Set([
 
 const SAFE_PARAM_KEYS = new Set([
   "source",
+  "reason",
   "slug",
   "service_id",
   "service_slug",

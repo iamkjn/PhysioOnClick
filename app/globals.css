@@ -18884,3 +18884,32 @@ body:has(.cookie-consent) .chat-trigger { bottom: calc(var(--contact-bar-h, 0px)
 .exlib-signup-nudge { margin: 0.75rem 0 0; font-size: 0.95rem; line-height: 1.5; }
 .exlib-signup-nudge__btn { background: none; border: 0; padding: 0; font: inherit; font-weight: 600; color: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .exlib-signup-nudge__btn:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+
+/* "What stopped you?" card on /book */
+.book-exit {
+  position: fixed;
+  left: 1rem;
+  bottom: 5.5rem;
+  z-index: 60;
+  width: min(22rem, calc(100vw - 2rem));
+  padding: 1.1rem 1.1rem 1rem;
+  border-radius: 1rem;
+  background: var(--surface, #fff);
+  border: 1px solid rgba(11, 37, 69, 0.12);
+  box-shadow: 0 12px 32px rgba(11, 37, 69, 0.18);
+}
+.book-exit h2 { margin: 0 2rem 0.25rem 0; font-size: 1.05rem; }
+.book-exit .muted { margin: 0 0 0.75rem; font-size: 0.85rem; }
+.book-exit-close {
+  position: absolute; top: 0.5rem; right: 0.5rem; width: 2.5rem; height: 2.5rem;
+  display: grid; place-items: center; border: 0; background: transparent; border-radius: 50%; cursor: pointer;
+}
+.book-exit-close svg { width: 1.1rem; height: 1.1rem; }
+.book-exit-options { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.book-exit-options button {
+  min-height: 2.75rem; padding: 0.5rem 0.9rem; border-radius: 999px; cursor: pointer;
+  border: 1px solid rgba(11, 37, 69, 0.2); background: #fff; font: inherit; font-size: 0.9rem; text-align: left;
+}
+.book-exit-options button:hover, .book-exit-options button:focus-visible { border-color: #2a7fb8; background: #eef6fb; }
+.book-exit-thanks { margin: 0.25rem 2rem 0.25rem 0; font-weight: 600; }
+@media (max-width: 640px) { .book-exit { left: 0.75rem; right: 0.75rem; width: auto; } }

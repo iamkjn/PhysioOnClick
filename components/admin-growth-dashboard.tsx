@@ -10,6 +10,7 @@ import { db } from "@/lib/firebase";
 import { SkeletonStatGrid } from "@/components/skeleton";
 import { AdminGrowthDayPicker, dayPhrase, useGrowthDay } from "@/components/admin-growth-day-picker";
 import { pageBreakdown, splitVisitors, isUkVisit } from "@/lib/growth-breakdown";
+import { exitReasonLabel } from "@/lib/book-exit-prompt";
 import { isCallbackClick, ukJourney } from "@/lib/growth-booking-intent";
 import { withMaskedPaths } from "@/lib/private-paths";
 import { contactEventTitle } from "@/lib/growth-event-labels";
@@ -241,6 +242,7 @@ export function AdminGrowthDashboard() {
     const sourceSessions = new Map<string, Set<string>>();
     const areaSessions = new Map<string, { label: string; ids: Set<string>; districts: Set<string> }>();
     const chatQuestions: GrowthEvent[] = [];
+    const exitReasons = new Map<string, Ranked>();
 
     for (const event of list) {
       if (event.event === "page_view") bump(pages, event.path, pageLabel(event.path), event.path);
@@ -266,6 +268,10 @@ export function AdminGrowthDashboard() {
         areaSessions.set(area.key, row);
       }
       if (event.event === "chat_message_sent" && stringParam(event, "message_preview")) chatQuestions.push(event);
+      if (event.event === "booking_exit_reason") {
+        const reason = stringParam(event, "reason");
+        bump(exitReasons, reason || "other", exitReasonLabel(reason) || "Something else", "People who answered");
+      }
       if (event.event === "book_now_click") {
         const key = isCallbackClick(event) ? "callback_click" : isUkVisit(event) ? "book_click_uk" : "book_click_other";
         counts.set(key, (counts.get(key) ?? 0) + 1);
@@ -298,6 +304,8 @@ export function AdminGrowthDashboard() {
       homeVisitFunnel: HOME_VISIT_FUNNEL.map((step) => ({ ...step, count: counts.get(step.event) ?? 0 })),
       requestFormSteps: REQUEST_FORM_STEPS.map((step) => ({ ...step, count: counts.get(step.event) ?? 0 })),
       exerciseConversion: EXERCISE_CONVERSION.map((step) => ({ ...step, count: counts.get(step.event) ?? 0 })),
+      exitReasons: top(exitReasons, 7),
+      exitPromptShown: counts.get("booking_exit_prompt_shown") ?? 0,
       pages: top(pages),
       services: top(services),
       exercises: top(exercises),
@@ -486,6 +494,11 @@ export function AdminGrowthDashboard() {
         <InsightCard title="UK visitors to enquiry (people, this day)" href={forDay("/admin/growth/uk-visitors")} wide>
           <FunnelRows rows={stats.ukJourney} />
         </InsightCard>
+        {stats.exitPromptShown > 0 ? (
+          <InsightCard title={`Why people left /book (asked ${stats.exitPromptShown}, answered ${stats.exitReasons.reduce((n, r) => n + r.count, 0)})`} href={forDay("/admin/growth/sessions")}>
+            <RankedList items={stats.exitReasons} empty="Asked, but nobody has answered yet." />
+          </InsightCard>
+        ) : null}
         <InsightCard title="Where page views went" href={forDay("/admin/growth/page-views")}>
           <RankedList
             items={

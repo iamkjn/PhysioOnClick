@@ -38,6 +38,8 @@ export type GrowthEventName =
   | "visit_request_failed"
   | "visit_request_abandoned"
   | "booking_abandoned"
+  | "booking_exit_prompt_shown"
+  | "booking_exit_reason"
   | "call_click"
   | "quick_chat_shown"
   | "quick_chat_closed"
@@ -146,6 +148,13 @@ function looksAutomated() {
 
 export function trackGrowthEvent(event: GrowthEventName, params?: GrowthEventParams) {
   if (typeof window === "undefined") return;
+  if (event === "visit_request_sent") {
+    try {
+      window.sessionStorage.setItem("poc-request-sent", "1");
+    } catch {
+      // the exit prompt may still show; harmless
+    }
+  }
   const path = cleanPath(window.location.pathname);
   if (path === "/admin" || path.startsWith("/admin/")) return;
   if (rejectedAnalytics()) return;

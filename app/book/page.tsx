@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { BookExitPrompt } from "@/components/book-exit-prompt";
 import { BookingRequest } from "@/components/booking-request";
 import { ContactOptions } from "@/components/contact-options";
 
@@ -20,6 +21,7 @@ export default function BookPage() {
           lead="Rather talk first? Message us on WhatsApp or call, and we'll reply the same day."
         />
         <BookingRequest source="book_page" />
+        <BookExitPrompt />
       </section>
     </div>
   );

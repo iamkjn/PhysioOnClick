@@ -4,6 +4,8 @@
  * Shared by the dashboard and the per-metric pages so they read the same.
  */
 
+import { exitReasonLabel } from "@/lib/book-exit-prompt";
+
 type LabelledEvent = { event: string; params?: Record<string, unknown> };
 
 const FIELD_NAMES: Record<string, string> = {
@@ -66,6 +68,12 @@ export function contactEventTitle(event: LabelledEvent): string | null {
       const where = typeof p.step === "string" ? ` at "${p.step}"` : "";
       const area = typeof p.postcode_district === "string" && p.postcode_district ? ` (${p.postcode_district})` : "";
       return `Left the call-back form${where}${area}`;
+    }
+    case "booking_exit_prompt_shown":
+      return "Asked \"what stopped you?\" on the booking page";
+    case "booking_exit_reason": {
+      const label = exitReasonLabel(event.params?.reason);
+      return label ? `Left /book: "${label}"` : "Left /book (answered the exit question)";
     }
     case "booking_abandoned": {
       const p = event.params ?? {};
