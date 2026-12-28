@@ -100,7 +100,7 @@ export function ContactOptions({
         </a>
       </div>
       <p className="contact-options-fallback">
-        Or call or text <a href={PRACTICE_PHONE_HREF}>{PRACTICE_PHONE}</a> · {PRACTICE_EMAIL}
+        Or call or text <a href={PRACTICE_PHONE_HREF} onClick={() => trackGrowthEvent("call_click", { source, topic })}>{PRACTICE_PHONE}</a> · {PRACTICE_EMAIL}
       </p>
     </div>
   );

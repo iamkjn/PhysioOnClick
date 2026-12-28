@@ -153,10 +153,13 @@ export function visitRequestErrors(input: RequestInput) {
     if (!(input.town ?? "").trim()) errors.town = "Add your town or city.";
   }
   if (!dateLabel(input.preferredDate ?? "")) errors.preferredDate = "Choose a date.";
-  if (!optionLabel(DAY_PARTS, input.preferredTime)) errors.preferredTime = "Choose morning, afternoon or evening.";
-  if (!optionLabel(GENDERS, input.gender)) errors.gender = "Choose one option.";
-  const dobError = validateDob(input.dateOfBirth ?? "");
-  if (dobError) errors.dateOfBirth = dobError;
+  // Time of day, gender and date of birth are optional: we collect them at the visit.
+  if ((input.preferredTime ?? "") && !optionLabel(DAY_PARTS, input.preferredTime)) errors.preferredTime = "Choose morning, afternoon or evening.";
+  if ((input.gender ?? "") && !optionLabel(GENDERS, input.gender)) errors.gender = "Choose one option.";
+  if ((input.dateOfBirth ?? "").trim()) {
+    const dobError = validateDob(input.dateOfBirth ?? "");
+    if (dobError) errors.dateOfBirth = dobError;
+  }
   const emergency = (input.emergencyPhone ?? "").trim();
   if (emergency && (emergency.length > 20 || !/^\+?[\d\s()-]{7,}$/.test(emergency)))
     errors.emergencyPhone = "Enter a phone number, or leave this empty.";

@@ -57,7 +57,7 @@ describe("visit request rules", () => {
 
   it("explains what's missing, field by field", () => {
     expect(Object.keys(visitRequestErrors({ name: "", phone: "", email: "" })).sort()).toEqual(
-      ["dateOfBirth", "email", "gender", "name", "phone", "postcode", "preferredDate", "preferredTime", "town"],
+      ["email", "name", "phone", "postcode", "preferredDate", "town"],
     );
     expect(Object.keys(visitRequestErrors({ name: "", phone: "", email: "", quick: true })).sort()).toEqual(
       ["name", "phone"],

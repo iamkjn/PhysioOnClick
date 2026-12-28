@@ -36,6 +36,8 @@ export type GrowthEventName =
   | "visit_request_started"
   | "visit_request_error"
   | "visit_request_failed"
+  | "visit_request_abandoned"
+  | "booking_abandoned"
   | "call_click"
   | "quick_chat_shown"
   | "quick_chat_closed"

@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { Activity, CalendarDays, Clock, MapPin, ShieldCheck, UserRound } from "lucide-react";
 
 import { track } from "@/lib/analytics";
+import { filledFieldNames, postcodeDistrict, useAbandonTracking } from "@/lib/abandon-tracking";
 import { currentVisitSource, trackGrowthEvent } from "@/lib/growth-tracking";
 import { isCoveredPostcode, outwardCode } from "@/lib/home-visit-area";
 import { formatPounds, sessionPricePence } from "@/lib/home-visit-pricing";
@@ -191,6 +192,18 @@ export function VisitRequestForm({ source = "request_visit_page" }: { source?: s
   const postcodeComplete = FULL_POSTCODE.test(normalised);
   const covered = video || (postcodeComplete && isCoveredPostcode(normalised));
 
+  // Where an unfinished request was left: the step, which fields had something
+  // in them (names only), and the postcode's first half. Not sent once it is
+  // submitted, and not for someone who has not begun.
+  useAbandonTracking("visit_request_abandoned", restored && state !== "sent" && (step !== "condition" || values.concern !== ""), () => ({
+    source,
+    step,
+    visit_type: visitType,
+    filled: filledFieldNames(values),
+    postcode_district: postcodeComplete ? postcodeDistrict(normalised) : "",
+    covered: postcodeComplete ? covered : null,
+  }));
+
   // Fill "Town / city" from a complete postcode (typed, or carried from the homepage).
   useEffect(() => {
     if (!postcodeComplete) return;
@@ -223,7 +236,12 @@ export function VisitRequestForm({ source = "request_visit_page" }: { source?: s
     setErrors(found);
     const first = REQUEST_FIELDS.find((f) => found[f]);
     if (!first) return true;
-    trackGrowthEvent("visit_request_error", { source, fields: visitRequestErrorFields({ ...values, visitType }, found) });
+    trackGrowthEvent("visit_request_error", {
+      source,
+      step,
+      fields: visitRequestErrorFields({ ...values, visitType }, found),
+      postcode_district: postcodeComplete ? postcodeDistrict(normalised) : "",
+    });
     formRef.current?.querySelector<HTMLElement>(`#visit-${first}, [name="${first}"]`)?.focus();
     return false;
   }
@@ -288,7 +306,7 @@ export function VisitRequestForm({ source = "request_visit_page" }: { source?: s
           Shivaliba will ring you on <strong>{values.phone.trim()}</strong> from{" "}
           <a href={PRACTICE_PHONE_HREF}>{PRACTICE_PHONE}</a>, usually within a day, about{" "}
           <strong>
-            {dateLabel(values.preferredDate)}, {optionLabel(DAY_PARTS, values.preferredTime).toLowerCase()}
+            {[dateLabel(values.preferredDate), optionLabel(DAY_PARTS, values.preferredTime).toLowerCase()].filter(Boolean).join(", ")}
           </strong>
           .
         </p>
@@ -466,7 +484,7 @@ export function VisitRequestForm({ source = "request_visit_page" }: { source?: s
       {step === "date" ? (
         <>
           {input("preferredDate", "Preferred date", { type: "date", min: minDate })}
-          {tiles("preferredTime", "Preferred time", DAY_PARTS, "request-tiles--three")}
+          {tiles("preferredTime", "Preferred time (optional)", DAY_PARTS, "request-tiles--three")}
           {error("preferredTime")}
           <p className="visit-request-small muted">
             We check our diary and confirm the exact time with you before anything is booked.
@@ -477,9 +495,9 @@ export function VisitRequestForm({ source = "request_visit_page" }: { source?: s
       {step === "details" ? (
         <>
           {input("name", "Full name", { autoComplete: "name", maxLength: 80 })}
-          {tiles("gender", "Gender", GENDERS, "request-tiles--three")}
+          {tiles("gender", "Gender (optional)", GENDERS, "request-tiles--three")}
           {error("gender")}
-          {input("dateOfBirth", "Date of birth", { type: "date", autoComplete: "bday" })}
+          {input("dateOfBirth", "Date of birth (optional)", { type: "date", autoComplete: "bday" })}
           <div className="request-pair">
             {input("phone", "Phone", { type: "tel", autoComplete: "tel", placeholder: "07123 456789", maxLength: 20 })}
             {input("email", "Email", { type: "email", autoComplete: "email" })}

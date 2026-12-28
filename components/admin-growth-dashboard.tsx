@@ -9,7 +9,8 @@ import { Activity, ArrowDownRight, CalendarCheck2, Dumbbell, Flag, Globe2, Messa
 import { db } from "@/lib/firebase";
 import { SkeletonStatGrid } from "@/components/skeleton";
 import { AdminGrowthDayPicker, dayPhrase, useGrowthDay } from "@/components/admin-growth-day-picker";
-import { pageBreakdown, splitVisitors } from "@/lib/growth-breakdown";
+import { pageBreakdown, splitVisitors, isUkVisit } from "@/lib/growth-breakdown";
+import { isCallbackClick, ukJourney } from "@/lib/growth-booking-intent";
 import { withMaskedPaths } from "@/lib/private-paths";
 import { contactEventTitle } from "@/lib/growth-event-labels";
 import { londonDayRange } from "@/lib/growth-day";
@@ -265,6 +266,10 @@ export function AdminGrowthDashboard() {
         areaSessions.set(area.key, row);
       }
       if (event.event === "chat_message_sent" && stringParam(event, "message_preview")) chatQuestions.push(event);
+      if (event.event === "book_now_click") {
+        const key = isCallbackClick(event) ? "callback_click" : isUkVisit(event) ? "book_click_uk" : "book_click_other";
+        counts.set(key, (counts.get(key) ?? 0) + 1);
+      }
       counts.set(event.event, (counts.get(event.event) ?? 0) + 1);
       if (event.event === "visit_request_step") {
         const reached = stringParam(event, "step");
@@ -275,7 +280,10 @@ export function AdminGrowthDashboard() {
     return {
       trackedSessions: sessionIds.size,
       pageViews: counts.get("page_view") ?? 0,
-      bookClicks: counts.get("book_now_click") ?? 0,
+      bookClicks: (counts.get("book_click_uk") ?? 0) + (counts.get("book_click_other") ?? 0),
+      bookClicksUk: counts.get("book_click_uk") ?? 0,
+      callbackClicks: counts.get("callback_click") ?? 0,
+      ukJourney: ukJourney(list),
       checkouts: counts.get("checkout_started") ?? 0,
       bookings: counts.get("booking_confirmed") ?? 0,
       visitors: splitVisitors(list),
@@ -381,36 +389,53 @@ export function AdminGrowthDashboard() {
             of {plural(stats.breakdown.total, "page view")} · {stats.breakdown.elsewhere} on other pages
           </small>
         </Link>
+        {stats.callbackClicks > 0 ? (
+          <Link className="admin-growth-stat admin-growth-stat-link" href={forDay("/admin/growth/book-clicks")}>
+            <PhoneCall aria-hidden="true" />
+            <span>Call-back button clicks</span>
+            <strong>{stats.callbackClicks}</strong>
+            <small>Asked for a call, not a booking</small>
+          </Link>
+        ) : null}
+        {stats.bookClicks > 0 ? (
         <Link className="admin-growth-stat admin-growth-stat-link" href={forDay("/admin/growth/book-clicks")}>
           <MousePointerClick aria-hidden="true" />
           <span>Book clicks</span>
           <strong>{stats.bookClicks}</strong>
-          <small>Open click records</small>
+          <small>{stats.bookClicksUk} from the UK · {stats.bookClicks - stats.bookClicksUk} abroad</small>
         </Link>
+        ) : null}
+        {stats.checkouts > 0 ? (
         <Link className="admin-growth-stat admin-growth-stat-link" href={forDay("/admin/growth/checkout-starts")}>
           <ArrowDownRight aria-hidden="true" />
           <span>Checkout starts</span>
           <strong>{stats.checkouts}</strong>
           <small>Open checkout records</small>
         </Link>
+        ) : null}
+        {stats.bookings > 0 ? (
         <Link className="admin-growth-stat admin-growth-stat-link" href={forDay("/admin/growth/confirmed")}>
           <CalendarCheck2 aria-hidden="true" />
           <span>Confirmed</span>
           <strong>{stats.bookings}</strong>
           <small>Open confirmed records</small>
         </Link>
+        ) : null}
         <ExerciseAccountStats
           events={events}
           phrase={phrase}
           savedHref={forDay("/admin/growth/saved-exercises")}
           accountsHref={forDay("/admin/growth/new-accounts")}
         />
+        {stats.chatLeads > 0 ? (
         <Link className="admin-growth-stat admin-growth-stat-link" href={forDay("/admin/growth/chat-leads")}>
           <MessageSquare aria-hidden="true" />
           <span>Chat leads</span>
           <strong>{stats.chatLeads}</strong>
           <small>Open lead records</small>
         </Link>
+        ) : null}
+        {stats.visitRequests > 0 || stats.visitRequestsStarted > 0 ? (
         <Link className="admin-growth-stat admin-growth-stat-link" href={forDay("/admin/growth/visit-requests")}>
           <PhoneCall aria-hidden="true" />
           <span>Call-back requests</span>
@@ -421,12 +446,15 @@ export function AdminGrowthDashboard() {
               : "Details in the Enquiries tab"}
           </small>
         </Link>
+        ) : null}
+        {stats.contactTaps > 0 ? (
         <Link className="admin-growth-stat admin-growth-stat-link" href={forDay("/admin/growth/contact-taps")}>
           <Send aria-hidden="true" />
           <span>Call, WhatsApp &amp; email taps</span>
           <strong>{stats.contactTaps}</strong>
           <small>Open tap records</small>
         </Link>
+        ) : null}
       </div>
 
       <section className="admin-growth-card admin-growth-recent">
@@ -455,6 +483,9 @@ export function AdminGrowthDashboard() {
       </section>
 
       <div className="admin-growth-grid">
+        <InsightCard title="UK visitors to enquiry (people, this day)" href={forDay("/admin/growth/uk-visitors")} wide>
+          <FunnelRows rows={stats.ukJourney} />
+        </InsightCard>
         <InsightCard title="Where page views went" href={forDay("/admin/growth/page-views")}>
           <RankedList
             items={
@@ -542,7 +573,10 @@ function InsightCard({ title, href, wide, children }: { title: string; href: str
   );
 }
 
-function FunnelRows({ rows }: { rows: { event: string; label: string; count: number }[] }) {
+function FunnelRows({ rows: allRows }: { rows: { event: string; label: string; count: number }[] }) {
+  // Steps nobody reached are left out, so each card shows only what happened.
+  const rows = allRows.filter((row) => row.count > 0);
+  if (!rows.length) return <p className="muted">Nothing here yet for this day.</p>;
   const max = Math.max(1, ...rows.map((row) => row.count));
   return (
     <div className="admin-growth-funnel admin-growth-funnel--compact">

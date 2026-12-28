@@ -7,6 +7,7 @@ import { onAuthStateChanged, type User } from "firebase/auth";
 
 import { auth } from "@/lib/firebase";
 import { track } from "@/lib/analytics";
+import { postcodeDistrict, useAbandonTracking } from "@/lib/abandon-tracking";
 import { trackGrowthEvent } from "@/lib/growth-tracking";
 import { founder } from "@/lib/site-data";
 import { allBookServices, bookServiceFor, includedFor, isBookServiceId, isOnSale, serviceLabelFor, type FocusArea } from "@/lib/cal-services";
@@ -398,6 +399,23 @@ export function BookingFlow({ google = false }: { google?: boolean }) {
     },
     [serviceId, bookingForId]
   );
+
+  // Where an unfinished booking was left. Only once they have gone past
+  // choosing a service or typed a postcode, and never after it is confirmed.
+  // The step name, service, visit type and postcode's first half only: no
+  // address, name or answers. (Someone sent on to Stripe also leaves the page;
+  // read these alongside checkout_started.)
+  useAbandonTracking("booking_abandoned", !confirmation && (step === 2 || homePostcode.trim() !== ""), () => {
+    const pc = normalisePostcode(homePostcode.trim());
+    return {
+      step: step === 2 ? "time_and_details" : "service",
+      service_id: serviceId,
+      visit_type: visitType,
+      has_slot: Boolean(selectedSlot),
+      postcode_district: visitType === "home" ? postcodeDistrict(pc) : "",
+      covered: visitType === "home" && postcodeDistrict(pc) ? isCoveredPostcode(pc) : null,
+    };
+  });
 
   if (step === 3 && confirmation) {
     return (

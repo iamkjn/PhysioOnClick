@@ -61,6 +61,18 @@ export function contactEventTitle(event: LabelledEvent): string | null {
       const problems = typeof fields === "string" ? describeBlockedFields(fields) : "";
       return problems ? `Call-back form stopped: ${problems}` : "Call-back form stopped";
     }
+    case "visit_request_abandoned": {
+      const p = event.params ?? {};
+      const where = typeof p.step === "string" ? ` at "${p.step}"` : "";
+      const area = typeof p.postcode_district === "string" && p.postcode_district ? ` (${p.postcode_district})` : "";
+      return `Left the call-back form${where}${area}`;
+    }
+    case "booking_abandoned": {
+      const p = event.params ?? {};
+      const where = typeof p.step === "string" ? ` at "${p.step}"` : "";
+      const area = typeof p.postcode_district === "string" && p.postcode_district ? ` (${p.postcode_district})` : "";
+      return `Left the booking${where}${area}`;
+    }
     case "visit_request_failed": {
       const status = event.params?.status;
       if (typeof status === "number" && status > 0) return `Call-back form didn't send (server error ${status})`;

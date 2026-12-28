@@ -100,12 +100,13 @@ describe("POST /api/visit-request", () => {
     expect(JSON.parse(fetchMock.mock.calls[0][1].body)).not.toHaveProperty("reply_to");
   });
 
-  it("requires an email, gender and date of birth", async () => {
-    for (const gap of [{ email: "" }, { gender: "" }, { dateOfBirth: "" }]) {
-      expect((await POST(req({ ...valid, ...gap }))).status).toBe(400);
-      resetRateLimitMemory();
-    }
+  it("requires an email, but not gender, date of birth or time of day", async () => {
+    expect((await POST(req({ ...valid, email: "" }))).status).toBe(400);
     expect(addMock).not.toHaveBeenCalled();
+    for (const gap of [{ gender: "" }, { dateOfBirth: "" }, { preferredTime: "" }]) {
+      resetRateLimitMemory();
+      expect((await POST(req({ ...valid, ...gap }))).status).toBe(200);
+    }
   });
 
   it("refuses a request without consent", async () => {

@@ -40,6 +40,8 @@ const ALLOWED_EVENTS = new Set([
   "visit_request_started",
   "visit_request_error",
   "visit_request_failed",
+  "visit_request_abandoned",
+  "booking_abandoned",
   "call_click",
   "account_created",
   "account_prompt_shown",
@@ -85,6 +87,10 @@ const SAFE_PARAM_KEYS = new Set([
   "covered",
   "fields",
   "status",
+  "postcode_district",
+  "visit_type",
+  "filled",
+  "has_slot",
 ]);
 
 function cleanString(value: unknown, max = 160) {
