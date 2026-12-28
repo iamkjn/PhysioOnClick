@@ -18,7 +18,7 @@ export type TrafficSourceInput = {
   ownHost?: string;
 };
 
-export type TrafficSource = { channel: string; referrerHost: string };
+export type TrafficSource = { channel: string; referrerHost: string; /** utm_campaign of the landing URL, cleaned; absent when untagged. */ campaign?: string };
 
 const CHANNEL_LABELS: Record<string, string> = {
   facebook: "Facebook",
@@ -72,6 +72,7 @@ const USER_AGENT_CHANNELS: Array<[RegExp, string]> = [
   [/\bGSA\/\d/, "google"],
 ];
 
+const CAMPAIGN_PATTERN = /^[a-z0-9][a-z0-9._-]{0,59}$/;
 const CHANNEL_PATTERN = /^[a-z0-9][a-z0-9.-]{0,39}$/;
 const HOST_PATTERN = /^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/;
 
@@ -115,6 +116,13 @@ export function cleanChannel(value: unknown): string {
   if (typeof value !== "string") return "";
   const channel = value.trim().toLowerCase();
   return CHANNEL_PATTERN.test(channel) ? channel : "";
+}
+
+/** Campaign names are lowercase letters, digits, dots, dashes and underscores; anything else becomes "". */
+export function cleanCampaign(value: unknown): string {
+  if (typeof value !== "string") return "";
+  const campaign = value.trim().toLowerCase().replace(/[^a-z0-9._-]+/g, "-").replace(/^-+|-+$/g, "");
+  return CAMPAIGN_PATTERN.test(campaign) ? campaign : "";
 }
 
 /** Validates a referring host name; returns "" for anything that isn't one. */
@@ -163,7 +171,18 @@ function isOwnHost(host: string, ownHost?: string): boolean {
  * click id in the landing URL, the in-app browser's user agent, then the
  * referring site. Anything else is "direct".
  */
-export function classifyTrafficSource({ referrer = "", search = "", userAgent = "", ownHost }: TrafficSourceInput): TrafficSource {
+export function classifyTrafficSource(input: TrafficSourceInput): TrafficSource {
+  const source = classifyChannel(input);
+  let campaign = "";
+  try {
+    campaign = cleanCampaign(new URLSearchParams(input.search ?? "").get("utm_campaign"));
+  } catch {
+    campaign = "";
+  }
+  return campaign ? { ...source, campaign } : source;
+}
+
+function classifyChannel({ referrer = "", search = "", userAgent = "", ownHost }: TrafficSourceInput): TrafficSource {
   const host = hostOf(referrer).toLowerCase();
   const external = host && !isOwnHost(host, ownHost) ? cleanReferrerHost(host) : "";
 

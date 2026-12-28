@@ -12,7 +12,7 @@ import { SkeletonStatGrid } from "@/components/skeleton";
 import { AdminGrowthDayPicker, dayPhrase, useGrowthDay } from "@/components/admin-growth-day-picker";
 import { pageBreakdown, splitVisitors, isUkVisit } from "@/lib/growth-breakdown";
 import { exitReasonLabel } from "@/lib/book-exit-prompt";
-import { isCallbackClick, ukJourney, ukJourneyBySource } from "@/lib/growth-booking-intent";
+import { isCallbackClick, ukJourney, ukJourneyByCampaign, ukJourneyBySource } from "@/lib/growth-booking-intent";
 import { withMaskedPaths } from "@/lib/private-paths";
 import { contactEventTitle, plainEventName } from "@/lib/growth-event-labels";
 import { londonDayRange } from "@/lib/growth-day";
@@ -38,6 +38,8 @@ type GrowthEvent = {
   channel?: string;
   /** The referring site's host name, e.g. m.facebook.com; empty for direct visits. */
   referrerHost?: string;
+  /** utm_campaign of the landing URL, when the link was tagged. */
+  campaign?: string;
   userAgent?: string;
 };
 
@@ -293,6 +295,7 @@ export function AdminGrowthDashboard() {
       callbackClicks: counts.get("callback_click") ?? 0,
       ukJourney: ukJourney(list),
       ukBySource: ukJourneyBySource(list, eventChannel),
+      ukByCampaign: ukJourneyByCampaign(list, eventChannel),
       checkouts: counts.get("checkout_started") ?? 0,
       bookings: counts.get("booking_confirmed") ?? 0,
       visitors: splitVisitors(list),
@@ -520,6 +523,27 @@ export function AdminGrowthDashboard() {
             </table>
           ) : null}
         </InsightCard>
+        {stats.ukByCampaign.length ? (
+          <InsightCard title="Campaigns (UK people, this day)" href={forDay("/admin/growth/uk-visitors")} wide>
+            <table className="admin-growth-source-table">
+              <thead>
+                <tr><th>Campaign</th><th>Source</th><th>Visited</th><th>Booking page</th><th>Started</th><th>Enquired</th></tr>
+              </thead>
+              <tbody>
+                {stats.ukByCampaign.map((row) => (
+                  <tr key={row.campaign}>
+                    <th scope="row">{row.campaign}</th>
+                    <td>{channelLabel(row.source)}</td>
+                    <td>{row.visited}</td>
+                    <td>{row.opened || "–"}</td>
+                    <td>{row.started || "–"}</td>
+                    <td>{row.enquired || "–"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </InsightCard>
+        ) : null}
         <AdminGrowthFoundVia />
         {stats.exitPromptShown > 0 ? (
           <InsightCard title={`Why people left /book (asked ${stats.exitPromptShown}, answered ${stats.exitReasons.reduce((n, r) => n + r.count, 0)})`} href={forDay("/admin/growth/sessions")}>

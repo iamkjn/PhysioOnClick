@@ -1,6 +1,6 @@
 import { isUkVisit } from "@/lib/growth-breakdown";
 
-type Clicky = { event: string; path: string; sessionId?: string; countryCode?: string; countryName?: string; channel?: string; referrerHost?: string; userAgent?: string; params?: Record<string, unknown> };
+type Clicky = { event: string; path: string; sessionId?: string; countryCode?: string; countryName?: string; channel?: string; campaign?: string; referrerHost?: string; userAgent?: string; params?: Record<string, unknown> };
 
 /**
  * `book_now_click` is also fired by the "ask for a call-back" buttons (source
@@ -54,4 +54,19 @@ export function ukJourneyBySource(events: Clicky[], channelOf: (e: Clicky) => st
       return { channel, visited, opened, started, enquired };
     })
     .sort((a, b) => b.visited - a.visited);
+}
+
+/**
+ * UK people per tagged campaign (utm_campaign), with the source they came by.
+ * Visits without a campaign tag are left out. Biggest campaign first.
+ */
+export function ukJourneyByCampaign(events: Clicky[], channelOf: (e: Clicky) => string) {
+  const tagged = events.filter((e) => e.campaign);
+  const source = new Map<string, string>();
+  for (const e of tagged) if (!source.has(e.campaign as string)) source.set(e.campaign as string, channelOf(e));
+  return ukJourneyBySource(tagged, (e) => e.campaign as string).map(({ channel, ...counts }) => ({
+    campaign: channel,
+    source: source.get(channel) ?? "",
+    ...counts,
+  }));
 }
