@@ -159,7 +159,7 @@ export function AdminEnquiriesTable() {
 
       {!loading && enquiries.length > 0 && (
         <div className="dashboard-table-wrap">
-          <table className="dashboard-table">
+          <table className="dashboard-table dashboard-table--cards dashboard-table--enquiries">
             <caption className="sr-only">Latest contact form enquiries with contact details and status</caption>
             <thead>
               <tr>

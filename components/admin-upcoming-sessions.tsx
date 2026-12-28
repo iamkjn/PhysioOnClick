@@ -77,7 +77,7 @@ export function AdminUpcomingSessions() {
 
       {bookings !== null && !loadError && bookings.length > 0 && (
         <div className="dashboard-table-wrap">
-          <table className="dashboard-table">
+          <table className="dashboard-table dashboard-table--cards dashboard-table--upcoming">
             <caption className="sr-only">Upcoming sessions with patient, service, date/time and time until</caption>
             <thead>
               <tr>

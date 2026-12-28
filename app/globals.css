@@ -18919,3 +18919,73 @@ body:has(.cookie-consent) .chat-trigger { bottom: calc(var(--contact-bar-h, 0px)
 .admin-growth-source-table th, .admin-growth-source-table td { padding: 0.4rem 0.5rem; text-align: right; border-top: 1px solid rgba(11, 37, 69, 0.1); }
 .admin-growth-source-table thead th { color: rgba(11, 37, 69, 0.65); font-weight: 500; border-top: 0; }
 .admin-growth-source-table th:first-child { text-align: left; }
+
+/* ── Admin mobile polish (2026-12-28) ─────────────────────────────
+   Phones: tables become labelled cards (no sideways scrolling), quick
+   actions wrap instead of cropping, and the top bar keeps the full
+   "Back to dashboard" label. */
+@media (max-width: 760px) {
+  .admin-topbar { gap: var(--space-2); }
+  .admin-topbar-leading { flex: 1 1 auto; gap: var(--space-2); }
+  .admin-back-link { flex: 0 0 auto; width: auto; max-width: none; min-width: 0; overflow: visible; text-overflow: clip; white-space: nowrap; gap: 0.35rem; }
+  .admin-back-link span { overflow: visible; text-overflow: clip; }
+  .admin-topbar-actions { gap: var(--space-1); }
+  .admin-page-context { min-width: 0; }
+  .admin-page-context strong { white-space: nowrap; }
+
+  .admin-quick-action { min-height: 64px; }
+  .admin-quick-action-copy strong,
+  .admin-quick-action-copy small { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
+  .admin-quick-action-copy small { font-size: 11px; }
+
+  .admin-dashboard-tabs { width: 100%; }
+  .admin-tab-button { padding: 0 var(--space-3); }
+
+  .dashboard-table--cards { display: block; background: transparent; }
+  .dashboard-table--cards thead {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+  }
+  .dashboard-table--cards tbody { display: grid; gap: var(--space-3); }
+  .dashboard-table--cards tbody tr {
+    display: grid; grid-template-columns: minmax(0, 1fr);
+    border: 1px solid #dce5e8; border-radius: 10px; background: white; overflow: hidden;
+  }
+  .dashboard-table--cards tbody td {
+    display: grid; grid-template-columns: minmax(78px, 30%) minmax(0, 1fr); gap: var(--space-3);
+    align-items: start; padding: 0.6rem var(--space-3); border-bottom: 1px solid #edf2f4;
+    white-space: normal !important; overflow-wrap: anywhere; min-width: 0;
+  }
+  .dashboard-table--cards tbody td:last-child { border-bottom: 0; }
+  .dashboard-table--cards tbody td::before {
+    content: attr(data-label); color: #667a83; font-family: var(--font-sans);
+    font-size: 11px; font-weight: 700; text-transform: uppercase;
+  }
+  .dashboard-table--cards .dashboard-message-cell { min-width: 0; max-width: none; }
+  .dashboard-table--cards tbody td > * { min-width: 0; max-width: 100%; }
+  .dashboard-table--cards select { max-width: 100%; }
+  .admin-dashboard-panel .dashboard-table-wrap { border: 0; border-radius: 0; overflow: visible; }
+}
+@media (max-width: 760px) { .dashboard-table--bookings tbody td:nth-child(1)::before { content: "Patient"; } }
+@media (max-width: 760px) { .dashboard-table--bookings tbody td:nth-child(2)::before { content: "Service"; } }
+@media (max-width: 760px) { .dashboard-table--bookings tbody td:nth-child(3)::before { content: "Appointment"; } }
+@media (max-width: 760px) { .dashboard-table--bookings tbody td:nth-child(4)::before { content: "Status"; } }
+@media (max-width: 760px) { .dashboard-table--bookings tbody td:nth-child(5)::before { content: "Actions"; } }
+@media (max-width: 760px) { .dashboard-table--bookings tbody td:nth-child(6)::before { content: "Summary"; } }
+@media (max-width: 760px) { .dashboard-table--bookings tbody td:nth-child(7)::before { content: "Assessment"; } }
+@media (max-width: 760px) { .dashboard-table--enquiries tbody td:nth-child(1)::before { content: "Received"; } }
+@media (max-width: 760px) { .dashboard-table--enquiries tbody td:nth-child(2)::before { content: "Name"; } }
+@media (max-width: 760px) { .dashboard-table--enquiries tbody td:nth-child(3)::before { content: "Service"; } }
+@media (max-width: 760px) { .dashboard-table--enquiries tbody td:nth-child(4)::before { content: "Contact"; } }
+@media (max-width: 760px) { .dashboard-table--enquiries tbody td:nth-child(5)::before { content: "Message"; } }
+@media (max-width: 760px) { .dashboard-table--enquiries tbody td:nth-child(6)::before { content: "Status"; } }
+@media (max-width: 760px) { .dashboard-table--upcoming tbody td:nth-child(1)::before { content: "Patient"; } }
+@media (max-width: 760px) { .dashboard-table--upcoming tbody td:nth-child(2)::before { content: "Service"; } }
+@media (max-width: 760px) { .dashboard-table--upcoming tbody td:nth-child(3)::before { content: "Date/time"; } }
+@media (max-width: 760px) { .dashboard-table--upcoming tbody td:nth-child(4)::before { content: "Starts"; } }
+@media (max-width: 760px) { .dashboard-table--upcoming tbody td:nth-child(5)::before { content: "View"; } }
+@media (max-width: 760px) { .dashboard-table--invoices tbody td:nth-child(1)::before { content: "Date"; } }
+@media (max-width: 760px) { .dashboard-table--invoices tbody td:nth-child(2)::before { content: "Invoice"; } }
+@media (max-width: 760px) { .dashboard-table--invoices tbody td:nth-child(3)::before { content: "Patient"; } }
+@media (max-width: 760px) { .dashboard-table--invoices tbody td:nth-child(4)::before { content: "Service"; } }
+@media (max-width: 760px) { .dashboard-table--invoices tbody td:nth-child(5)::before { content: "Amount"; } }
+@media (max-width: 760px) { .dashboard-table--invoices tbody td:nth-child(6)::before { content: "PDF"; } }

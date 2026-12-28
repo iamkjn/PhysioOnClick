@@ -258,7 +258,7 @@ export function AdminBookingsTable() {
 
       {!loading && displayed.length > 0 && (
         <div className="dashboard-table-wrap">
-          <table className="dashboard-table">
+          <table className="dashboard-table dashboard-table--cards dashboard-table--bookings">
             <caption className="sr-only">Latest appointment bookings with status, actions, and session summary links</caption>
             <thead>
               <tr>

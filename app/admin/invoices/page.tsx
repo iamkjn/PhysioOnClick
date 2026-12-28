@@ -164,7 +164,7 @@ export default function AdminInvoicesPage() {
 
           {!loading && !loadError && rows.length > 0 && (
             <div className="dashboard-table-wrap">
-              <table className="dashboard-table">
+              <table className="dashboard-table dashboard-table--cards dashboard-table--invoices">
                 <caption className="sr-only">Paid bookings with invoice number, patient, service, amount and PDF download</caption>
                 <thead>
                   <tr>
