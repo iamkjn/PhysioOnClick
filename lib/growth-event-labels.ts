@@ -90,3 +90,29 @@ export function contactEventTitle(event: LabelledEvent): string | null {
       return null;
   }
 }
+
+const PLAIN_NAMES: Record<string, string> = {
+  account_prompt_shown: "Sign-up box shown",
+  account_prompt_closed: "Sign-up box closed",
+  account_nudge_click: "Sign-up nudge clicked",
+  account_created: "Account created",
+  quick_chat_shown: "Free-chat card shown",
+  quick_chat_closed: "Free-chat card closed",
+  chat_opened: "Chat assistant opened",
+  chat_booking_intent: "Chat: asked to book",
+  booking_draft_saved: "Booking draft saved",
+  booking_resumed: "Booking resumed",
+  booking_draft_discarded: "Booking draft removed",
+  exercise_click: "Exercise opened",
+  service_view: "Service viewed",
+  service_click: "Service clicked",
+  condition_click: "Condition clicked",
+};
+
+/** A readable title for any event name: a known label, else "some_event_name" -> "Some event name". */
+export function plainEventName(name: string): string {
+  const known = PLAIN_NAMES[name];
+  if (known) return known;
+  const words = name.replaceAll(/[_-]+/g, " ").trim();
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}

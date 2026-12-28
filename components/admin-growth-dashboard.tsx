@@ -14,7 +14,7 @@ import { pageBreakdown, splitVisitors, isUkVisit } from "@/lib/growth-breakdown"
 import { exitReasonLabel } from "@/lib/book-exit-prompt";
 import { isCallbackClick, ukJourney, ukJourneyBySource } from "@/lib/growth-booking-intent";
 import { withMaskedPaths } from "@/lib/private-paths";
-import { contactEventTitle } from "@/lib/growth-event-labels";
+import { contactEventTitle, plainEventName } from "@/lib/growth-event-labels";
 import { londonDayRange } from "@/lib/growth-day";
 import { channelLabel, eventChannel, eventSourceLabel } from "@/lib/traffic-source";
 import { ukAreaOf, visitorPlace } from "@/lib/visitor-area";
@@ -167,6 +167,7 @@ function eventTitle(event: GrowthEvent) {
   if (event.event === "page_view") return `${pageLabel(event.path)} page viewed`;
   if (event.event === "book_now_click") {
     const service = stringParam(event, "service_title") || stringParam(event, "service_slug") || stringParam(event, "service");
+    if (isCallbackClick(event)) return "Call-back button clicked";
     return service ? `Booking CTA clicked: ${formatLabel(service)}` : "Booking CTA clicked";
   }
   if (event.event === "library_view") {
@@ -183,7 +184,7 @@ function eventTitle(event: GrowthEvent) {
     const preview = stringParam(event, "message_preview");
     return preview ? `Patient asked: ${preview}` : "Patient chat message";
   }
-  return formatLabel(event.event);
+  return plainEventName(event.event);
 }
 
 function isPatientJourneyEvent(event: GrowthEvent) {
@@ -302,7 +303,11 @@ export function AdminGrowthDashboard() {
         (counts.get("call_click") ?? 0) + (counts.get("whatsapp_click") ?? 0) + (counts.get("email_click") ?? 0),
       visitRequests: counts.get("visit_request_sent") ?? 0,
       visitRequestsStarted: counts.get("visit_request_started") ?? 0,
-      funnel: FUNNEL.map((step) => ({ ...step, count: counts.get(step.event) ?? 0 })),
+      funnel: FUNNEL.map((step) => ({
+        ...step,
+        // Call-back buttons also fire book_now_click; they are not booking clicks.
+        count: step.event === "book_now_click" ? (counts.get("book_click_uk") ?? 0) + (counts.get("book_click_other") ?? 0) : (counts.get(step.event) ?? 0),
+      })),
       homeVisitFunnel: HOME_VISIT_FUNNEL.map((step) => ({ ...step, count: counts.get(step.event) ?? 0 })),
       requestFormSteps: REQUEST_FORM_STEPS.map((step) => ({ ...step, count: counts.get(step.event) ?? 0 })),
       exerciseConversion: EXERCISE_CONVERSION.map((step) => ({ ...step, count: counts.get(step.event) ?? 0 })),

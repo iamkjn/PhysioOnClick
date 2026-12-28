@@ -13,7 +13,8 @@ import { SkeletonRow, SkeletonStatGrid } from "@/components/skeleton";
 import { AdminGrowthDayPicker, dayPhrase, useGrowthDay } from "@/components/admin-growth-day-picker";
 import { isExercisePage, isOtherCountryVisit, isUkVisit } from "@/lib/growth-breakdown";
 import { withMaskedPaths } from "@/lib/private-paths";
-import { contactEventTitle } from "@/lib/growth-event-labels";
+import { isCallbackClick } from "@/lib/growth-booking-intent";
+import { contactEventTitle, plainEventName } from "@/lib/growth-event-labels";
 import { londonDayRange } from "@/lib/growth-day";
 import { eventSourceLabel } from "@/lib/traffic-source";
 import { ukAreaOf, visitorPlace } from "@/lib/visitor-area";
@@ -226,6 +227,7 @@ function eventTitle(event: GrowthEvent) {
   if (event.event === "page_view") return `${pageLabel(event.path)} page viewed`;
   if (event.event === "book_now_click") {
     const service = stringParam(event, "service_title") || stringParam(event, "service_slug") || stringParam(event, "service");
+    if (isCallbackClick(event)) return "Call-back button clicked";
     return service ? `Booking CTA clicked: ${formatLabel(service)}` : "Booking CTA clicked";
   }
   if (event.event === "library_view") {
@@ -240,7 +242,7 @@ function eventTitle(event: GrowthEvent) {
     const preview = stringParam(event, "message_preview");
     return preview ? `Patient asked: ${preview}` : "Patient chat message";
   }
-  return contactEventTitle(event) ?? EVENT_LABELS[event.event] ?? formatLabel(event.event);
+  return contactEventTitle(event) ?? EVENT_LABELS[event.event] ?? plainEventName(event.event);
 }
 
 function eventDetails(event: GrowthEvent) {
@@ -489,7 +491,7 @@ function AdminGrowthMetric({ metric, initialDay }: { metric: string; initialDay?
             const details = eventDetails(event);
             return (
               <li key={event.id}>
-                <span>{EVENT_LABELS[event.event] ?? formatLabel(event.event)}</span>
+                <span>{EVENT_LABELS[event.event] ?? plainEventName(event.event)}</span>
                 <strong>{eventTitle(event)}</strong>
                 <em>{event.path}</em>
                 <p className="admin-growth-detail-country">
