@@ -3,6 +3,7 @@ import { FieldValue, getAdminDb } from "@/lib/firebase-admin";
 import { requireOwnerRequest } from "@/lib/owner-request";
 import { UID_RE, cleanText, noStore } from "@/lib/admin-packages-server";
 import { minutesFor, serviceLabelFor } from "@/lib/cal-services";
+import { cleanFoundVia } from "@/lib/found-via";
 import { sendCalendarInvite } from "@/lib/calendar-invite";
 import { validateHomeVisit } from "@/lib/home-visit";
 import { MAX_PACKAGE_PRICE_PENCE, isDateKey, londonWallTimeToDate } from "@/lib/treatment-packages";
@@ -76,6 +77,7 @@ export async function POST(request: Request) {
     return bad("Enter a valid price.");
   }
   const notes = cleanText(body.notes, 600);
+  const foundVia = cleanFoundVia(body.foundVia);
 
   let home: { addressLine: string; postcode: string; homeVisitAddress: string } | null = null;
   if (visitType === "home") {
@@ -166,6 +168,7 @@ export async function POST(request: Request) {
     status: "upcoming",
     source: SOURCE,
     plannedVisit: true,
+    ...(foundVia ? { foundVia } : {}),
     paid: false,
     amountPaidPence: 0,
     paymentProvider: "package",
@@ -184,6 +187,15 @@ export async function POST(request: Request) {
     recordedBy: createdBy,
     createdAt: FieldValue.serverTimestamp(),
   });
+
+  // Remember how this patient found us, once, so later visits keep the answer.
+  if (foundVia && !patient.foundVia) {
+    try {
+      await db.collection("patients").doc(uid).update({ foundVia });
+    } catch {
+      // Not worth failing the appointment over.
+    }
+  }
 
   // Keep the address on the patient's account, once. Not worth failing over.
   if (home) {

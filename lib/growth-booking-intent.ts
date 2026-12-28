@@ -1,6 +1,6 @@
 import { isUkVisit } from "@/lib/growth-breakdown";
 
-type Clicky = { event: string; path: string; sessionId?: string; countryCode?: string; countryName?: string; params?: Record<string, unknown> };
+type Clicky = { event: string; path: string; sessionId?: string; countryCode?: string; countryName?: string; channel?: string; referrerHost?: string; userAgent?: string; params?: Record<string, unknown> };
 
 /**
  * `book_now_click` is also fired by the "ask for a call-back" buttons (source
@@ -34,4 +34,24 @@ export function ukJourney(events: Clicky[]) {
     { event: "uk_started", label: "Started the booking form", count: started.size },
     { event: "uk_enquired", label: "Sent a request or tapped call / WhatsApp / email", count: enquired.size },
   ];
+}
+
+/**
+ * The same UK journey, one row per place the visitor came from (Facebook,
+ * Google, direct...). `channelOf` reads the source from an event, so this file
+ * does not depend on how sources are worked out. Biggest source first.
+ */
+export function ukJourneyBySource(events: Clicky[], channelOf: (e: Clicky) => string) {
+  const bySource = new Map<string, Clicky[]>();
+  for (const e of events) {
+    if (!e.sessionId || !isUkVisit(e)) continue;
+    const key = channelOf(e) || "direct";
+    (bySource.get(key) ?? bySource.set(key, []).get(key)!).push(e);
+  }
+  return [...bySource.entries()]
+    .map(([channel, list]) => {
+      const [visited, opened, started, enquired] = ukJourney(list).map((r) => r.count);
+      return { channel, visited, opened, started, enquired };
+    })
+    .sort((a, b) => b.visited - a.visited);
 }

@@ -23,3 +23,28 @@ describe("growth booking intent", () => {
     expect(ukJourney(events).map((r) => r.count)).toEqual([2, 1, 1, 1]);
   });
 });
+
+import { ukJourneyBySource } from "@/lib/growth-booking-intent";
+
+describe("ukJourneyBySource", () => {
+  it("splits the UK journey by source, biggest first", () => {
+    const channelOf = (e: { params?: Record<string, unknown> }) => String(e.params?.ch ?? "direct");
+    const ev = (event: string, path: string, sessionId: string, ch: string, country = "GB") =>
+      ({ event, path, sessionId, countryCode: country, params: { ch } });
+    const rows = ukJourneyBySource(
+      [
+        ev("page_view", "/", "a", "facebook"),
+        ev("page_view", "/book", "a", "facebook"),
+        ev("visit_request_sent", "/book", "a", "facebook"),
+        ev("page_view", "/", "b", "google"),
+        ev("page_view", "/", "c", "google"),
+        ev("page_view", "/", "d", "google", "US"),
+      ],
+      channelOf,
+    );
+    expect(rows.map((r) => [r.channel, r.visited, r.opened, r.enquired])).toEqual([
+      ["google", 2, 0, 0],
+      ["facebook", 1, 1, 1],
+    ]);
+  });
+});

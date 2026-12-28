@@ -18913,3 +18913,9 @@ body:has(.cookie-consent) .chat-trigger { bottom: calc(var(--contact-bar-h, 0px)
 .book-exit-options button:hover, .book-exit-options button:focus-visible { border-color: #2a7fb8; background: #eef6fb; }
 .book-exit-thanks { margin: 0.25rem 2rem 0.25rem 0; font-weight: 600; }
 @media (max-width: 640px) { .book-exit { left: 0.75rem; right: 0.75rem; width: auto; } }
+
+.admin-growth-source-table { width: 100%; margin-top: 1rem; border-collapse: collapse; font-size: 0.9rem; }
+.admin-growth-source-table caption { text-align: left; font-weight: 600; padding-bottom: 0.4rem; }
+.admin-growth-source-table th, .admin-growth-source-table td { padding: 0.4rem 0.5rem; text-align: right; border-top: 1px solid rgba(11, 37, 69, 0.1); }
+.admin-growth-source-table thead th { color: rgba(11, 37, 69, 0.65); font-weight: 500; border-top: 0; }
+.admin-growth-source-table th:first-child { text-align: left; }

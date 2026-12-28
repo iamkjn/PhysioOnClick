@@ -1,6 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+
+import { FOUND_VIA } from "@/lib/found-via";
 import Link from "next/link";
 import { collection, getDocs } from "firebase/firestore";
 import { auth, db } from "@/lib/firebase";
@@ -77,6 +79,7 @@ const EMPTY = {
   addressLine: "",
   postcode: "",
   notes: "",
+  foundVia: "",
 };
 
 const todayKey = () => new Date().toLocaleDateString("en-CA", { timeZone: "Europe/London" });
@@ -192,6 +195,7 @@ export function AdminAppointmentForm() {
           postcode: form.postcode,
           pricePence,
           notes: form.notes,
+          foundVia: form.foundVia,
           allowOverlap: options.allowOverlap,
         },
       });
@@ -323,6 +327,15 @@ export function AdminAppointmentForm() {
             />
           </label>
         </div>
+        <label>
+          How did they find us? (optional)
+          <select className="input" value={form.foundVia} onChange={set("foundVia")}>
+            <option value="">Not recorded</option>
+            {FOUND_VIA.map((o) => (
+              <option key={o.id} value={o.id}>{o.label}</option>
+            ))}
+          </select>
+        </label>
         <label>Note (optional)<textarea className="input" rows={2} maxLength={600} value={form.notes} onChange={set("notes")} /></label>
 
         {sameName.length > 0 && (

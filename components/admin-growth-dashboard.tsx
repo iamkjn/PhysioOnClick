@@ -1,6 +1,7 @@
 "use client";
 
 import { collection, limit, onSnapshot, orderBy, query, where } from "firebase/firestore";
+import { AdminGrowthFoundVia } from "@/components/admin-growth-found-via";
 import { ExerciseAccountStats } from "@/components/admin-growth-exercise-accounts";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
@@ -11,7 +12,7 @@ import { SkeletonStatGrid } from "@/components/skeleton";
 import { AdminGrowthDayPicker, dayPhrase, useGrowthDay } from "@/components/admin-growth-day-picker";
 import { pageBreakdown, splitVisitors, isUkVisit } from "@/lib/growth-breakdown";
 import { exitReasonLabel } from "@/lib/book-exit-prompt";
-import { isCallbackClick, ukJourney } from "@/lib/growth-booking-intent";
+import { isCallbackClick, ukJourney, ukJourneyBySource } from "@/lib/growth-booking-intent";
 import { withMaskedPaths } from "@/lib/private-paths";
 import { contactEventTitle } from "@/lib/growth-event-labels";
 import { londonDayRange } from "@/lib/growth-day";
@@ -290,6 +291,7 @@ export function AdminGrowthDashboard() {
       bookClicksUk: counts.get("book_click_uk") ?? 0,
       callbackClicks: counts.get("callback_click") ?? 0,
       ukJourney: ukJourney(list),
+      ukBySource: ukJourneyBySource(list, eventChannel),
       checkouts: counts.get("checkout_started") ?? 0,
       bookings: counts.get("booking_confirmed") ?? 0,
       visitors: splitVisitors(list),
@@ -493,7 +495,27 @@ export function AdminGrowthDashboard() {
       <div className="admin-growth-grid">
         <InsightCard title="UK visitors to enquiry (people, this day)" href={forDay("/admin/growth/uk-visitors")} wide>
           <FunnelRows rows={stats.ukJourney} />
+          {stats.ukBySource.length ? (
+            <table className="admin-growth-source-table">
+              <caption>By where they came from</caption>
+              <thead>
+                <tr><th>Source</th><th>Visited</th><th>Booking page</th><th>Started</th><th>Enquired</th></tr>
+              </thead>
+              <tbody>
+                {stats.ukBySource.map((row) => (
+                  <tr key={row.channel}>
+                    <th scope="row">{channelLabel(row.channel)}</th>
+                    <td>{row.visited}</td>
+                    <td>{row.opened || "–"}</td>
+                    <td>{row.started || "–"}</td>
+                    <td>{row.enquired || "–"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          ) : null}
         </InsightCard>
+        <AdminGrowthFoundVia />
         {stats.exitPromptShown > 0 ? (
           <InsightCard title={`Why people left /book (asked ${stats.exitPromptShown}, answered ${stats.exitReasons.reduce((n, r) => n + r.count, 0)})`} href={forDay("/admin/growth/sessions")}>
             <RankedList items={stats.exitReasons} empty="Asked, but nobody has answered yet." />
