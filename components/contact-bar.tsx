@@ -39,7 +39,7 @@ const BAR_PATHS = new Set([
   "/guides",
 ]);
 
-const BAR_PREFIXES = ["/locations/", "/services/", "/exercises/", "/blog/", "/guides/", "/online-physiotherapy-for/", "/pay/"];
+const BAR_PREFIXES = ["/physiotherapy-home-visits/", "/locations/", "/services/", "/exercises/", "/blog/", "/guides/", "/online-physiotherapy-for/", "/pay/"];
 
 function isExercisePath(pathname: string): boolean {
   return pathname === "/exercises" || pathname.startsWith("/exercises/");

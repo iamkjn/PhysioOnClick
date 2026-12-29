@@ -19156,3 +19156,8 @@ body:has(.cookie-consent) .chat-trigger { bottom: calc(var(--contact-bar-h, 0px)
 /* Services: make the price link stand out */
 .services-price-link { font-weight: 700; color: var(--primary, #2f6f9f); text-decoration: underline; text-underline-offset: 3px; }
 .services-price-link:hover { text-decoration-thickness: 2px; }
+
+/* Town pages: collapsed list of other areas */
+.other-towns > summary { cursor: pointer; font-weight: 600; padding: 0.75rem 0; }
+.other-towns-list { list-style: none; margin: 0; padding: 0 0 0.5rem; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem 1rem; }
+@media (max-width: 520px) { .other-towns-list { grid-template-columns: minmax(0, 1fr); } }

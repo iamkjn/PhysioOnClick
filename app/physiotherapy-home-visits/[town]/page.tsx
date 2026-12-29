@@ -283,21 +283,18 @@ export default async function HomeVisitTownPage({
       <Reveal direction="up">
         <section className="page-section stack">
           <h2>Other places we visit</h2>
-          <ul className="location-grid">
-            {otherTowns.map((t) => (
-              <li key={t.slug}>
-                <Link className="location-card" href={homeVisitTownPath(t.slug)}>
-                  <img src={homeVisitTownImage(t.slug)} alt="" width={800} height={450} loading="lazy" />
-                  <span className="location-card-body">
-                    <span>
-                      <strong>{t.name}</strong>
-                      <span>{t.districts.join(", ")}</span>
-                    </span>
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <details className="other-towns">
+            <summary>See all {otherTowns.length} other areas</summary>
+            <ul className="other-towns-list">
+              {otherTowns.map((t) => (
+                <li key={t.slug}>
+                  <Link className="inline-link" href={homeVisitTownPath(t.slug)}>
+                    {t.name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </details>
           <p>
             <Link className="inline-link" href="/physiotherapy-home-visits-glasgow">Glasgow and everywhere else we cover</Link>
           </p>
