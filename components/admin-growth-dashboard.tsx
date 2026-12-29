@@ -504,7 +504,7 @@ export function AdminGrowthDashboard() {
         <InsightCard title="UK visitors to enquiry (people, this day)" href={forDay("/admin/growth/uk-visitors")} wide>
           <FunnelRows rows={stats.ukJourney} />
           {stats.ukBySource.length ? (
-            <table className="admin-growth-source-table">
+            <table className="admin-growth-source-table admin-growth-source-table--cards admin-growth-source-table--channel">
               <caption>By where they came from</caption>
               <thead>
                 <tr><th>Source</th><th>Visited</th><th>Booking page</th><th>Started</th><th>Enquired</th></tr>
@@ -525,7 +525,7 @@ export function AdminGrowthDashboard() {
         </InsightCard>
         {stats.ukByCampaign.length ? (
           <InsightCard title="Campaigns (UK people, this day)" href={forDay("/admin/growth/uk-visitors")} wide>
-            <table className="admin-growth-source-table">
+            <table className="admin-growth-source-table admin-growth-source-table--cards admin-growth-source-table--campaign">
               <thead>
                 <tr><th>Campaign</th><th>Source</th><th>Visited</th><th>Booking page</th><th>Started</th><th>Enquired</th></tr>
               </thead>

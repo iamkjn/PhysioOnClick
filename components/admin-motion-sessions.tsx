@@ -66,7 +66,7 @@ export function AdminMotionSessions({ patientUid, personId }: Props) {
       {sessions.length === 0 && <p className="muted">No motion check sessions yet.</p>}
       {sessions.length > 0 && (
         <div style={{ overflowX: "auto" }}>
-          <table className="dashboard-table">
+          <table className="dashboard-table dashboard-table--cards dashboard-table--motion">
             <caption className="sr-only">Recent &quot;Check your motion&quot; sessions for this patient</caption>
             <thead>
               <tr>

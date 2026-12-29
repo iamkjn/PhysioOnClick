@@ -18989,3 +18989,44 @@ body:has(.cookie-consent) .chat-trigger { bottom: calc(var(--contact-bar-h, 0px)
 @media (max-width: 760px) { .dashboard-table--invoices tbody td:nth-child(4)::before { content: "Service"; } }
 @media (max-width: 760px) { .dashboard-table--invoices tbody td:nth-child(5)::before { content: "Amount"; } }
 @media (max-width: 760px) { .dashboard-table--invoices tbody td:nth-child(6)::before { content: "PDF"; } }
+
+/* Growth + Motion tables as phone cards (2026-12-29) */
+@media (max-width: 760px) {
+  .admin-growth-source-table--cards,
+  .admin-growth-source-table--cards tbody { display: block; }
+  .admin-growth-source-table--cards thead {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+  }
+  .admin-growth-source-table--cards tbody { display: grid; gap: var(--space-3); }
+  .admin-growth-source-table--cards tbody tr {
+    display: grid; grid-template-columns: minmax(0, 1fr);
+    border: 1px solid #dce5e8; border-radius: 10px; background: white; overflow: hidden;
+  }
+  .admin-growth-source-table--cards tbody th,
+  .admin-growth-source-table--cards tbody td {
+    display: grid; grid-template-columns: minmax(96px, 40%) minmax(0, 1fr); gap: var(--space-3);
+    padding: 0.5rem var(--space-3); text-align: left; overflow-wrap: anywhere; min-width: 0;
+    border-top: 1px solid #edf2f4;
+  }
+  .admin-growth-source-table--cards tbody th {
+    display: block; border-top: 0; background: #eef5f8; color: #043246; font-weight: 700;
+  }
+  .admin-growth-source-table--cards tbody td::before {
+    color: #667a83; font-size: 11px; font-weight: 700; text-transform: uppercase;
+  }
+}
+@media (max-width: 760px) { .admin-growth-source-table--channel tbody td:nth-child(2)::before { content: "Visited"; } }
+@media (max-width: 760px) { .admin-growth-source-table--channel tbody td:nth-child(3)::before { content: "Booking page"; } }
+@media (max-width: 760px) { .admin-growth-source-table--channel tbody td:nth-child(4)::before { content: "Started"; } }
+@media (max-width: 760px) { .admin-growth-source-table--channel tbody td:nth-child(5)::before { content: "Enquired"; } }
+@media (max-width: 760px) { .admin-growth-source-table--campaign tbody td:nth-child(2)::before { content: "Source"; } }
+@media (max-width: 760px) { .admin-growth-source-table--campaign tbody td:nth-child(3)::before { content: "Visited"; } }
+@media (max-width: 760px) { .admin-growth-source-table--campaign tbody td:nth-child(4)::before { content: "Booking page"; } }
+@media (max-width: 760px) { .admin-growth-source-table--campaign tbody td:nth-child(5)::before { content: "Started"; } }
+@media (max-width: 760px) { .admin-growth-source-table--campaign tbody td:nth-child(6)::before { content: "Enquired"; } }
+@media (max-width: 760px) { .dashboard-table--motion tbody td:nth-child(1)::before { content: "Date"; } }
+@media (max-width: 760px) { .dashboard-table--motion tbody td:nth-child(2)::before { content: "Exercise"; } }
+@media (max-width: 760px) { .dashboard-table--motion tbody td:nth-child(3)::before { content: "Reps"; } }
+@media (max-width: 760px) { .dashboard-table--motion tbody td:nth-child(4)::before { content: "ROM achieved"; } }
+@media (max-width: 760px) { .dashboard-table--motion tbody td:nth-child(5)::before { content: "Quality"; } }
+@media (max-width: 760px) { .dashboard-table--motion tbody td:nth-child(6)::before { content: "Result"; } }
