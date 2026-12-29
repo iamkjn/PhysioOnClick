@@ -19137,6 +19137,7 @@ body:has(.cookie-consent) .chat-trigger { bottom: calc(var(--contact-bar-h, 0px)
   .session-stage__footer-actions .button { flex: 1 1 100%; justify-content: center; }
   .session-concern { min-width: 0; }
   .session-exercise-grid { grid-template-columns: minmax(0, 1fr); }
+}
 
 /* Home-visit price table on /pricing */
 .home-price-table-wrap { margin: 0 0 1.25rem; }
