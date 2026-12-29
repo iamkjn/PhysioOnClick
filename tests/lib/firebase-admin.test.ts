@@ -341,6 +341,128 @@ describe("sentinel transforms", () => {
   });
 });
 
+/**
+ * firebase-admin's `set(data, { merge: true })` masks down to the LEAVES of
+ * plain-object values, so a nested map is merged key by key. Masking only the
+ * top-level key makes the server replace the whole stored map — on 2026-11-20
+ * that wiped 7 of a patient's exercise ticks in `completions`.
+ */
+describe("merge set deep field mask", () => {
+  type Mod = Awaited<ReturnType<typeof loadModule>>;
+  /** Builds `data` from the SAME module instance, so its sentinels are recognised. */
+  async function mergeWrite(data: Record<string, unknown> | ((mod: Mod) => Record<string, unknown>)) {
+    const { calls } = mockFetch({});
+    const mod = await loadModule();
+    await mod.getAdminDb()!.collection("t").doc("d").set(typeof data === "function" ? data(mod) : data, { merge: true });
+    return (calls[0].body as any).writes[0];
+  }
+
+  it("masks each nested map key so stored siblings survive", async () => {
+    const write = await mergeWrite({
+      completions: { a: true, b: true },
+      physioMarked: { a: true },
+    });
+    expect(write.updateMask.fieldPaths).toEqual(["completions.a", "completions.b", "physioMarked.a"]);
+    expect(write.update.fields.completions).toEqual({
+      mapValue: { fields: { a: { booleanValue: true }, b: { booleanValue: true } } },
+    });
+  });
+
+  it("recurses through several levels of nesting", async () => {
+    const write = await mergeWrite({ a: { b: { c: 1, d: "x" } }, top: 2 });
+    expect(write.updateMask.fieldPaths).toEqual(["a.b.c", "a.b.d", "top"]);
+  });
+
+  it("backtick-quotes segments that are not simple identifiers", async () => {
+    const write = await mergeWrite({
+      completions: { "ex-170": true, ex_12: true, "2026-11-20": true },
+      "ex-1": 1,
+      "a.b": 2,
+      "tick`s": 3,
+      "back\\slash": 4,
+    });
+    expect(write.updateMask.fieldPaths).toEqual([
+      "completions.`ex-170`",
+      "completions.ex_12",
+      "completions.`2026-11-20`",
+      "`ex-1`",
+      // A dot inside a set() key is part of the field NAME, not a path separator.
+      "`a.b`",
+      "`tick\\`s`",
+      "`back\\\\slash`",
+    ]);
+  });
+
+  it("keeps nested sentinels out of the mask and lifts them to nested transforms", async () => {
+    const write = await mergeWrite(({ FieldValue }) => ({
+      name: "Jane",
+      meta: {
+        note: "n",
+        updatedAt: FieldValue.serverTimestamp(),
+        tags: FieldValue.arrayUnion("x"),
+      },
+      "ex-170": { at: FieldValue.serverTimestamp() },
+      loggedAt: FieldValue.serverTimestamp(),
+    }));
+    expect(write.updateMask.fieldPaths).toEqual(["name", "meta.note"]);
+    expect(write.updateTransforms).toEqual([
+      { fieldPath: "meta.updatedAt", setToServerValue: "REQUEST_TIME" },
+      { fieldPath: "meta.tags", appendMissingElements: { values: [{ stringValue: "x" }] } },
+      { fieldPath: "`ex-170`.at", setToServerValue: "REQUEST_TIME" },
+      { fieldPath: "loggedAt", setToServerValue: "REQUEST_TIME" },
+    ]);
+    // Sentinels never travel as plain field values.
+    expect(write.update.fields.meta.mapValue.fields).toEqual({ note: { stringValue: "n" } });
+  });
+
+  it("masks an empty map as a whole, clearing it like the SDK does", async () => {
+    const write = await mergeWrite({ completions: {}, a: { b: {} } });
+    expect(write.updateMask.fieldPaths).toEqual(["completions", "a.b"]);
+    expect(write.update.fields.completions).toEqual({ mapValue: { fields: {} } });
+  });
+
+  it("treats dates, timestamps, arrays and null as leaves", async () => {
+    const write = await mergeWrite(({ Timestamp }) => ({
+      when: new Date("2026-01-02T03:04:05.000Z"),
+      ts: Timestamp.fromDate(new Date("2026-01-02T03:04:05.000Z")),
+      list: [{ a: 1 }],
+      gone: null,
+    }));
+    expect(write.updateMask.fieldPaths).toEqual(["when", "ts", "list", "gone"]);
+    expect(write.update.fields.ts).toEqual({ timestampValue: "2026-01-02T03:04:05.000Z" });
+  });
+
+  it("uses the same deep mask for a batched merge set", async () => {
+    const { calls } = mockFetch({});
+    const { getAdminDb } = await loadModule();
+    const db = getAdminDb()!;
+    await db.batch().set(db.collection("t").doc("d"), { completions: { "ex-1": true } }, { merge: true }).commit();
+    expect((calls[0].body as any).writes[0].updateMask.fieldPaths).toEqual(["completions.`ex-1`"]);
+  });
+
+  it("leaves update() masking top-level keys, so it still replaces a nested map", async () => {
+    const { calls } = mockFetch({});
+    const { getAdminDb } = await loadModule();
+    await getAdminDb()!.collection("t").doc("d").update({ completions: { a: true } });
+    expect((calls[0].body as any).writes[0].updateMask.fieldPaths).toEqual(["completions"]);
+  });
+
+  it("lifts a nested sentinel into a transform on update() and full set() too", async () => {
+    const { calls } = mockFetch({});
+    const { getAdminDb, FieldValue } = await loadModule();
+    const db = getAdminDb()!;
+    await db.collection("t").doc("d").update({ meta: { at: FieldValue.serverTimestamp(), n: 1 } });
+    await db.collection("t").doc("e").set({ meta: { at: FieldValue.serverTimestamp() } });
+
+    const update = (calls[0].body as any).writes[0];
+    expect(update.updateMask.fieldPaths).toEqual(["meta"]);
+    expect(update.updateTransforms).toEqual([{ fieldPath: "meta.at", setToServerValue: "REQUEST_TIME" }]);
+    const fullSet = (calls[1].body as any).writes[0];
+    expect(fullSet.updateMask).toBeUndefined();
+    expect(fullSet.updateTransforms).toEqual([{ fieldPath: "meta.at", setToServerValue: "REQUEST_TIME" }]);
+  });
+});
+
 describe("queries", () => {
   it("sends a bare fieldFilter for a single where", async () => {
     const { calls } = mockFetch([]);

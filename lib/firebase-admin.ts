@@ -267,6 +267,79 @@ function decodeFields(fields: Record<string, FirestoreValue>): Record<string, un
 
 type Write = Record<string, unknown>;
 
+function isSentinel(value: unknown): boolean {
+  return value === SERVER_TIMESTAMP || value instanceof ArrayUnionValue;
+}
+
+/** A `{...}` literal — not a Date, Timestamp, array, sentinel or other class. */
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  if (value === null || typeof value !== "object") return false;
+  const proto = Object.getPrototypeOf(value);
+  return proto === Object.prototype || proto === null;
+}
+
+const SIMPLE_SEGMENT = /^[_a-zA-Z][_a-zA-Z0-9]*$/;
+
+/**
+ * Formats one field name as a field-path segment. Firestore only accepts bare
+ * identifiers unquoted; anything else (`ex-170`, `2026-11-20`, `a.b`) must be
+ * backtick-quoted with `\` and `` ` `` escaped — the same rule firebase-admin's
+ * FieldPath.formattedName applies.
+ */
+function quoteSegment(key: string): string {
+  if (SIMPLE_SEGMENT.test(key)) return key;
+  return "`" + key.replace(/\\/g, "\\\\").replace(/`/g, "\\`") + "`";
+}
+
+function joinPath(parent: string | null, segment: string): string {
+  return parent === null ? segment : `${parent}.${segment}`;
+}
+
+/**
+ * Lifts every sentinel, at any depth of plain-object nesting, into a transform
+ * on its full field path. encodeFields() drops sentinels from the encoded map,
+ * so without this a nested serverTimestamp/arrayUnion silently vanishes.
+ */
+function collectTransforms(
+  data: Record<string, unknown>,
+  parent: string | null,
+  out: Record<string, unknown>[],
+  segment: (key: string) => string,
+): void {
+  for (const [key, value] of Object.entries(data)) {
+    const path = joinPath(parent, segment(key));
+    if (value === SERVER_TIMESTAMP) {
+      out.push({ fieldPath: path, setToServerValue: "REQUEST_TIME" });
+    } else if (value instanceof ArrayUnionValue) {
+      out.push({
+        fieldPath: path,
+        appendMissingElements: { values: value.values.map(encodeValue) },
+      });
+    } else if (isPlainObject(value)) {
+      collectTransforms(value, path, out, quoteSegment);
+    }
+  }
+}
+
+/**
+ * The mask for `set(data, { merge: true })`: one path per LEAF, recursing into
+ * plain objects, exactly like firebase-admin's DocumentMask.fromObject. Masking
+ * only `completions` makes the server replace the whole stored map; masking
+ * `completions.a` merges key `a` into it. An empty map is a leaf (it is set to
+ * `{}`, as in the SDK). Sentinels are left out — see the note in buildWrite.
+ */
+function collectLeafPaths(data: Record<string, unknown>, parent: string | null, out: string[]): void {
+  for (const [key, value] of Object.entries(data)) {
+    if (isSentinel(value)) continue;
+    const path = joinPath(parent, quoteSegment(key));
+    if (isPlainObject(value) && Object.keys(value).length > 0) {
+      collectLeafPaths(value, path, out);
+    } else {
+      out.push(path);
+    }
+  }
+}
+
 /**
  * Builds a Firestore REST `Write`. Sentinel values (serverTimestamp/arrayUnion)
  * cannot travel as plain fields — they lift into `updateTransforms`.
@@ -276,17 +349,11 @@ function buildWrite(
   data: Record<string, unknown>,
   mode: "set" | "merge" | "update",
 ): Write {
+  // update() keeps its top-level keys verbatim, as it always has: firebase-admin
+  // reads update() keys as field paths, while set() keys are literal names.
+  const topSegment = mode === "update" ? (key: string) => key : quoteSegment;
   const transforms: Record<string, unknown>[] = [];
-  for (const [key, value] of Object.entries(data)) {
-    if (value === SERVER_TIMESTAMP) {
-      transforms.push({ fieldPath: key, setToServerValue: "REQUEST_TIME" });
-    } else if (value instanceof ArrayUnionValue) {
-      transforms.push({
-        fieldPath: key,
-        appendMissingElements: { values: value.values.map(encodeValue) },
-      });
-    }
-  }
+  collectTransforms(data, null, transforms, topSegment);
 
   const write: Write = {
     update: { name, fields: encodeFields(data) },
@@ -302,9 +369,15 @@ function buildWrite(
     // discards the existing array instead of appending to it. Verified against
     // the Firestore emulator; serverTimestamp hides this bug (delete-then-set
     // looks identical to set), arrayUnion exposes it.
-    const maskPaths = Object.keys(data).filter(
-      (key) => data[key] !== SERVER_TIMESTAMP && !(data[key] instanceof ArrayUnionValue),
-    );
+    let maskPaths: string[];
+    if (mode === "merge") {
+      maskPaths = [];
+      collectLeafPaths(data, null, maskPaths);
+    } else {
+      // update() replaces a nested map given as a top-level key — the real
+      // SDK's update() does the same, so this stays top-level only.
+      maskPaths = Object.keys(data).filter((key) => !isSentinel(data[key]));
+    }
     write.updateMask = { fieldPaths: maskPaths };
   }
   if (mode === "update") {
