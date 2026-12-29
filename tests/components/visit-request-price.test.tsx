@@ -15,6 +15,9 @@ const pick = (name: RegExp) => fireEvent.click(screen.getByRole("radio", { name 
 
 async function sendFor(postcode: string) {
   next();
+  type(/full name/i, "John Smith");
+  type("Phone", "07518 953611");
+  next();
   type(/^postcode/i, postcode);
   type(/town/i, "Town");
   next();
@@ -23,10 +26,8 @@ async function sendFor(postcode: string) {
   type(/preferred date/i, "2099-01-05");
   pick(/evening/i);
   next();
-  type(/full name/i, "John Smith");
   pick(/^male/i);
   type(/date of birth/i, "1950-04-02");
-  type("Phone", "07518 953611");
   type("Email", "john@example.com");
   next();
   screen.getAllByRole("checkbox").forEach((box) => fireEvent.click(box));

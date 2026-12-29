@@ -45,6 +45,7 @@ export function contactEventTitle(event: LabelledEvent): string | null {
     }
     case "visit_request_step": {
       const names: Record<string, string> = {
+        contact: "your contact",
         location: "location",
         soon: "how soon",
         date: "preferred date",
@@ -54,6 +55,10 @@ export function contactEventTitle(event: LabelledEvent): string | null {
       const step = event.params?.step;
       return `Call-back form: reached ${typeof step === "string" && names[step] ? names[step] : "the next step"}`;
     }
+    case "visit_request_contact_saved":
+      return "Left a name and number (kept as unfinished)";
+    case "exit_callback_sent":
+      return "Asked for a ring when leaving the booking page";
     case "visit_request_started":
       return "Started the call-back form";
     case "visit_request_sent":

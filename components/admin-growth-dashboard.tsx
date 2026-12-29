@@ -126,12 +126,15 @@ const HOME_VISIT_FUNNEL: { event: string; label: string }[] = [
 /** How far people get through the call-back form (first step is "started"). */
 const REQUEST_FORM_STEPS: { event: string; label: string }[] = [
   { event: "visit_request_started", label: "Condition step done" },
+  { event: "visit_request_step:contact", label: "Reached your contact" },
+  { event: "visit_request_contact_saved", label: "Left a number (kept as unfinished)" },
   { event: "visit_request_step:location", label: "Reached location" },
   { event: "visit_request_step:soon", label: "Reached how soon" },
   { event: "visit_request_step:date", label: "Reached preferred date" },
   { event: "visit_request_step:details", label: "Reached your details" },
   { event: "visit_request_step:consent", label: "Reached consent" },
   { event: "visit_request_sent", label: "Request sent" },
+  { event: "exit_callback_sent", label: "Rescued: asked for a ring when leaving" },
 ];
 
 const EXERCISE_CONVERSION: { event: string; label: string }[] = [

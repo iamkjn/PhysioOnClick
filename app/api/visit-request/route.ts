@@ -2,6 +2,7 @@ import { formatPounds, sessionPricePence } from "@/lib/home-visit-pricing";
 import { NextResponse } from "next/server";
 
 import { FieldValue, getAdminDb } from "@/lib/firebase-admin";
+import { cleanPartialId, partialDocId } from "@/lib/partial-lead";
 import { clientIp, isRateLimited } from "@/lib/rate-limit";
 import { PRACTICE_PHONE } from "@/lib/practice-contact";
 import { channelLabel, cleanChannel } from "@/lib/traffic-source";
@@ -135,6 +136,18 @@ export async function POST(request: Request) {
       saved = true;
     } catch (error) {
       console.error("[visit-request] save failed", error);
+    }
+    // The unfinished copy of this same request is no longer needed.
+    const partialId = cleanPartialId(body.partialId);
+    if (partialId) {
+      try {
+        await db.collection("enquiries").doc(partialDocId(partialId)).set(
+          { status: "completed", unfinished: false, completedAt: FieldValue.serverTimestamp() },
+          { merge: true },
+        );
+      } catch {
+        // Only tidies the unfinished copy; the request itself is saved.
+      }
     }
   }
 

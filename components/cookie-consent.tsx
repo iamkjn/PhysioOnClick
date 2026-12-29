@@ -55,6 +55,13 @@ export function CookieConsent() {
     }
   }, [isAdminRoute]);
 
+  // "Cookie settings" in the footer asks to see the choice again.
+  useEffect(() => {
+    const reopen = () => setVisible(true);
+    window.addEventListener("poc-cookie-reopen", reopen);
+    return () => window.removeEventListener("poc-cookie-reopen", reopen);
+  }, []);
+
   function choose(granted: boolean) {
     try {
       localStorage.setItem(STORAGE_KEY, granted ? "granted" : "denied");

@@ -17,8 +17,17 @@ const next = () => fireEvent.click(screen.getByRole("button", { name: /continue/
 const type = (label: RegExp | string, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
 const pick = (name: RegExp) => fireEvent.click(screen.getByRole("radio", { name }));
 
+const contact = () => {
+  type(/full name/i, "John Smith");
+  type("Phone", "07518 953611");
+  next();
+};
+const finalBody = () =>
+  JSON.parse(fetchMock.mock.calls.find((c) => c[0] === "/api/visit-request")![1]!.body as string);
+
 function toDetails() {
   next();
+  contact();
   type(/^postcode/i, "g72 8fe");
   type(/town/i, "Cambuslang");
   next();
@@ -29,10 +38,8 @@ function toDetails() {
   next();
 }
 function fillDetails() {
-  type(/full name/i, "John Smith");
   pick(/^male/i);
   type(/date of birth/i, "1950-04-02");
-  type("Phone", "07518 953611");
   type("Email", "john@example.com");
   next();
 }
@@ -58,11 +65,30 @@ describe("VisitRequestForm", () => {
     send();
     expect(await screen.findByRole("heading", { name: /thanks, john/i })).toBeInTheDocument();
     expect(screen.getByText(/pay before or after your session/i)).toBeInTheDocument();
-    expect(JSON.parse(fetchMock.mock.calls[0][1]!.body as string)).toMatchObject({
+    expect(finalBody()).toMatchObject({
       visitType: "home", concern: "falls", town: "Cambuslang", urgency: "week",
       preferredDate: "2099-01-05", preferredTime: "evening", gender: "male",
       dateOfBirth: "1950-04-02", email: "john@example.com", emergencyPhone: "", consent: true,
     });
+  });
+
+  it("keeps the name and number as soon as the contact step is passed, so they can be rung", () => {
+    render(<VisitRequestForm />);
+    pick(/falls/i);
+    next();
+    contact();
+    const call = fetchMock.mock.calls.find((c) => c[0] === "/api/visit-request/partial")!;
+    expect(JSON.parse(call[1]!.body as string)).toMatchObject({
+      name: "John Smith", phone: "07518 953611", concern: "falls", step: "contact",
+    });
+    expect(trackGrowthEvent).toHaveBeenCalledWith("visit_request_contact_saved", expect.anything());
+  });
+
+  it("does not keep anything before a valid name and number", () => {
+    render(<VisitRequestForm />);
+    next();
+    next();
+    expect(fetchMock.mock.calls.find((c) => c[0] === "/api/visit-request/partial")).toBeUndefined();
   });
 
   it("makes email compulsory and the emergency contact optional", () => {
@@ -71,12 +97,13 @@ describe("VisitRequestForm", () => {
     next();
     expect(screen.getByText("Add your email address.")).toBeInTheDocument();
     expect(screen.queryByText(/leave this empty/i)).toBeNull();
-    expect(fetchMock).not.toHaveBeenCalled();
+    expect(fetchMock.mock.calls.find((c) => c[0] === "/api/visit-request")).toBeUndefined();
   });
 
   it("fills the town from the postcode, keeping one the patient typed", () => {
     render(<VisitRequestForm />);
     next();
+    contact();
     type(/^postcode/i, "pa1 1aa");
     expect(screen.getByLabelText(/town/i)).toHaveValue("Paisley");
     type(/town/i, "Ralston");
@@ -88,6 +115,7 @@ describe("VisitRequestForm", () => {
   it("starts the preferred date at tomorrow", () => {
     render(<VisitRequestForm />);
     next();
+    contact();
     type(/^postcode/i, "g72 8fe");
     next();
     next();
@@ -104,20 +132,21 @@ describe("VisitRequestForm", () => {
     first.unmount();
 
     render(<VisitRequestForm />);
-    expect(screen.getByText("Step 6 of 6")).toBeInTheDocument();
+    expect(screen.getByText("Step 7 of 7")).toBeInTheDocument();
     expect(screen.getAllByRole("checkbox")[0]).toBeChecked();
     screen.getAllByRole("checkbox").slice(1).forEach((box) => fireEvent.click(box));
     send();
     expect(await screen.findByRole("heading", { name: /thanks, john/i })).toBeInTheDocument();
-    expect(JSON.parse(fetchMock.mock.calls[0][1]!.body as string)).toMatchObject({ name: "John Smith", town: "Cambuslang" });
+    expect(finalBody()).toMatchObject({ name: "John Smith", town: "Cambuslang" });
     expect(window.sessionStorage.getItem("poc-request-form")).toBeNull();
   });
 
   it("skips the address for video", () => {
     render(<VisitRequestForm />);
     pick(/video call/i);
-    expect(screen.getByText("Step 1 of 5")).toBeInTheDocument();
+    expect(screen.getByText("Step 1 of 6")).toBeInTheDocument();
     next();
+    contact();
     expect(screen.queryByLabelText(/^postcode/i)).toBeNull();
   });
 
@@ -127,13 +156,14 @@ describe("VisitRequestForm", () => {
     fillDetails();
     send();
     expect(screen.getByText(/tick all three/i)).toBeInTheDocument();
-    expect(fetchMock).not.toHaveBeenCalled();
+    expect(fetchMock.mock.calls.find((c) => c[0] === "/api/visit-request")).toBeUndefined();
   });
 
   it("uses the postcode from the homepage check", () => {
     window.sessionStorage.setItem("poc-request-postcode", "G31 4HS");
     render(<VisitRequestForm />);
     next();
+    contact();
     expect(screen.getByLabelText(/^postcode/i)).toHaveValue("G31 4HS");
   });
 

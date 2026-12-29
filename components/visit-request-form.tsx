@@ -10,6 +10,7 @@ import { currentVisitSource, trackGrowthEvent } from "@/lib/growth-tracking";
 import { isCoveredPostcode, outwardCode } from "@/lib/home-visit-area";
 import { formatPounds, sessionPricePence } from "@/lib/home-visit-pricing";
 import { normalisePostcode } from "@/lib/home-visit";
+import { PARTIAL_ID_KEY } from "@/lib/partial-lead";
 import { postTown } from "@/lib/post-town";
 import { PRACTICE_PHONE, PRACTICE_PHONE_HREF } from "@/lib/practice-contact";
 import {
@@ -28,18 +29,19 @@ import {
   type RequestVisitType,
 } from "@/lib/visit-request";
 
-type Step = "condition" | "location" | "soon" | "date" | "details" | "consent";
+type Step = "condition" | "contact" | "location" | "soon" | "date" | "details" | "consent";
 const FULL_POSTCODE = /^[A-Z]{1,2}\d[A-Z\d]? \d[A-Z]{2}$/;
 const STEPS: Record<Step, { title: string; question: string; Icon: typeof Activity; fields: RequestField[] }> = {
   condition: { title: "Your condition", question: "What can we help you with?", Icon: Activity, fields: [] },
+  contact: { title: "Your contact", question: "Who should we ask for, and what number reaches you?", Icon: UserRound, fields: ["name", "phone"] },
   location: { title: "Your location", question: "Where would you like to be seen?", Icon: MapPin, fields: ["postcode", "town"] },
   soon: { title: "How soon?", question: "How soon would you like to be seen?", Icon: Clock, fields: [] },
   date: { title: "Preferred date", question: "When works best for you?", Icon: CalendarDays, fields: ["preferredDate", "preferredTime"] },
   details: {
     title: "Your details",
-    question: "Almost done. How can we reach you?",
+    question: "Almost done. A few last details.",
     Icon: UserRound,
-    fields: ["name", "gender", "dateOfBirth", "phone", "email", "emergencyPhone", "note"],
+    fields: ["gender", "dateOfBirth", "email", "emergencyPhone", "note"],
   },
   consent: { title: "Consent", question: "Please read and agree before sending.", Icon: ShieldCheck, fields: [] },
 };
@@ -246,12 +248,55 @@ export function VisitRequestForm({ source = "request_visit_page" }: { source?: s
     return false;
   }
 
+  /** Our own id for this visitor's unfinished request, kept in this tab. */
+  function partialId(): string {
+    try {
+      let id = window.sessionStorage.getItem(PARTIAL_ID_KEY) ?? "";
+      if (!/^[a-z0-9-]{16,48}$/i.test(id)) {
+        id = (globalThis.crypto?.randomUUID?.() ?? `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}-${Math.random().toString(36).slice(2)}`).toLowerCase();
+        window.sessionStorage.setItem(PARTIAL_ID_KEY, id);
+      }
+      return id;
+    } catch {
+      return "";
+    }
+  }
+
+  // From the contact step on, a valid name and number are kept so the practice
+  // can ring someone who gets stuck. Sent again as each step is passed.
+  function savePartial(at: Step) {
+    const id = partialId();
+    if (!id) return;
+    void fetch("/api/visit-request/partial", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      keepalive: true,
+      body: JSON.stringify({
+        partialId: id,
+        name: values.name,
+        phone: values.phone,
+        concern: values.concern,
+        visitType,
+        postcode: values.postcode,
+        town: values.town,
+        preferredDate: values.preferredDate,
+        step: at,
+        hp_ref: honeypot.current?.value ?? "",
+        channel: currentVisitSource().channel,
+      }),
+    }).catch(() => undefined);
+  }
+
   async function submit(event: React.FormEvent) {
     event.preventDefault();
     // Enter in a field on an earlier step means "continue".
     if (step !== "consent") {
       if (!check(STEPS[step].fields)) return;
       markStarted(step);
+      if (step !== "condition") {
+        savePartial(step);
+        if (step === "contact") trackGrowthEvent("visit_request_contact_saved", { source });
+      }
       go(1);
       return;
     }
@@ -272,6 +317,7 @@ export function VisitRequestForm({ source = "request_visit_page" }: { source?: s
           ...values,
           visitType,
           consent: true,
+          partialId: partialId(),
           hp_ref: honeypot.current?.value ?? "",
           channel: currentVisitSource().channel,
         }),
@@ -448,6 +494,17 @@ export function VisitRequestForm({ source = "request_visit_page" }: { source?: s
         </>
       ) : null}
 
+      {step === "contact" ? (
+        <>
+          {input("name", "Full name", { autoComplete: "name", maxLength: 80 })}
+          {input("phone", "Phone", { type: "tel", autoComplete: "tel", placeholder: "07123 456789", maxLength: 20 })}
+          <p className="visit-request-small muted">
+            We only use this to call you about your request. If you get stuck on the way, we may ring to help you finish.{" "}
+            <Link href="/privacy-policy">Privacy</Link>
+          </p>
+        </>
+      ) : null}
+
       {step === "location" ? (
         <>
           {input("postcode", "Postcode", { autoComplete: "postal-code", autoCapitalize: "characters", placeholder: "G1 1AA", maxLength: 10 })}
@@ -494,14 +551,10 @@ export function VisitRequestForm({ source = "request_visit_page" }: { source?: s
 
       {step === "details" ? (
         <>
-          {input("name", "Full name", { autoComplete: "name", maxLength: 80 })}
           {tiles("gender", "Gender (optional)", GENDERS, "request-tiles--three")}
           {error("gender")}
           {input("dateOfBirth", "Date of birth (optional)", { type: "date", autoComplete: "bday" })}
-          <div className="request-pair">
-            {input("phone", "Phone", { type: "tel", autoComplete: "tel", placeholder: "07123 456789", maxLength: 20 })}
-            {input("email", "Email", { type: "email", autoComplete: "email" })}
-          </div>
+          {input("email", "Email", { type: "email", autoComplete: "email" })}
           <div className="request-pair">
             <label htmlFor="visit-emergencyName">
               <span>

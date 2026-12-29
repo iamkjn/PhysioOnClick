@@ -2,7 +2,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 
 const track = vi.fn();
-vi.mock("@/lib/growth-tracking", () => ({ trackGrowthEvent: (...a: unknown[]) => track(...a) }));
+vi.mock("@/lib/growth-tracking", () => ({
+  trackGrowthEvent: (...a: unknown[]) => track(...a),
+  currentVisitSource: () => ({ channel: "direct", referrerHost: "" }),
+}));
 
 import { BookExitPrompt } from "@/components/book-exit-prompt";
 
@@ -55,5 +58,41 @@ describe("BookExitPrompt", () => {
     act(() => void vi.advanceTimersByTime(13_000));
     leaveThroughTop();
     expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("lets someone leave their number to be rung, and then stops asking", async () => {
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ ok: true }) });
+    vi.stubGlobal("fetch", fetchMock);
+    window.sessionStorage.setItem("poc-partial-lead", "abcd1234-abcd-1234-abcd-1234567890ab");
+    render(<BookExitPrompt />);
+    act(() => void vi.advanceTimersByTime(13_000));
+    leaveThroughTop();
+    fireEvent.change(screen.getByLabelText(/your name/i), { target: { value: "John Smith" } });
+    fireEvent.change(screen.getByLabelText(/phone number/i), { target: { value: "07518 953611" } });
+    fireEvent.click(screen.getByRole("checkbox"));
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: /ring me/i }));
+    });
+    const [, init] = fetchMock.mock.calls[0];
+    expect(JSON.parse(init.body)).toMatchObject({
+      name: "John Smith", phone: "07518 953611", quick: true, consent: true, partialId: "abcd1234-abcd-1234-abcd-1234567890ab",
+    });
+    expect(track).toHaveBeenCalledWith("exit_callback_sent", { source: "book_page" });
+    expect(screen.getByText(/we.ll ring you/i)).toBeInTheDocument();
+    vi.unstubAllGlobals();
+  });
+
+  it("will not send without a number or the tick", async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    render(<BookExitPrompt />);
+    act(() => void vi.advanceTimersByTime(13_000));
+    leaveThroughTop();
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: /ring me/i }));
+    });
+    expect(screen.getByRole("alert")).toBeInTheDocument();
+    expect(fetchMock).not.toHaveBeenCalled();
+    vi.unstubAllGlobals();
   });
 });

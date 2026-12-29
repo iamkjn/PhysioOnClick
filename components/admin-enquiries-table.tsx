@@ -4,6 +4,7 @@ import { collection, doc, onSnapshot, orderBy, query, limit, updateDoc } from "f
 import { db } from "@/lib/firebase";
 import { SkeletonTable } from "@/components/skeleton";
 import { useToast } from "@/components/toast-provider";
+import { followUpMessage } from "@/lib/partial-lead";
 import { channelLabel } from "@/lib/traffic-source";
 import {
   DAY_PARTS,
@@ -26,6 +27,8 @@ type EnquiryRecord = {
   createdAtLabel: string;
   /** Set on "Request a home visit" call-back requests. */
   isVisitRequest: boolean;
+  /** Started the booking form, left a number, did not finish. */
+  isUnfinished: boolean;
   postcode: string;
   covered: boolean;
   visitTimes: string[];
@@ -37,6 +40,13 @@ type EnquiryRecord = {
 function telHref(phone: string) {
   const digits = phone.replace(/[^\d+]/g, "");
   return `tel:${digits.startsWith("0") ? `+44${digits.slice(1)}` : digits}`;
+}
+
+/** WhatsApp chat with the patient, opened with the follow-up message ready to send. */
+export function whatsappFollowUpHref(phone: string, name: string) {
+  const digits = phone.replace(/[^\d]/g, "");
+  const intl = digits.startsWith("0") ? `44${digits.slice(1)}` : digits;
+  return `https://wa.me/${intl}?text=${encodeURIComponent(followUpMessage(name))}`;
 }
 
 /** Opens Admin → Patients with "Add patient" pre-filled from a call-back request. */
@@ -70,12 +80,14 @@ export function addPatientHref(item: { name: string; phone: string }) {
 // "resolved" reuses the success-toned confirmed modifier.
 const STATUS_PILL_CLASS: Record<string, string> = {
   "new":         "dashboard-status-pill status-pending",
+  "unfinished":  "dashboard-status-pill status-pending",
   "in-progress": "dashboard-status-pill",
   "resolved":    "dashboard-status-pill status-confirmed",
 };
 
 const STATUS_LABEL: Record<string, string> = {
   "new": "New",
+  "unfinished": "Unfinished",
   "in-progress": "In progress",
   "resolved": "Resolved",
 };
@@ -90,7 +102,7 @@ export function AdminEnquiriesTable() {
     if (!db) return;
     const q = query(collection(db, "enquiries"), orderBy("createdAt", "desc"), limit(25));
     return onSnapshot(q, (snapshot) => {
-      setEnquiries(snapshot.docs.map((d) => {
+      setEnquiries(snapshot.docs.filter((d) => d.data().status !== "completed").map((d) => {
         const data = d.data();
         const ts = typeof data.createdAt?.toDate === "function" ? data.createdAt.toDate() : null;
         return {
@@ -102,6 +114,7 @@ export function AdminEnquiriesTable() {
           message:        String(data.message || ""),
           status:         String(data.status || "new"),
           isVisitRequest: data.kind === "visit-request",
+          isUnfinished:   data.kind === "visit-request-partial",
           postcode:       String(data.postcode || ""),
           covered:        data.covered === true,
           visitTimes:     Array.isArray(data.visitTimes) ? data.visitTimes.map(String) : [],
@@ -129,6 +142,7 @@ export function AdminEnquiriesTable() {
   }
 
   const newCount = enquiries.filter((e) => e.status === "new").length;
+  const unfinishedCount = enquiries.filter((e) => e.isUnfinished && e.status === "unfinished").length;
 
   return (
     <div>
@@ -143,6 +157,9 @@ export function AdminEnquiriesTable() {
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: "var(--space-3)" }}>
           <span className="dashboard-table-count">{enquiries.length} enquiries</span>
+          {unfinishedCount > 0 && (
+            <span className="dashboard-status-pill status-pending">{unfinishedCount} unfinished: ring them</span>
+          )}
           {newCount > 0 && (
             <span className="dashboard-status-pill status-pending">{newCount} new</span>
           )}
@@ -190,6 +207,19 @@ export function AdminEnquiriesTable() {
                         <a href={telHref(item.phone)} style={{ fontWeight: 700, fontSize: "var(--text-sm)" }}>{item.phone}</a>
                       ) : null}
                       {item.email ? <div>{item.email}</div> : null}
+                      {item.isUnfinished && item.phone ? (
+                        <div style={{ marginTop: 4, display: "flex", gap: 6, flexWrap: "wrap" }}>
+                          <a href={telHref(item.phone)} className="button small secondary">Ring</a>
+                          <a
+                            href={whatsappFollowUpHref(item.phone, item.name)}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="button small secondary"
+                          >
+                            WhatsApp: help finish
+                          </a>
+                        </div>
+                      ) : null}
                       {item.isVisitRequest ? (
                         <div style={{ marginTop: 4 }}>
                           <a href={addPatientHref(item)} className="button small secondary">Add as patient</a>

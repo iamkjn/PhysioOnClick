@@ -10,7 +10,9 @@ import {
   MIN_TIME_ON_PAGE_MS,
   REQUEST_SENT_KEY,
 } from "@/lib/book-exit-prompt";
-import { trackGrowthEvent } from "@/lib/growth-tracking";
+import { currentVisitSource, trackGrowthEvent } from "@/lib/growth-tracking";
+import { PARTIAL_ID_KEY } from "@/lib/partial-lead";
+import { visitRequestErrors } from "@/lib/visit-request";
 
 function stored(key: string) {
   try {
@@ -30,6 +32,12 @@ function stored(key: string) {
 export function BookExitPrompt() {
   const [open, setOpen] = useState(false);
   const [thanked, setThanked] = useState(false);
+  const [called, setCalled] = useState(false);
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [ok, setOk] = useState(false);
+  const [problem, setProblem] = useState("");
+  const [sending, setSending] = useState(false);
   const arrived = useRef(0);
 
   useEffect(() => {
@@ -77,10 +85,61 @@ export function BookExitPrompt() {
   }, []);
 
   useEffect(() => {
-    if (!thanked) return;
-    const t = setTimeout(() => setOpen(false), 2500);
+    if (!thanked && !called) return;
+    const t = setTimeout(() => setOpen(false), called ? 4000 : 2500);
     return () => clearTimeout(t);
-  }, [thanked]);
+  }, [thanked, called]);
+
+  async function askForCall(event: React.FormEvent) {
+    event.preventDefault();
+    const found = visitRequestErrors({ name, phone, email: "", quick: true });
+    if (found.name || found.phone) {
+      setProblem(found.name || found.phone || "");
+      return;
+    }
+    if (!ok) {
+      setProblem("Tick the box so we can ring you.");
+      return;
+    }
+    setSending(true);
+    setProblem("");
+    let partialId = "";
+    try {
+      partialId = window.sessionStorage.getItem(PARTIAL_ID_KEY) ?? "";
+    } catch {
+      // Storage blocked: nothing to tidy up.
+    }
+    try {
+      const res = await fetch("/api/visit-request", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name,
+          phone,
+          email: "",
+          note: "Asked for a call back when leaving the booking form.",
+          quick: true,
+          consent: true,
+          partialId,
+          channel: currentVisitSource().channel,
+        }),
+      });
+      const json = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
+      if (!res.ok || !json.ok) throw new Error(json.error);
+      trackGrowthEvent("exit_callback_sent", { source: "book_page" });
+      trackGrowthEvent("visit_request_sent", { source: "exit_prompt" });
+      try {
+        window.sessionStorage.setItem(REQUEST_SENT_KEY, "1");
+      } catch {
+        // Storage blocked: at worst the card can show again.
+      }
+      setCalled(true);
+    } catch (error) {
+      setProblem((error as Error).message || "Sorry, that didn't send. Please call or WhatsApp us.");
+    } finally {
+      setSending(false);
+    }
+  }
 
   if (!open) return null;
 
@@ -89,12 +148,46 @@ export function BookExitPrompt() {
       <button type="button" className="book-exit-close" aria-label="Close" onClick={() => setOpen(false)}>
         <X aria-hidden="true" />
       </button>
-      {thanked ? (
+      {called ? (
+        <p className="book-exit-thanks">Thank you. We&rsquo;ll ring you, usually within a day.</p>
+      ) : thanked ? (
         <p className="book-exit-thanks">Thank you, that helps us improve.</p>
       ) : (
         <>
-          <h2 id="book-exit-title">Before you go, what stopped you?</h2>
-          <p className="muted">One tap is plenty. We don&rsquo;t record anything else.</p>
+          <h2 id="book-exit-title">Would you rather we ring you?</h2>
+          <p className="muted">Leave your name and number and we&rsquo;ll call to sort it out with you. Nothing to pay.</p>
+          <form className="book-exit-call" noValidate onSubmit={(e) => void askForCall(e)}>
+            <input
+              aria-label="Your name"
+              placeholder="Your name"
+              autoComplete="name"
+              maxLength={80}
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+            />
+            <input
+              aria-label="Your phone number"
+              placeholder="Phone number"
+              type="tel"
+              autoComplete="tel"
+              maxLength={20}
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+            />
+            <label className="request-check">
+              <input type="checkbox" checked={ok} onChange={(e) => setOk(e.target.checked)} />
+              <span>OK to ring me about this. <a href="/privacy-policy">Privacy</a></span>
+            </label>
+            {problem ? (
+              <p className="field-error" role="alert">
+                {problem}
+              </p>
+            ) : null}
+            <button type="submit" className="button primary" disabled={sending}>
+              {sending ? "Sending…" : "Ring me"}
+            </button>
+          </form>
+          <p className="muted book-exit-or">Or tell us what stopped you:</p>
           <div className="book-exit-options">
             {EXIT_REASONS.map((reason) => (
               <button

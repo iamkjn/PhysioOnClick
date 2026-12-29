@@ -21,6 +21,11 @@ const docs = [
       status: "new",
     },
   },
+  {
+    id: "u1",
+    data: { name: "Mary Jones", email: "", phone: "07700 900123", service: "Unfinished request", message: "Started a home visit request (Falls / mobility) and did not finish it.", kind: "visit-request-partial", status: "unfinished" },
+  },
+  { id: "u2", data: { name: "Done Already", phone: "07700 900999", message: "x", kind: "visit-request-partial", status: "completed" } },
   { id: "c1", data: { name: "Ann", email: "ann@example.com", phone: "", service: "General", message: "A question about prices please", status: "new" } },
 ];
 
@@ -63,5 +68,16 @@ describe("AdminEnquiriesTable call-back requests", () => {
     expect(addPatientHref({ name: "John Smith", phone: "07518 953611" })).toBe(
       "/admin/patients?add=1&name=John+Smith&phone=07518+953611",
     );
+  });
+
+  it("flags an unfinished request with Ring and a ready WhatsApp message, and hides ones since finished", () => {
+    render(<AdminEnquiriesTable />);
+    const row = screen.getByText("Mary Jones").closest("tr")!;
+    expect(within(row).getByRole("link", { name: "Ring" })).toHaveAttribute("href", "tel:+447700900123");
+    const wa = within(row).getByRole("link", { name: /help finish/i }).getAttribute("href")!;
+    expect(wa).toContain("https://wa.me/447700900123?text=");
+    expect(decodeURIComponent(wa)).toContain("Hi Mary");
+    expect(screen.getByText(/1 unfinished: ring them/i)).toBeInTheDocument();
+    expect(screen.queryByText("Done Already")).toBeNull();
   });
 });

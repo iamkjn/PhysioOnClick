@@ -1,5 +1,6 @@
 "use client";
 
+import { CookieSettingsLink } from "@/components/cookie-settings-link";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { PRACTICE_PHONE, PRACTICE_PHONE_HREF } from "@/lib/structured-data";
@@ -27,6 +28,7 @@ export function SiteFooter() {
           <Link href="/contact">Contact</Link>
           <Link href="/terms">Terms</Link>
           <Link href="/privacy-policy">Privacy Policy</Link>
+          <CookieSettingsLink />
           <Link href="/cancellation-policy">Cancellation &amp; Refunds</Link>
           <Link href="/medical-disclaimer">Medical Disclaimer</Link>
           <Link href="/professional-standards">Professional Standards</Link>

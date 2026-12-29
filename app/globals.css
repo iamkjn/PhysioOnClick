@@ -19173,5 +19173,27 @@ body:has(.cookie-consent) .chat-trigger { bottom: calc(var(--contact-bar-h, 0px)
     padding: 0.6rem 0;
     background: linear-gradient(to top, var(--surface, #fffdf8) 70%, transparent);
   }
-  body:has(.cookie-consent) .request-card .request-actions { bottom: calc(var(--contact-bar-h, 64px) + 72px + env(safe-area-inset-bottom, 0px)); }
 }
+
+/* Cookie notice on phones: a slim strip at the very top of the page that
+   scrolls away with it, so nothing sits over the buttons. Nothing is accepted
+   until the visitor taps Accept. Desktop keeps the fixed bottom bar. */
+@media (max-width: 760px) {
+  .cookie-consent,
+  body:has(.contact-bar) .cookie-consent {
+    position: static;
+    bottom: auto;
+    border-width: 0 0 1px;
+    z-index: auto;
+    padding: 6px 12px;
+  }
+  body:has(.cookie-consent) .chat-trigger { bottom: calc(var(--contact-bar-h, 0px) + 10px + env(safe-area-inset-bottom, 0px)); }
+  body:has(.cookie-consent) .quick-chat { bottom: calc(var(--contact-bar-h, 0px) + 24px + env(safe-area-inset-bottom, 0px)); }
+}
+.footer-grid .footer-link-button { display: block; margin: 0.4rem 0; background: none; border: 0; padding: 0; font: inherit; color: rgba(255, 255, 255, 0.78); text-align: left; cursor: pointer; }
+.footer-grid .footer-link-button:hover { color: white; }
+
+/* Exit card: ring-me-instead form */
+.book-exit-call { display: grid; gap: 0.5rem; margin: 0.5rem 0; }
+.book-exit-call input:not([type="checkbox"]) { width: 100%; padding: 0.6rem 0.75rem; border: 1px solid var(--line, #d8d2c4); border-radius: 10px; font: inherit; }
+.book-exit-or { margin: 0.5rem 0 0.25rem; font-size: 0.85rem; }

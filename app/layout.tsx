@@ -119,6 +119,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             <a className="skip-link" href="#main-content">
               Skip to content
             </a>
+            <CookieConsent />
             {isDevWorker ? (
               // Testing environment only: anyone who lands here (old search
               // result, shared link) must not mistake it for the real practice.
@@ -139,7 +140,6 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
                 dev and localhost. To bring it back, render <ChatWidget /> unconditionally. */}
             {process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID === "physioonclick-prod" ? null : <ChatWidget />}
             <ConnectivityOverlay />
-            <CookieConsent />
           </ToastProvider>
         </PersonProvider>
       </body>
