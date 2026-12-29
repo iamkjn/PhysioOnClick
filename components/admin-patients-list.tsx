@@ -187,7 +187,7 @@ export function AdminPatientsList() {
         <input
           type="text"
           className="input"
-          placeholder="Search by name, relationship, primary account, email or phone..."
+          placeholder="Search name, email or phone"
           aria-label="Search patients"
           value={search}
           onChange={(e) => setSearch(e.target.value)}

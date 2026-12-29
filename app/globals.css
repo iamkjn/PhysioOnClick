@@ -19030,3 +19030,23 @@ body:has(.cookie-consent) .chat-trigger { bottom: calc(var(--contact-bar-h, 0px)
 @media (max-width: 760px) { .dashboard-table--motion tbody td:nth-child(4)::before { content: "ROM achieved"; } }
 @media (max-width: 760px) { .dashboard-table--motion tbody td:nth-child(5)::before { content: "Quality"; } }
 @media (max-width: 760px) { .dashboard-table--motion tbody td:nth-child(6)::before { content: "Result"; } }
+
+/* Admin Sessions + Patients on phones (2026-12-29) */
+@media (max-width: 760px) {
+  .admin-page-hero { flex-direction: column; align-items: stretch; gap: var(--space-3); }
+  .admin-page-hero--compact { min-height: 0; }
+  .admin-page-hero p { max-width: none; }
+  .admin-page-metrics { width: 100%; }
+  .admin-page-metrics span { flex: 1 1 auto; text-align: center; }
+  .admin-directory-toolbar .input { width: 100%; min-width: 0; }
+  .admin-segmented-filter { display: flex; width: 100%; overflow-x: auto; }
+  .admin-segmented-filter button { flex: 1 0 auto; white-space: nowrap; }
+  .admin-patient-row { align-items: flex-start; gap: 0.65rem; padding: 0.75rem; }
+  .admin-patient-row-copy { flex: 1 1 auto; }
+  .admin-patient-row-copy strong { flex-wrap: wrap; }
+  .admin-patient-row-copy > span:last-child { overflow: visible; text-overflow: clip; white-space: normal; overflow-wrap: anywhere; }
+  .admin-patient-row-arrow { align-self: center; }
+  .admin-add-patient__grid { grid-template-columns: minmax(0, 1fr); }
+  .admin-add-patient__actions .button { flex: 1 1 100%; justify-content: center; }
+  .admin-add-patient .input { width: 100%; min-width: 0; }
+}
