@@ -19152,3 +19152,7 @@ body:has(.cookie-consent) .chat-trigger { bottom: calc(var(--contact-bar-h, 0px)
   .home-price-table th, .home-price-table td { padding: 0.7rem 0.6rem; }
   .home-price-table td { font-size: 1rem; }
 }
+
+/* Services: make the price link stand out */
+.services-price-link { font-weight: 700; color: var(--primary, #2f6f9f); text-decoration: underline; text-underline-offset: 3px; }
+.services-price-link:hover { text-decoration-thickness: 2px; }

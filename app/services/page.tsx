@@ -139,10 +139,11 @@ export default function ServicesPage() {
                   <NoSnippet>{formatCurrency(initialAssessmentPrice)}</NoSnippet>.{" "}
                   <TrackedContentLink
                     href="/pricing"
+                    className="services-price-link"
                     event="service_click"
                     params={{ source: "services_see_prices", service_slug: service.slug, service_title: service.title }}
                   >
-                    See prices by area
+                    See prices by area &rarr;
                   </TrackedContentLink>
                 </p>
               </div>
