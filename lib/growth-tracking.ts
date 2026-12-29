@@ -8,6 +8,7 @@ export type GrowthEventName =
   | "book_now_click"
   | "service_view"
   | "service_click"
+  | "page_engagement"
   | "library_view"
   | "blog_saved"
   | "exercise_click"
@@ -146,7 +147,7 @@ function looksAutomated() {
   return navigator.webdriver === true || performance.now() < MIN_HUMAN_TAP_MS;
 }
 
-export function trackGrowthEvent(event: GrowthEventName, params?: GrowthEventParams) {
+export function trackGrowthEvent(event: GrowthEventName, params?: GrowthEventParams, options?: { path?: string }) {
   if (typeof window === "undefined") return;
   if (event === "visit_request_sent") {
     try {
@@ -155,7 +156,8 @@ export function trackGrowthEvent(event: GrowthEventName, params?: GrowthEventPar
       // the exit prompt may still show; harmless
     }
   }
-  const path = cleanPath(window.location.pathname);
+  // `options.path`: an event sent as the visitor leaves must name the page they were on, not the next one.
+  const path = cleanPath(options?.path ?? window.location.pathname);
   if (path === "/admin" || path.startsWith("/admin/")) return;
   if (rejectedAnalytics()) return;
   if (CONTACT_TAPS.has(event) && looksAutomated()) return;

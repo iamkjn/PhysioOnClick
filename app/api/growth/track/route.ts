@@ -12,6 +12,7 @@ const ALLOWED_EVENTS = new Set([
   "book_now_click",
   "service_view",
   "service_click",
+  "page_engagement",
   "library_view",
   "blog_saved",
   "exercise_click",
@@ -94,6 +95,11 @@ const SAFE_PARAM_KEYS = new Set([
   "visit_type",
   "filled",
   "has_slot",
+  "page",
+  "scroll_pct",
+  "seconds",
+  "price_seen",
+  "clicked",
 ]);
 
 function cleanString(value: unknown, max = 160) {

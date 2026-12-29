@@ -13,6 +13,8 @@ import { initialAssessmentPrice } from "@/lib/site-data";
 import { specialtyImagePath, specialtyPages } from "@/lib/specialty-pages";
 import { formatCurrency } from "@/lib/utils";
 import { Reveal } from "@/components/reveal";
+import { PageEngagementTracker } from "@/components/page-engagement-tracker";
+import { homeVisitPrices } from "@/lib/home-visit-pricing";
 import { TrackedBookLink } from "@/components/tracked-book-link";
 import { TrackedContentLink } from "@/components/tracked-content-link";
 
@@ -29,6 +31,7 @@ export default function ServicesPage() {
 
   return (
     <div className="site-shell">
+      <PageEngagementTracker page="services" />
       <section className="simple-page-hero">
         <h1>
           Our <span>Services</span>
@@ -131,7 +134,17 @@ export default function ServicesPage() {
                   Reserve your visit
                   <span className="sr-only"> for {service.title}</span>
                 </TrackedBookLink>
-                <p className="muted">Video assessment <NoSnippet>{formatCurrency(initialAssessmentPrice)}</NoSnippet></p>
+                <p className="muted">
+                  Home visit <NoSnippet>{homeVisitPrices.initial}</NoSnippet> or video{" "}
+                  <NoSnippet>{formatCurrency(initialAssessmentPrice)}</NoSnippet>.{" "}
+                  <TrackedContentLink
+                    href="/pricing"
+                    event="service_click"
+                    params={{ source: "services_see_prices", service_slug: service.slug, service_title: service.title }}
+                  >
+                    See prices by area
+                  </TrackedContentLink>
+                </p>
               </div>
             </div>
           </article>

@@ -8,6 +8,8 @@ import { HOME_VISIT_PRICE_NOTE, homeVisitPrices, PAYMENT_METHODS_NOTE } from "@/
 import { getPublicPricing } from "@/lib/public-content";
 import { initialAssessmentPrice, pricing } from "@/lib/site-data";
 import { formatCurrency } from "@/lib/utils";
+import { HomeVisitPriceTable } from "@/components/home-visit-price-table";
+import { PageEngagementTracker } from "@/components/page-engagement-tracker";
 import { PricingChooser } from "@/components/pricing-chooser";
 import { ContactOptions } from "@/components/contact-options";
 import { Reveal } from "@/components/reveal";
@@ -39,6 +41,7 @@ export default function PricingPage() {
 
   return (
     <div className="site-shell">
+      <PageEngagementTracker page="pricing" />
       <section className="simple-page-hero">
         <h1>
           Physiotherapy <span>Prices</span>
@@ -70,6 +73,7 @@ export default function PricingPage() {
             include <Link href="/manual-therapy-glasgow">hands-on treatment (manual therapy)</Link> where
             appropriate.
           </p>
+          <HomeVisitPriceTable />
           <div className="pricing-grid pricing-grid-two">
             {online.map((item) => (
               <article key={item.id} className="simple-price-card">
@@ -98,6 +102,10 @@ export default function PricingPage() {
           <Reveal direction="up">
             <h2>Video appointments <span>(UK-wide)</span></h2>
           </Reveal>
+          <p className="muted" style={{ margin: "0.75rem 0 1.25rem" }}>
+            Video costs less because there is no travel, and works anywhere in the UK. A home visit lets us
+            treat you hands-on in your own space. Same physiotherapist either way.
+          </p>
           <div className="pricing-grid pricing-grid-two">
             {online.map((item, i) => (
               <Reveal key={item.id} direction="up" delay={i * 100}>
@@ -106,14 +114,15 @@ export default function PricingPage() {
                   <p className="muted">{item.duration}</p>
                   <strong><NoSnippet>{formatCurrency(item.price)}</NoSnippet></strong>
                   <p>{noSnippetPrices(item.description)}</p>
-                  <Link
+                  <TrackedBookLink
                     className="button primary"
                     href={`/book?service=${item.id}`}
-                    aria-label={`Book ${item.title}`}
-                    style={{ marginTop: "auto" }}
+                    serviceSlug={item.id}
+                    source="pricing_page_video_card"
+                    event="book_now_click"
                   >
                     Reserve your visit
-                  </Link>
+                  </TrackedBookLink>
                 </article>
               </Reveal>
             ))}
@@ -146,7 +155,7 @@ export default function PricingPage() {
           </details>
           <details>
             <summary>How much does private physiotherapy cost in the UK?</summary>
-            <p>At the four UK providers we checked, prices ranged from <NoSnippet>&pound;44</NoSnippet> for a 30-minute online session to <NoSnippet>&pound;125</NoSnippet> for a first appointment. Here, the initial online assessment is <NoSnippet>{formatCurrency(initialAssessmentPrice)}</NoSnippet> and follow-ups are <NoSnippet>{formatCurrency(followUp)}</NoSnippet>, with no travel time. <Link href="/guides/private-physiotherapy-cost-uk">Private physiotherapy cost in the UK, explained</Link>.</p>
+            <p>At the four UK providers we checked, prices ranged from <NoSnippet>&pound;44</NoSnippet> for a 30-minute online session to <NoSnippet>&pound;125</NoSnippet> for a first appointment. Here, the initial online assessment is <NoSnippet>{formatCurrency(initialAssessmentPrice)}</NoSnippet> and follow-ups are <NoSnippet>{formatCurrency(followUp)}</NoSnippet>, with no travel time. A home visit around Glasgow is <NoSnippet>{homeVisitPrices.initial}</NoSnippet> for the first visit, and the table above shows your exact price by area. <Link href="/guides/private-physiotherapy-cost-uk">Private physiotherapy cost in the UK, explained</Link>.</p>
           </details>
           <details>
             <summary>Do I need a GP referral, and how quickly can I be seen?</summary>

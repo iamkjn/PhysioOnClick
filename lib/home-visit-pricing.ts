@@ -75,3 +75,27 @@ export const PAYMENT_REASSURANCE =
 
 export const PAYMENT_CHOICE_SHORT = "Nothing to pay up front. Pay after your session.";
 export const PAYMENT_CHOICE_EYEBROW = "Nothing to pay up front. Cash accepted for home visits";
+
+/**
+ * Plain-English towns for each band, for the price table on /pricing. Same
+ * order as HOME_VISIT_BANDS (nearest first); the district list in
+ * lib/home-visit-area stays the source of truth for what a postcode costs.
+ */
+export const HOME_VISIT_BAND_PLACES: readonly { drive: string; places: string }[] = [
+  {
+    drive: "Up to about 30 minutes away",
+    places: "Glasgow, Paisley, Clydebank, Bearsden, Bishopbriggs, Cumbernauld, Hamilton, Motherwell, Coatbridge, Airdrie, East Kilbride, Newton Mearns",
+  },
+  {
+    drive: "About 45 minutes away",
+    places: "Dumbarton, Barrhead, Erskine, Johnstone, Bridge of Weir, Lanark, Falkirk, Grangemouth, Bathgate",
+  },
+  {
+    drive: "About an hour away",
+    places: "Greenock, Port Glasgow, Gourock, Alexandria, Kilmarnock, Irvine, Stirling, Alloa, Livingston",
+  },
+  {
+    drive: "Further out",
+    places: "Helensburgh, Ayr, Troon, Prestwick, Dunfermline, Edinburgh (west)",
+  },
+];

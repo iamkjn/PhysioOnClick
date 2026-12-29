@@ -172,6 +172,11 @@ function eventTitle(event: GrowthEvent) {
     if (isCallbackClick(event)) return "Call-back button clicked";
     return service ? `Booking CTA clicked: ${formatLabel(service)}` : "Booking CTA clicked";
   }
+  if (event.event === "page_engagement") {
+    const where = stringParam(event, "page") === "services" ? "Services" : "Pricing";
+    const did = event.params?.clicked === true ? "then booked or got in touch" : "then left without a next step";
+    return `${where} page: stayed ${Number(event.params?.seconds) || 0}s, read ${Number(event.params?.scroll_pct) || 0}%, ${did}`;
+  }
   if (event.event === "library_view") {
     const title = stringParam(event, "exercise_title") || stringParam(event, "exercise_slug");
     return title ? `Exercise viewed: ${formatLabel(title)}` : "Exercise guide viewed";
@@ -313,6 +318,7 @@ export function AdminGrowthDashboard() {
       })),
       homeVisitFunnel: HOME_VISIT_FUNNEL.map((step) => ({ ...step, count: counts.get(step.event) ?? 0 })),
       requestFormSteps: REQUEST_FORM_STEPS.map((step) => ({ ...step, count: counts.get(step.event) ?? 0 })),
+      priceServiceEngagement: priceServiceEngagement(list),
       exerciseConversion: EXERCISE_CONVERSION.map((step) => ({ ...step, count: counts.get(step.event) ?? 0 })),
       exitReasons: top(exitReasons, 7),
       exitPromptShown: counts.get("booking_exit_prompt_shown") ?? 0,
@@ -578,6 +584,9 @@ export function AdminGrowthDashboard() {
         <InsightCard title="Call-back form steps" href={forDay("/admin/growth/visit-requests")}>
           <FunnelRows rows={stats.requestFormSteps} />
         </InsightCard>
+        <InsightCard title="Pricing and services: what visitors did" href={forDay("/admin/growth/page-views")}>
+          <FunnelRows rows={stats.priceServiceEngagement} />
+        </InsightCard>
         <InsightCard title="Exercise conversion" href={forDay("/admin/growth/exercise-views")}>
           <FunnelRows rows={stats.exerciseConversion} />
         </InsightCard>
@@ -635,6 +644,24 @@ function InsightCard({ title, href, wide, children }: { title: string; href: str
       {children}
     </section>
   );
+}
+
+/** What people did on /pricing and /services, from the page_engagement event sent when they leave. */
+function priceServiceEngagement(list: GrowthEvent[]) {
+  const rows: { event: string; label: string; count: number }[] = [];
+  for (const page of ["pricing", "services"] as const) {
+    const left = list.filter((event) => event.event === "page_engagement" && stringParam(event, "page") === page);
+    const name = page === "pricing" ? "Pricing" : "Services";
+    const count = (test: (event: GrowthEvent) => boolean) => left.filter(test).length;
+    rows.push(
+      { event: `${page}:visits`, label: `${name}: visits that stayed 1s+`, count: left.length },
+      { event: `${page}:read`, label: `${name}: stayed 10s+`, count: count((e) => Number(e.params?.seconds) >= 10) },
+      { event: `${page}:scrolled`, label: `${name}: scrolled past halfway`, count: count((e) => Number(e.params?.scroll_pct) >= 50) },
+      { event: `${page}:prices`, label: `${name}: saw the prices`, count: count((e) => e.params?.price_seen === true) },
+      { event: `${page}:acted`, label: `${name}: booked, called or messaged`, count: count((e) => e.params?.clicked === true) },
+    );
+  }
+  return rows;
 }
 
 function FunnelRows({ rows: allRows }: { rows: { event: string; label: string; count: number }[] }) {

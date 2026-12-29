@@ -19137,4 +19137,17 @@ body:has(.cookie-consent) .chat-trigger { bottom: calc(var(--contact-bar-h, 0px)
   .session-stage__footer-actions .button { flex: 1 1 100%; justify-content: center; }
   .session-concern { min-width: 0; }
   .session-exercise-grid { grid-template-columns: minmax(0, 1fr); }
+
+/* Home-visit price table on /pricing */
+.home-price-table-wrap { margin: 0 0 1.25rem; }
+.home-price-table { width: 100%; border-collapse: collapse; background: var(--surface, #fff); border: 1px solid rgba(0,0,0,0.1); border-radius: 12px; overflow: hidden; }
+.home-price-table th, .home-price-table td { padding: 0.85rem 1rem; text-align: left; vertical-align: top; border-bottom: 1px solid rgba(0,0,0,0.08); }
+.home-price-table thead th { font-size: 0.85rem; font-weight: 600; background: rgba(0,0,0,0.03); }
+.home-price-table tbody tr:last-child th, .home-price-table tbody tr:last-child td { border-bottom: 0; }
+.home-price-table td { font-weight: 700; font-size: 1.1rem; white-space: nowrap; }
+.home-price-table-drive { display: block; font-weight: 600; }
+.home-price-table-places { display: block; font-weight: 400; font-size: 0.9rem; opacity: 0.75; margin-top: 0.2rem; }
+@media (max-width: 640px) {
+  .home-price-table th, .home-price-table td { padding: 0.7rem 0.6rem; }
+  .home-price-table td { font-size: 1rem; }
 }
