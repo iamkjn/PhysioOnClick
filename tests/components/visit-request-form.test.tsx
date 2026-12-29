@@ -84,6 +84,17 @@ describe("VisitRequestForm", () => {
     expect(trackGrowthEvent).toHaveBeenCalledWith("visit_request_contact_saved", expect.anything());
   });
 
+  it("pre-selects the first condition and sends it if nothing else is chosen", async () => {
+    render(<VisitRequestForm />);
+    expect(screen.getByRole("radio", { name: /back \/ neck pain/i })).toBeChecked();
+    toDetails();
+    fillDetails();
+    agree();
+    send();
+    await screen.findByRole("heading", { name: /thanks, john/i });
+    expect(finalBody()).toMatchObject({ concern: "back-neck" });
+  });
+
   it("does not keep anything before a valid name and number", () => {
     render(<VisitRequestForm />);
     next();

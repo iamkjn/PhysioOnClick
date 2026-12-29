@@ -190,6 +190,8 @@ export function VisitRequestForm({ source = "request_visit_page" }: { source?: s
     doneRef.current?.scrollIntoView?.({ block: "center" });
   }, [state]);
 
+  // The first condition is pre-selected, so a request never arrives without one.
+  const concern = values.concern || VISIT_CONCERNS[0].id;
   const normalised = normalisePostcode(values.postcode.trim());
   const postcodeComplete = FULL_POSTCODE.test(normalised);
   const covered = video || (postcodeComplete && isCoveredPostcode(normalised));
@@ -275,7 +277,7 @@ export function VisitRequestForm({ source = "request_visit_page" }: { source?: s
         partialId: id,
         name: values.name,
         phone: values.phone,
-        concern: values.concern,
+        concern,
         visitType,
         postcode: values.postcode,
         town: values.town,
@@ -315,6 +317,7 @@ export function VisitRequestForm({ source = "request_visit_page" }: { source?: s
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           ...values,
+          concern,
           visitType,
           consent: true,
           partialId: partialId(),
@@ -415,7 +418,7 @@ export function VisitRequestForm({ source = "request_visit_page" }: { source?: s
             <input
               type="radio"
               name={key}
-              checked={values[key] === option.id}
+              checked={(key === "concern" ? concern : values[key]) === option.id}
               onChange={() => {
                 markStarted(key);
                 set(key, option.id);
