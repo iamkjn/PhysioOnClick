@@ -450,7 +450,7 @@ export function VisitRequestForm({ source = "request_visit_page" }: { source?: s
 
       {step === "location" ? (
         <>
-          {input("postcode", "Postcode", { autoComplete: "postal-code", autoCapitalize: "characters", placeholder: "G72 8FE", maxLength: 10 })}
+          {input("postcode", "Postcode", { autoComplete: "postal-code", autoCapitalize: "characters", placeholder: "G1 1AA", maxLength: 10 })}
           {postcodeComplete ? (
             <span className={covered ? "visit-coverage is-covered" : "visit-coverage"}>
               {covered
@@ -458,7 +458,7 @@ export function VisitRequestForm({ source = "request_visit_page" }: { source?: s
                 : `Send your request and we'll talk about the options for ${outwardCode(normalised)}.`}
             </span>
           ) : null}
-          {input("town", "Town / city", { autoComplete: "address-level2", maxLength: 60 })}
+          {input("town", "Town / city (optional)", { autoComplete: "address-level2", maxLength: 60 })}
           <label htmlFor="visit-address">
             <span>
               Address line <span className="muted">(optional)</span>

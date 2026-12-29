@@ -40,6 +40,11 @@ describe("visit request rules", () => {
     });
   });
 
+  it("accepts a home request with no town typed", () => {
+    const parsed = parseVisitRequest({ ...full, town: "" });
+    expect("value" in parsed).toBe(true);
+  });
+
   it("marks postcodes outside the home-visit area but still accepts them", () => {
     const parsed = parseVisitRequest({ ...full, postcode: "EH1 1AA" });
     expect("value" in parsed && parsed.value.covered).toBe(false);
@@ -57,7 +62,7 @@ describe("visit request rules", () => {
 
   it("explains what's missing, field by field", () => {
     expect(Object.keys(visitRequestErrors({ name: "", phone: "", email: "" })).sort()).toEqual(
-      ["email", "name", "phone", "postcode", "preferredDate", "town"],
+      ["email", "name", "phone", "postcode", "preferredDate"],
     );
     expect(Object.keys(visitRequestErrors({ name: "", phone: "", email: "", quick: true })).sort()).toEqual(
       ["name", "phone"],

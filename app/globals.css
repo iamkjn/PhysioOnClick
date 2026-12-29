@@ -19161,3 +19161,17 @@ body:has(.cookie-consent) .chat-trigger { bottom: calc(var(--contact-bar-h, 0px)
 .other-towns > summary { cursor: pointer; font-weight: 600; padding: 0.75rem 0; }
 .other-towns-list { list-style: none; margin: 0; padding: 0 0 0.5rem; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem 1rem; }
 @media (max-width: 520px) { .other-towns-list { grid-template-columns: minmax(0, 1fr); } }
+
+/* Booking form on phones: keep Continue reachable and offer the short form early */
+.request-quick-jump { display: none; }
+@media (max-width: 760px) {
+  .request-quick-jump { display: block; margin: 0 0 0.75rem; font-weight: 600; }
+  .request-card .request-actions {
+    position: sticky;
+    bottom: calc(var(--contact-bar-h, 64px) + 8px + env(safe-area-inset-bottom, 0px));
+    z-index: 5;
+    padding: 0.6rem 0;
+    background: linear-gradient(to top, var(--surface, #fffdf8) 70%, transparent);
+  }
+  body:has(.cookie-consent) .request-card .request-actions { bottom: calc(var(--contact-bar-h, 64px) + 72px + env(safe-area-inset-bottom, 0px)); }
+}

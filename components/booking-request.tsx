@@ -10,11 +10,14 @@ export function BookingRequest({ source }: { source: string }) {
         <span className="eyebrow">{PAYMENT_CHOICE_EYEBROW}</span>
         <h1>Request an appointment</h1>
         <p>Tell us what you need and when suits you. We call you to confirm the time.</p>
+        <p className="request-quick-jump">
+          <a href="#quick-query">Short on time? Just leave your name and number.</a>
+        </p>
         <div className="request-card">
           <VisitRequestForm source={source} />
         </div>
       </div>
-      <aside className="request-col">
+      <aside className="request-col" id="quick-query">
         <span className="eyebrow">Short on time?</span>
         <h2>Quick query</h2>
         <p>Leave your details and we&rsquo;ll call you back.</p>

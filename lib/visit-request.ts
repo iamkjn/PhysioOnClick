@@ -149,8 +149,7 @@ export function visitRequestErrors(input: RequestInput) {
   if (input.visitType !== "video") {
     const postcode = normalisePostcode((input.postcode ?? "").trim());
     if (!postcode) errors.postcode = "Add your postcode so we know where to visit.";
-    else if (!UK_POSTCODE_RE.test(postcode)) errors.postcode = "Enter a full UK postcode, e.g. G72 8FE.";
-    if (!(input.town ?? "").trim()) errors.town = "Add your town or city.";
+    else if (!UK_POSTCODE_RE.test(postcode)) errors.postcode = "Enter a full UK postcode, e.g. G1 1AA.";
   }
   if (!dateLabel(input.preferredDate ?? "")) errors.preferredDate = "Choose a date.";
   // Time of day, gender and date of birth are optional: we collect them at the visit.
