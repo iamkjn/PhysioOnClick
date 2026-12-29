@@ -19079,3 +19079,62 @@ body:has(.cookie-consent) .chat-trigger { bottom: calc(var(--contact-bar-h, 0px)
 @media (max-width: 520px) {
   .admin-patient-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* Admin: remaining pages on phones (2026-12-31) — Library, AI assistant,
+   Recovery, Chat logs, Price checker, Appointments, Calendar, session views.
+   Cropped one-line text wraps, wide blocks stack, nothing scrolls sideways. */
+@media (max-width: 760px) {
+  .admin-shell-content { overflow-x: clip; }
+  .admin-shell-content img,
+  .admin-shell-content video,
+  .admin-shell-content canvas { max-width: 100%; height: auto; }
+  .admin-shell-content input,
+  .admin-shell-content select,
+  .admin-shell-content textarea { max-width: 100%; min-width: 0; }
+  .admin-shell-content .dashboard-grid { grid-template-columns: minmax(0, 1fr); }
+  .admin-shell-content h1,
+  .admin-shell-content h2,
+  .admin-shell-content h3 { overflow-wrap: anywhere; }
+
+  .admin-library-row strong,
+  .admin-library-row small,
+  .admin-library-share-results small,
+  .admin-ai-recipient-list strong,
+  .admin-ai-recipient-list small,
+  .admin-ai-mini-list strong,
+  .admin-ai-mini-list small,
+  .admin-growth-timeline span,
+  .admin-growth-timeline strong,
+  .admin-growth-timeline em,
+  .admin-growth-timeline .admin-growth-source {
+    white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere;
+  }
+  .admin-chat-session-toggle div[style*="nowrap"] {
+    white-space: normal !important; overflow: visible !important; text-overflow: clip !important;
+    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical;
+    overflow-wrap: anywhere;
+  }
+  .admin-chat-session-toggle { padding: 12px 14px !important; align-items: flex-start !important; }
+  .admin-pagination { flex-wrap: wrap; justify-content: center; }
+  .admin-pagination > div { width: 100%; justify-content: center; }
+  .admin-pagination button { flex: 1 1 0; }
+
+  .admin-cal-bar { flex-wrap: wrap; }
+  .admin-cal-list li { padding: 12px; overflow-wrap: anywhere; }
+  .owner-form__grid { grid-template-columns: minmax(0, 1fr); }
+  .owner-form__actions .button { flex: 1 1 100%; justify-content: center; }
+  .owner-price { flex-direction: column; gap: var(--space-2); }
+  .owner-appointments li { flex-direction: column; }
+
+  .admin-library-editor-actions .button,
+  .admin-library-share-compose .button { flex: 1 1 100%; justify-content: center; }
+  .admin-ai-card-head { flex-wrap: wrap; gap: var(--space-2); }
+  .admin-ai-plan-summary { flex-wrap: wrap; }
+  .assessment-review-snapshot { grid-template-columns: minmax(0, 1fr); }
+  .assessment-wizard__header-meta { min-width: 0; }
+  .assessment-wizard__nav .button { min-width: 0; flex: 1 1 100%; max-width: none; }
+  .session-stage__footer-actions { flex-wrap: wrap; }
+  .session-stage__footer-actions .button { flex: 1 1 100%; justify-content: center; }
+  .session-concern { min-width: 0; }
+  .session-exercise-grid { grid-template-columns: minmax(0, 1fr); }
+}
