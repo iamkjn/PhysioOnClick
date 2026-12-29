@@ -19050,3 +19050,32 @@ body:has(.cookie-consent) .chat-trigger { bottom: calc(var(--contact-bar-h, 0px)
   .admin-add-patient__actions .button { flex: 1 1 100%; justify-content: center; }
   .admin-add-patient .input { width: 100%; min-width: 0; }
 }
+
+/* Admin patient detail on phones (2026-12-30) */
+@media (max-width: 760px) {
+  .admin-patient-identity { gap: var(--space-3); }
+  .admin-patient-identity > :first-child { flex: 0 0 auto; }
+  .admin-patient-identity h1 { overflow-wrap: anywhere; }
+  .admin-patient-actions { justify-items: stretch; width: 100%; }
+  .admin-patient-actions select,
+  .admin-patient-actions .input { max-width: 100%; width: 100%; }
+  .admin-patient-contact span { max-width: 100%; overflow-wrap: anywhere; }
+  .admin-patient-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
+  .admin-patient-kpi { display: flex; flex-direction: column; align-items: flex-start; gap: 0.15rem; min-height: 0; padding: var(--space-3); }
+  .admin-patient-kpi strong { grid-column: auto; }
+  .admin-patient-kpi svg { display: none; }
+  .admin-patient-card { padding: var(--space-3); }
+  .admin-patient-booking-row { grid-template-columns: auto minmax(0, 1fr); }
+  .admin-patient-booking-row strong { overflow-wrap: anywhere; }
+  .admin-patient-row-actions { gap: var(--space-2); }
+  .admin-patient-row-actions .button,
+  .admin-patient-summary-head .button { flex: 1 1 calc(50% - var(--space-2)); justify-content: center; min-height: 40px; }
+  .admin-patient-row-actions .dashboard-status-pill { flex: 1 1 100%; justify-content: center; }
+  .admin-patient-summary-head > strong { flex: 1 1 100%; overflow-wrap: anywhere; }
+  .admin-patient-detail input,
+  .admin-patient-detail select,
+  .admin-patient-detail textarea { max-width: 100%; min-width: 0; }
+}
+@media (max-width: 520px) {
+  .admin-patient-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
