@@ -19,6 +19,7 @@ import { breadcrumbs, practiceRef } from "@/lib/structured-data";
 import { curatedReviewsForServicesOverview } from "@/lib/trustpilot-curated";
 import { VISIT_REQUEST_PATH } from "@/lib/visit-request";
 import { shareDefaults } from "@/lib/share-meta";
+import { GlasgowGuideLinks } from "@/components/glasgow-guide-links";
 
 // Statically generated per area. Deliberately no `dynamicParams = false` -
 // on OpenNext that 404s every path on deploy (known repo hazard).
@@ -64,8 +65,8 @@ export async function generateMetadata({ params }: { params: Promise<{ area: str
   const area = getLocationArea(slug);
   if (!area) return {};
   const name = area.shortName ?? area.name;
-  const long = `Physio Home Visits in ${name} | PhysioOnClick`;
-  const title = long.length <= 60 ? long : `Home Physio in ${name} | PhysioOnClick`;
+  const long = `Home Physio in ${name}: Towns and Postcodes | PhysioOnClick`;
+  const title = long.length <= 60 ? long : `Home Physio in ${name}: Postcodes | PhysioOnClick`;
   const description = `Physiotherapy home visits in ${name} from a Glasgow-based HCPC registered physio, 7 days 9am–9pm. See the towns and postcodes we visit.`;
   return {
     title,
@@ -305,6 +306,8 @@ export default async function LocationAreaPage({ params }: { params: Promise<{ a
       <HomePostcodeCheck />
 
       <ServiceReviews reviews={curatedReviewsForServicesOverview()} />
+
+      {area.slug === "glasgow" ? <GlasgowGuideLinks current="areas" /> : null}
 
       <Reveal direction="up">
         <section className="page-section stack service-faqs">

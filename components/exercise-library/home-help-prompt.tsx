@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 
 import { useVisitorRegion } from "@/components/region-switch";
@@ -82,6 +83,15 @@ export function HomeHelpPrompt({
           : covered
             ? `Yes, we visit ${outwardCode(normalised)}.`
             : `Ask us about ${outwardCode(normalised)} and we'll talk through the options.`}
+      </p>
+      <p className="exlib-home-help__video">
+        <Link
+          className="inline-link"
+          href="/pricing#home-prices"
+          onClick={() => trackGrowthEvent("service_click", { source: "exercise_home_help_prices", exercise_slug: exerciseSlug })}
+        >
+          See home-visit prices by area
+        </Link>
       </p>
       {videoBookingHref ? (
         <p className="exlib-home-help__video">

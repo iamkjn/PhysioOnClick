@@ -12,6 +12,7 @@ import { HOME_VISIT_AREA_LABEL } from "@/lib/home-visit-area";
 import { formatPounds, HOME_VISIT_PRICE_NOTE, homeVisitPrices, PAYMENT_METHODS_NOTE, PAYMENT_REASSURANCE, sessionPricePence } from "@/lib/home-visit-pricing";
 import { breadcrumbs, practiceRef } from "@/lib/structured-data";
 import { VISIT_REQUEST_PATH } from "@/lib/visit-request";
+import { GlasgowGuideLinks } from "@/components/glasgow-guide-links";
 
 // The home-visit page: what happens at a visit, who it suits and where we go.
 // /glasgow-physiotherapist stays the general "physio in Glasgow" page (home
@@ -27,7 +28,7 @@ const NHSGGC_SELF_REFERRAL_URL =
 
 export const metadata: Metadata = {
   alternates: { canonical: "/physiotherapy-home-visits-glasgow" },
-  title: "Home Physiotherapy Glasgow & Nearby Towns | PhysioOnClick",
+  title: "Physio Home Visits Glasgow: Treated at Home | PhysioOnClick",
   description: `Home physiotherapy in Glasgow, Lanarkshire and nearby towns, 7 days 9am–9pm, from an HCPC registered physio. No GP referral.`
 };
 
@@ -220,6 +221,8 @@ export default function HomeVisitsGlasgowPage() {
       </Reveal>
 
       <ServiceReviews reviews={curatedReviewsForServicesOverview()} />
+
+      <GlasgowGuideLinks current="home-visits" />
 
       <Reveal direction="up">
         <section className="page-section stack service-faqs">

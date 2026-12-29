@@ -10,6 +10,7 @@ import { HomeVisitTownLinks } from "@/components/home-visit-town-links";
 import { HOME_VISIT_AREA_LABEL } from "@/lib/home-visit-area";
 import { formatPounds, homeVisitPrices, sessionPricePence, HOME_VISIT_PRICE_NOTE, PAYMENT_METHODS_NOTE } from "@/lib/home-visit-pricing";
 import { practiceRef } from "@/lib/structured-data";
+import { GlasgowGuideLinks } from "@/components/glasgow-guide-links";
 
 // A home visit is priced by postcode ("from"), so every figure here
 // is derived from lib/home-visit-pricing rather than hardcoded.
@@ -206,6 +207,8 @@ export default function GlasgowPage() {
           </ul>
         </section>
       </Reveal>
+
+      <GlasgowGuideLinks current="main" />
 
       <Reveal direction="up">
         <section className="page-section stack service-faqs">

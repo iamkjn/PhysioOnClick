@@ -14,7 +14,7 @@ import {
  */
 export function HomeVisitPriceTable() {
   return (
-    <div className="home-price-table-wrap" data-track-prices="">
+    <div className="home-price-table-wrap" id="home-prices" data-track-prices="">
       <table className="home-price-table">
         <caption className="sr-only">Home visit prices by area</caption>
         <thead>

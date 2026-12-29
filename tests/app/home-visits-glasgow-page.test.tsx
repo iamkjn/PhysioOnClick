@@ -13,7 +13,7 @@ describe("physiotherapy-home-visits-glasgow", () => {
     const title = String(metadata.title);
     const desc = String(metadata.description);
     expect(title.length).toBeLessThanOrEqual(65);
-    expect(title.toLowerCase()).toContain("home physiotherapy glasgow");
+    expect(title.toLowerCase()).toContain("physio home visits glasgow");
     expect(desc.length).toBeGreaterThanOrEqual(120);
     expect(desc.length).toBeLessThanOrEqual(160);
     expect(desc).not.toContain("£");
