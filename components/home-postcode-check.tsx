@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 
 import { trackGrowthEvent } from "@/lib/growth-tracking";
 import { isCoveredPostcode, outwardCode } from "@/lib/home-visit-area";
@@ -12,7 +12,7 @@ import { REQUEST_POSTCODE_KEY } from "@/lib/visit-request";
 const FULL_POSTCODE = /^[A-Z]{1,2}\d[A-Z\d]? \d[A-Z]{2}$/;
 
 /** Homepage "do you visit me?" check. The postcode stays in this browser. */
-export function HomePostcodeCheck() {
+export function HomePostcodeCheck({ children }: { children?: ReactNode }) {
   const [postcode, setPostcode] = useState("");
   const normalised = normalisePostcode(postcode.trim());
   const complete = FULL_POSTCODE.test(normalised);
@@ -75,6 +75,7 @@ export function HomePostcodeCheck() {
         <p className="visit-request-small">
           Rather talk? Call <a href={PRACTICE_PHONE_HREF}>{PRACTICE_PHONE}</a> or <a href="/request-visit">ask for a call back</a>.
         </p>
+        {children}
       </div>
     </section>
   );

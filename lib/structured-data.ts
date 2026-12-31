@@ -7,8 +7,9 @@
 // treating them as unrelated, duplicate entities.
 //
 // The practice offers video physiotherapy across the UK and home visits in the
-// Glasgow area (no clinic or premises). `areaServed` is the whole UK on purpose,
-// while the address below represents the Glasgow business location.
+// Glasgow area (no clinic or premises). `areaServed` is the whole UK (video) plus
+// every place we visit at home (HOME_VISIT_PLACES in lib/home-visit), while the
+// address below represents the Glasgow business location.
 //
 // Deliberately missing from the public graph:
 //   - geo (latitude/longitude — omitted on purpose; publishing precise
@@ -22,7 +23,7 @@ import { stripLinks } from "@/lib/content-types";
 import { founder, pricing, services, withPrices } from "@/lib/site-data";
 import { serviceLabelFor } from "@/lib/cal-services";
 import { sessionPricePence } from "@/lib/home-visit-pricing";
-import { HOME_VISIT_TOWNS, type VisitType } from "@/lib/home-visit";
+import { HOME_VISIT_PLACES, type VisitType } from "@/lib/home-visit";
 // Import the conditions array directly, not `getCondition` from the
 // `@/lib/exercise-library` barrel: this module is pulled into app/layout.tsx
 // (siteEntityGraph), so a value import from the barrel would drag the whole
@@ -55,6 +56,21 @@ export const PERSON_ID = `${SITE}#shivaliba`;
 
 const AREA_SERVED_UK = { "@type": "Country", name: "United Kingdom" } as const;
 
+/** The places we visit at home, one schema.org City each. */
+const HOME_VISIT_AREAS = HOME_VISIT_PLACES.map((name) => ({ "@type": "City", name }));
+
+/** Video appointments reach the whole UK; home visits reach these places as well. */
+const AREA_SERVED_HOME_VISITS = [AREA_SERVED_UK, ...HOME_VISIT_AREAS];
+
+/** The services whose pages visibly offer home visits. The others (paediatric,
+ *  gait assessment, online rehab programmes) are described as video-only on
+ *  their pages, so they stay UK-wide. */
+const HOME_VISIT_SERVICE_SLUGS = new Set([
+  "musculoskeletal-physiotherapy",
+  "post-surgical-rehabilitation",
+  "neurological-rehabilitation"
+]);
+
 /** Reference-only pointer at the practice node, for pages/entities that need
  *  to link to it (e.g. `publisher`, `provider`) without repeating its data. */
 export function practiceRef() {
@@ -77,7 +93,7 @@ export function practiceNode() {
     description:
       "Evidence-based physiotherapy and rehabilitation in Glasgow and online across the UK.",
     medicalSpecialty: "Physiotherapy",
-    areaServed: AREA_SERVED_UK,
+    areaServed: AREA_SERVED_HOME_VISITS,
     address: {
       "@type": "PostalAddress",
       streetAddress: "7 Springfield Gardens",
@@ -112,7 +128,7 @@ export function practiceNode() {
         "@type": "Service",
         name: "Home visit physiotherapy",
         serviceType: "Home visit physiotherapy",
-        areaServed: HOME_VISIT_TOWNS.map((name) => ({ "@type": "City", name })),
+        areaServed: HOME_VISIT_AREAS,
         url: absoluteUrl("/glasgow-physiotherapist")
       }
     },
@@ -181,12 +197,42 @@ export function personNode() {
   };
 }
 
-/** Sitewide graph: the practice + practitioner, emitted once from
- *  app/layout.tsx so every page shares the same two nodes by @id. */
+/** The site itself, so search engines read the brand name correctly. */
+export function websiteNode() {
+  return {
+    "@type": "WebSite",
+    "@id": `${SITE}#website`,
+    url: SITE,
+    name: "PhysioOnClick",
+    alternateName: ["Physio On Click"],
+    inLanguage: "en-GB",
+    publisher: practiceRef()
+  };
+}
+
+/** "Physiotherapy home visits in Glasgow", the service the two Glasgow landing
+ *  pages are about. No price: prices stay out of structured data. */
+export function glasgowHomeVisitService(path: string) {
+  return {
+    "@type": "Service",
+    name: "Physiotherapy home visits in Glasgow",
+    serviceType: "Home visit physiotherapy",
+    url: absoluteUrl(path),
+    provider: practiceRef(),
+    areaServed: [
+      { "@type": "City", name: "Glasgow" },
+      { "@type": "Place", name: "West End, Glasgow" },
+      { "@type": "Place", name: "Southside, Glasgow" }
+    ]
+  };
+}
+
+/** Sitewide graph: the practice, practitioner and website, emitted once from
+ *  app/layout.tsx so every page shares the same nodes by @id. */
 export function siteEntityGraph() {
   return {
     "@context": "https://schema.org",
-    "@graph": [practiceNode(), personNode()]
+    "@graph": [practiceNode(), personNode(), websiteNode()]
   };
 }
 
@@ -218,7 +264,7 @@ export function serviceSchema(service: { slug: string; title: string; summary: s
     description: service.summary,
     url: absoluteUrl(`/services/${service.slug}`),
     provider: practiceRef(),
-    areaServed: AREA_SERVED_UK
+    areaServed: HOME_VISIT_SERVICE_SLUGS.has(service.slug) ? AREA_SERVED_HOME_VISITS : AREA_SERVED_UK
   };
 }
 

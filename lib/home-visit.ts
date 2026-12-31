@@ -44,6 +44,40 @@ export const HOME_VISIT_TOWNS = [
   "Dunfermline",
 ] as const;
 
+/**
+ * Every place named in the schema `areaServed`: Glasgow, each place that has its
+ * own home-visit page (tests/lib/seo-round-two.test.ts keeps this in step with
+ * lib/home-visit-towns), and the two covered towns that have no page yet. One
+ * name per place, so "Motherwell and Wishaw" is listed as two.
+ */
+export const HOME_VISIT_PLACES = [
+  "Glasgow",
+  "Paisley",
+  "East Kilbride",
+  "Hamilton",
+  "Motherwell",
+  "Wishaw",
+  "Clydebank",
+  "Rutherglen",
+  "Cambuslang",
+  "Kilmarnock",
+  "Coatbridge",
+  "Airdrie",
+  "Greenock",
+  "Gourock",
+  "Ayr",
+  "Falkirk",
+  "Grangemouth",
+  "Stirling",
+  "Bearsden",
+  "Milngavie",
+  "Newton Mearns",
+  "Giffnock",
+  "Cumbernauld",
+  "Livingston",
+  "Dunfermline",
+] as const;
+
 export const HOME_ADDRESS_MAX = 120;
 export const HOME_POSTCODE_MAX = 10;
 

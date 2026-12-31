@@ -18565,6 +18565,10 @@ body:has(.contact-bar):has(.exlib-tray) .chat-drawer {
 .home-postcode-check form { display: flex; flex-direction: column; gap: 0.4rem; text-align: left; }
 .home-postcode-row { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .home-postcode-row input { flex: 1 1 180px; min-width: 0; }
+/* The town links under the postcode check are small print, not a second heading. */
+.home-postcode-check .home-visit-town-links { font-size: 0.92rem; line-height: 1.7; }
+/* Shivaliba's introduction under the buttons in the Glasgow page's opening column. */
+.glasgow-physio { margin-top: 0.4rem; }
 
 /* Policy links beside the tick boxes must be obvious. */
 .request-check a { color: var(--color-primary-dark); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 2px; }

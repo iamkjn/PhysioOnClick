@@ -18,6 +18,19 @@ describe("HomePostcodeCheck", () => {
     Object.defineProperty(window, "location", { value: { assign }, writable: true });
   });
 
+  it("shows whatever it is given underneath, so the home page can list the towns there", () => {
+    render(
+      <HomePostcodeCheck>
+        <p>Towns we visit</p>
+      </HomePostcodeCheck>,
+    );
+    const extra = screen.getByText("Towns we visit");
+    expect(extra.closest(".home-postcode-check")).not.toBeNull();
+    // It comes after the call-back line, not in the middle of the check.
+    const callBack = screen.getByText(/Rather talk\?/);
+    expect(callBack.compareDocumentPosition(extra) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
   it("says yes and gives the price for a postcode we visit, and goes to the home-visit request", () => {
     render(<HomePostcodeCheck />);
     type("G31 4HS");

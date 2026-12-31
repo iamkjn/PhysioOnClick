@@ -12,6 +12,8 @@ import { getPublicServices } from "@/lib/public-content";
 import { NoSnippet } from "@/components/no-snippet";
 import { HomeHeroSection } from "@/components/home-hero-section";
 import { HomePostcodeCheck } from "@/components/home-postcode-check";
+import { HomeVisitTownLinks } from "@/components/home-visit-town-links";
+import { HOME_PAGE_TOWN_SLUGS } from "@/lib/home-visit-towns";
 import { ContactOptions } from "@/components/contact-options";
 import { Reveal } from "@/components/reveal";
 import { TrustpilotReviews } from "@/components/trustpilot-reviews";
@@ -98,7 +100,13 @@ export default async function HomePage() {
 
       {/* Moved up (Dec 2026 competitor review): the postcode check is the visitor's
           first qualifying question, so it sits straight under the hero. */}
-      <HomePostcodeCheck />
+      <HomePostcodeCheck>
+        <HomeVisitTownLinks
+          slugs={HOME_PAGE_TOWN_SLUGS}
+          label="Home visits in:"
+          last={{ href: "/locations", label: "all areas we cover" }}
+        />
+      </HomePostcodeCheck>
 
       {/* The two things worth telling a friend about: visits outside working
           hours, and teaching the family who help at home. They reinforce each

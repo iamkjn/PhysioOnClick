@@ -160,12 +160,17 @@ describe("town pages say where they are and link their regional hub", () => {
   const nearYou = (container: HTMLElement) =>
     [...container.querySelectorAll("p")].find((p) => (p.textContent ?? "").includes("mobile physiotherapist near you"));
 
-  it("every town page names its town in a mobile-physiotherapist sentence, links its regional hub and the home-visits page", async () => {
+  it("every town page names its town in a mobile-physiotherapist sentence, links the Glasgow page, its regional hub and the home-visits page", async () => {
     for (const t of homeVisitTowns) {
       const { container, unmount } = await renderTown(t.slug);
       const sentence = nearYou(container);
       expect(sentence, t.slug).toBeDefined();
       expect(sentence!.textContent, t.slug).toContain(`mobile physiotherapist near you in ${t.name}?`);
+      // Round two: the sentence also calls her "a physiotherapist in Glasgow", linked to the city page.
+      const glasgow = sentence!.querySelector('a[href="/glasgow-physiotherapist"]');
+      expect(glasgow, `${t.slug} Glasgow page link`).not.toBeNull();
+      expect(glasgow!.textContent, t.slug).toBe("physiotherapist in Glasgow");
+      expect(sentence!.textContent, t.slug).toContain(`physiotherapist in Glasgow, comes to your home in ${t.name}`);
       const hub = hubLink(container);
       expect(hub, `${t.slug} regional hub`).toBeDefined();
       expect(hub!.getAttribute("href"), t.slug).toMatch(/^\/locations\/[a-z-]+$/);

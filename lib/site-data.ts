@@ -4,6 +4,8 @@ export type Service = {
   slug: string;
   title: string;
   image: string;
+  /** What the cover picture shows, as the page's image description. */
+  imageAlt?: string;
   summary: string;
   conditions: string[];
   approach: string[];
@@ -109,6 +111,7 @@ export const services: Service[] = [
     ],
     title: "Musculoskeletal Physiotherapy",
     image: serviceImagePath("musculoskeletal-physiotherapy"),
+    imageAlt: "Illustration of a woman holding her shoulder, the joint highlighted, while following a physiotherapist on a laptop video call",
     summary:
       "Assessment and rehabilitation for joint, tendon, spine and muscle pain with a practical, evidence-based treatment plan.",
     conditions: [
@@ -172,6 +175,7 @@ export const services: Service[] = [
     onlinePhysioSlugs: ["knee-replacement-rehab", "hip-replacement-rehab", "rotator-cuff-repair-rehab"],
     title: "Post-Surgical Rehabilitation",
     image: serviceImagePath("post-surgical-rehabilitation"),
+    imageAlt: "Illustration of a woman with a supported knee doing a seated leg raise at home while a physiotherapist demonstrates on a laptop",
     summary:
       "Structured rehabilitation after arthroplasty, ligament reconstruction and orthopaedic procedures.",
     conditions: [
@@ -238,6 +242,7 @@ export const services: Service[] = [
     onlinePhysioSlugs: ["stroke-rehabilitation", "parkinsons", "multiple-sclerosis", "functional-neurological-disorder"],
     title: "Neurological Rehabilitation",
     image: serviceImagePath("neurological-rehabilitation"),
+    imageAlt: "Illustration of a physiotherapist steadying an older man as he balances on one leg at home, with a video of the exercise on a laptop nearby",
     summary:
       "Goal-led rehabilitation for neurological conditions focused on mobility, confidence and function.",
     conditions: [
@@ -338,6 +343,7 @@ export const services: Service[] = [
     slug: "paediatric-physiotherapy",
     title: "Paediatric Physiotherapy",
     image: serviceImagePath("paediatric-physiotherapy"),
+    imageAlt: "Illustration of a parent helping a smiling child balance and reach forward on the living room floor, with a physiotherapist guiding on a tablet",
     summary:
       "Child-centred physiotherapy for movement confidence, developmental support and family-guided rehab.",
     conditions: [
@@ -387,6 +393,7 @@ export const services: Service[] = [
     slug: "gait-and-mobility-assessment",
     title: "Gait & Mobility Assessment",
     image: serviceImagePath("gait-and-mobility-assessment"),
+    imageAlt: "Illustration of a woman walking along a hallway while a phone on a tripod records her walk for a gait assessment",
     summary:
       "Movement analysis, walking assessment and rehabilitation planning for confidence and independence.",
     conditions: [
@@ -438,6 +445,7 @@ export const services: Service[] = [
     onlinePhysioSlugs: ["low-back-pain", "neck-pain", "knee-pain", "shoulder-pain"],
     title: "Online Rehab Programmes",
     image: serviceImagePath("online-rehab-programmes"),
+    imageAlt: "Illustration of a woman at a laptop choosing exercises from her programme, with a progress chart on her phone",
     summary:
       "UK-wide digital physiotherapy support with review calls, progress tracking and guided exercise plans.",
     conditions: [

@@ -11,7 +11,7 @@ import { curatedReviewsForServicesOverview } from "@/lib/trustpilot-curated";
 import { APPOINTMENT_HOURS, APPOINTMENT_HOURS_SENTENCE, HOME_VISIT_NOTICE_SENTENCE } from "@/lib/appointment-hours";
 import { HOME_VISIT_AREA_LABEL } from "@/lib/home-visit-area";
 import { formatPounds, HOME_VISIT_PRICE_NOTE, homeVisitPrices, PAYMENT_METHODS_NOTE, PAYMENT_REASSURANCE, sessionPricePence } from "@/lib/home-visit-pricing";
-import { breadcrumbs, practiceRef } from "@/lib/structured-data";
+import { breadcrumbs, glasgowHomeVisitService, practiceRef } from "@/lib/structured-data";
 import { VISIT_REQUEST_PATH } from "@/lib/visit-request";
 import { GlasgowGuideLinks } from "@/components/glasgow-guide-links";
 
@@ -84,7 +84,8 @@ export default function HomeVisitsGlasgowPage() {
         "@context": "https://schema.org",
         "@type": "WebPage",
         name: "Physiotherapy home visits in Glasgow",
-        about: practiceRef()
+        about: practiceRef(),
+        mainEntity: glasgowHomeVisitService("/physiotherapy-home-visits-glasgow")
       }) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(
         breadcrumbs([

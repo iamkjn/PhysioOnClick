@@ -146,7 +146,7 @@ export default async function ServiceDetailPage({
                 <Image
                   className="service-split-image"
                   src={service.image}
-                  alt=""
+                  alt={service.imageAlt ?? ""}
                   width={900}
                   height={520}
                   unoptimized

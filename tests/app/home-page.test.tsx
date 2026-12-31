@@ -13,6 +13,7 @@ vi.mock("@/components/trustpilot-reviews", () => ({ TrustpilotReviews: () => nul
 
 import HomePage, { metadata } from "@/app/page";
 import { formatPounds, homeVisitPricePence, sessionPricePence } from "@/lib/home-visit-pricing";
+import { HOME_PAGE_TOWN_SLUGS, homeVisitTownPath } from "@/lib/home-visit-towns";
 
 // A home visit has one whole price (lib/home-visit-pricing), never a fee on top.
 const video = formatPounds(sessionPricePence("initial-assessment"));
@@ -55,6 +56,19 @@ describe("homepage metadata", () => {
     for (const text of [title, description]) {
       expect(text).not.toMatch(/clinic|premises|visit us|our practice in/i);
     }
+  });
+});
+
+describe("homepage town links", () => {
+  it("links the eight biggest home-visit towns and the areas page, right under the postcode check", async () => {
+    const { container } = render(await HomePage());
+    const check = container.querySelector(".home-postcode-check");
+    expect(check).not.toBeNull();
+    const links = check!.querySelector(".home-visit-town-links");
+    expect(links).not.toBeNull();
+    expect(HOME_PAGE_TOWN_SLUGS).toHaveLength(8);
+    const hrefs = [...links!.querySelectorAll("a")].map((a) => a.getAttribute("href"));
+    expect(hrefs).toEqual([...HOME_PAGE_TOWN_SLUGS.map((slug) => homeVisitTownPath(slug)), "/locations"]);
   });
 });
 

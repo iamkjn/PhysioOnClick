@@ -165,8 +165,11 @@ export default async function HomeVisitTownPage({
           <p>{town.intro}</p>
           <p>{town.localNote}</p>
           <p>
-            Looking for a mobile physiotherapist near you in {town.name}? {founder.name} comes to your home in{" "}
-            {town.name}
+            Looking for a mobile physiotherapist near you in {town.name}? {founder.name}, a{" "}
+            <Link className="inline-link" href="/glasgow-physiotherapist">
+              physiotherapist in Glasgow
+            </Link>
+            , comes to your home in {town.name}
             {area ? (
               <>
                 , part of our{" "}

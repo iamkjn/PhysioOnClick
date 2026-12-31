@@ -26,7 +26,7 @@ const iconProps = {
 
 export const metadata: Metadata = withShare({
   alternates: { canonical: "/contact" },
-  title: "Contact | PhysioOnClick",
+  title: "Contact a Glasgow Physiotherapist | PhysioOnClick",
   description: "Get in touch with PhysioOnClick to book an appointment, ask a question or enquire about physiotherapy home visits around Glasgow or video appointments UK-wide."
 }, "/contact");
 

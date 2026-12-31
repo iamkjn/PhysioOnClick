@@ -11,7 +11,9 @@ import { APPOINTMENT_HOURS_SENTENCE, HOME_VISIT_NOTICE_SENTENCE } from "@/lib/ap
 import { HomeVisitTownLinks } from "@/components/home-visit-town-links";
 import { HOME_VISIT_AREA_LABEL } from "@/lib/home-visit-area";
 import { formatPounds, homeVisitPrices, sessionPricePence, HOME_VISIT_PRICE_NOTE, PAYMENT_METHODS_NOTE } from "@/lib/home-visit-pricing";
-import { practiceRef } from "@/lib/structured-data";
+import Image from "next/image";
+import { founder } from "@/lib/site-data";
+import { glasgowHomeVisitService, practiceRef } from "@/lib/structured-data";
 import { GlasgowGuideLinks } from "@/components/glasgow-guide-links";
 
 // A home visit is priced by postcode ("from"), so every figure here
@@ -85,7 +87,8 @@ export default function GlasgowPage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
         "@context": "https://schema.org",
         "@type": "WebPage",
-        about: practiceRef()
+        about: practiceRef(),
+        mainEntity: glasgowHomeVisitService("/glasgow-physiotherapist")
       }) }} />
       <section className="page-hero page-hero-split">
         <div className="stack">
@@ -119,6 +122,21 @@ export default function GlasgowPage() {
             >
               Reserve a video appointment
             </TrackedBookLink>
+          </div>
+          <div className="visit-request-physio glasgow-physio">
+            <Image
+              src="/images/shivaliba-zala-portrait.webp"
+              alt={`${founder.name}, HCPC registered physiotherapist in Glasgow`}
+              width={120}
+              height={160}
+              className="visit-request-photo"
+            />
+            <div>
+              <strong>{founder.name}</strong>
+              <p className="muted">
+                HCPC registered physiotherapist. <Link className="inline-link" href="/about">About Shivaliba</Link>
+              </p>
+            </div>
           </div>
         </div>
         <div className="page-hero-aside checklist-panel">

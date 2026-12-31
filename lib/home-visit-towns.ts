@@ -465,3 +465,16 @@ export const TOWN_IMAGE_ALT: Record<string, string> = {
   "west-end-glasgow": "Illustration of the University of Glasgow tower on its hill above West End tenements",
   "southside-glasgow": "Illustration of Southside tenement flats beside the trees of Queen's Park",
 };
+
+/** The towns the home page links to: eight of the 17, spread across the area
+ *  (Renfrewshire, Lanarkshire, Dunbartonshire, Ayrshire). */
+export const HOME_PAGE_TOWN_SLUGS = [
+  "paisley",
+  "east-kilbride",
+  "hamilton",
+  "motherwell-wishaw",
+  "coatbridge-airdrie",
+  "clydebank",
+  "kilmarnock",
+  "ayr",
+] as const;
