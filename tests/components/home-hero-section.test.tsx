@@ -55,6 +55,18 @@ describe('HomeHeroSection', () => {
     expect(screen.getByRole('link', { name: /Prefer a call back first/ })).toHaveAttribute('href', '/request-visit')
   })
 
+  it('says in one line that the first chat is free and which languages are offered', () => {
+    render(<HomeHeroSection {...props} />)
+    const link = screen.getByRole('link', { name: 'Free 15-minute phone or video chat before you book' })
+    expect(link).toHaveAttribute('href', '/request-visit?about=Free%2015-minute%20first%20chat')
+    const line = link.closest('p')!
+    expect(line).toHaveClass('home-hero-free-chat')
+    expect(line.textContent).toBe(
+      'Free 15-minute phone or video chat before you book. Appointments in English, Hindi, Gujarati and Urdu.'
+    )
+    expect(line.textContent).not.toMatch(/£/)
+  })
+
   it('offers video across the UK as the second option', () => {
     render(<HomeHeroSection {...props} />)
     expect(screen.getByRole('link', { name: 'Outside Glasgow? See how video appointments work' })).toHaveAttribute(

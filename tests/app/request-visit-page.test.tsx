@@ -44,4 +44,25 @@ describe("/request-visit", () => {
       expect((container.querySelector("#quick-note") as HTMLTextAreaElement).value).toBe("About: Knee pain\n"),
     );
   });
+
+  it("says plainly, before the forms, that the first chat is free and which languages are offered", () => {
+    const { container } = render(<RequestVisitPage />);
+    const line = container.querySelector(".request-intro .visit-request-free-chat")!;
+    expect(line.textContent).toBe(
+      "Free 15-minute phone or video chat before you book. Appointments in English, Hindi, Gujarati and Urdu.",
+    );
+    expect(before(line, screen.getByRole("form", { name: "Quick query" }))).toBe(true);
+    expect(line.textContent).not.toMatch(/£/);
+  });
+
+  it("offers the free chat as a box on the call-back form, not a new booking flow", () => {
+    render(<RequestVisitPage />);
+    const quick = screen.getByRole("form", { name: "Quick query" });
+    const box = screen.getByRole("checkbox", { name: /Start with the free 15-minute chat/ });
+    expect(quick.contains(box)).toBe(true);
+    expect(quick.textContent).toContain(
+      "A free 15-minute phone or video chat with Shivaliba, an HCPC-registered physiotherapist, before you book.",
+    );
+    expect(screen.getByRole("button", { name: "Ring me back" })).toBeInTheDocument();
+  });
 });

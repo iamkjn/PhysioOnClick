@@ -7,6 +7,7 @@ import { ContactOptions } from "@/components/contact-options";
 import { QuickQueryForm } from "@/components/quick-query-form";
 import { VisitRequestForm } from "@/components/visit-request-form";
 import { APPOINTMENT_HOURS } from "@/lib/appointment-hours";
+import { FREE_CHAT_SHORT, LANGUAGES_LINE } from "@/lib/free-chat";
 import { HOME_VISIT_PRICE_NOTE, homeVisitPrices, PAYMENT_CHOICE_EYEBROW, PAYMENT_CHOICE_SHORT } from "@/lib/home-visit-pricing";
 import { PRACTICE_PHONE, PRACTICE_PHONE_HREF } from "@/lib/practice-contact";
 import { founder } from "@/lib/site-data";
@@ -52,6 +53,9 @@ export default function RequestVisitPage() {
             <div>
               <strong>{founder.name}</strong>
               <p className="muted">HCPC-registered physiotherapist. Home visits across Glasgow and nearby.</p>
+              <p className="visit-request-free-chat">
+                <strong>{FREE_CHAT_SHORT}.</strong> {LANGUAGES_LINE}.
+              </p>
               <p>
                 Home visits <NoSnippet>{homeVisitPrices.initial}</NoSnippet>. {HOME_VISIT_PRICE_NOTE}
               </p>
@@ -64,7 +68,7 @@ export default function RequestVisitPage() {
             <h2>Ask us to call you</h2>
             <p>Leave your name and number. We usually call within a day.</p>
             <div className="request-card request-card--quick">
-              <QuickQueryForm />
+              <QuickQueryForm offerFreeChat />
             </div>
           </div>
           <div className="request-col">

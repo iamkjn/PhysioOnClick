@@ -24,4 +24,12 @@ describe("About page", () => {
     expect(screen.getAllByRole("link", { name: "Ask us to call you" })).toHaveLength(1);
     expect(screen.queryByRole("link", { name: "Explore Services" })).toBeNull();
   });
+
+  it("says which languages appointments are in, in the profile and in the at-a-glance summary", () => {
+    const { container } = render(<AboutPage />);
+    const text = container.textContent ?? "";
+    const mentions = text.split("Appointments in English, Hindi, Gujarati and Urdu").length - 1;
+    expect(mentions).toBe(2);
+    expect(within(container.querySelector<HTMLElement>(".about-overview-card")!).getByText(/Appointments in English, Hindi, Gujarati and Urdu/)).toBeInTheDocument();
+  });
 });

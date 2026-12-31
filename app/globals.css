@@ -18170,6 +18170,32 @@ body:has(.contact-bar):has(.exlib-tray) .chat-drawer {
   margin: 0.25rem 0 0;
 }
 
+/* "Start with the free 15-minute chat" tickbox at the top of the call-back form. */
+.request-card .free-chat-option {
+  padding: 0.8rem 0.9rem;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+
+.request-card .free-chat-option:has(input:checked) {
+  border-color: var(--color-primary-dark);
+  box-shadow: inset 0 0 0 1px var(--color-primary-dark);
+}
+
+.request-card .free-chat-option:has(input:focus-visible) {
+  outline: 2px solid var(--color-primary-dark);
+  outline-offset: 2px;
+}
+
+.free-chat-option__detail {
+  display: block;
+  margin-top: 0.15rem;
+  color: var(--color-text-secondary);
+  font-size: 0.88rem;
+  line-height: 1.4;
+}
+
 .visit-request-photo {
   width: 88px;
   height: 112px;
@@ -18662,6 +18688,22 @@ body:has(.cookie-consent) .quick-chat {
 .home-hero-pay {
   margin: 0.75rem 0;
   font-weight: 700;
+}
+
+/* One line under the payment note: the free first chat, then the languages (lib/free-chat.ts). */
+.home-hero-free-chat {
+  max-width: 58ch;
+  margin: 0 0 0.75rem;
+  color: rgba(255, 255, 255, 0.92);
+  font-size: 0.98rem;
+  line-height: 1.5;
+}
+
+.home-hero-free-chat a {
+  color: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 @media (max-width: 640px) {

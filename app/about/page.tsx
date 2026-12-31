@@ -6,6 +6,7 @@ import { founder } from "@/lib/site-data";
 import { medicalImagePlaceholder } from "@/lib/image-placeholders";
 import { Reveal } from "@/components/reveal";
 import { breadcrumbs, personRef } from "@/lib/structured-data";
+import { LANGUAGES_LINE } from "@/lib/free-chat";
 import { PRACTICE_EMAIL, PRACTICE_PHONE } from "@/lib/practice-contact";
 
 export const metadata: Metadata = {
@@ -109,6 +110,9 @@ export default function AboutPage() {
           <p>
             Her approach combines clear communication, practical rehabilitation planning and evidence-based clinical
             decision making, delivered as home visits around Glasgow or by video anywhere in the UK.
+          </p>
+          <p>
+            {LANGUAGES_LINE}, so you can talk through what is wrong in the language you are most comfortable with.
           </p>
           <div className="about-highlight-list">
             {highlights.map((item) => (
@@ -216,7 +220,7 @@ export default function AboutPage() {
         <p>
           PhysioOnClick is a physiotherapy service run by {founder.name}, an HCPC-registered chartered physiotherapist
           based in Glasgow. We visit patients at home across Glasgow and about an hour around it, seven days a week,
-          9am to 9pm, and offer video appointments anywhere in the UK. We help with stroke, Parkinson&apos;s, MS and
+          9am to 9pm, and offer video appointments anywhere in the UK. {LANGUAGES_LINE}. We help with stroke, Parkinson&apos;s, MS and
           FND rehab, recovery after surgery, back, neck and joint pain, and balance. You can contact us on {PRACTICE_PHONE}
           or {PRACTICE_EMAIL}.
         </p>

@@ -4,7 +4,8 @@ import Link from "next/link";
 import { Reveal } from "@/components/reveal";
 import { ContactOptions } from "@/components/contact-options";
 import { TrackedBookLink } from "@/components/tracked-book-link";
-import { VISIT_REQUEST_PATH } from "@/lib/visit-request";
+import { FREE_CHAT_ABOUT, LANGUAGES_LINE } from "@/lib/free-chat";
+import { VISIT_REQUEST_PATH, visitRequestHrefAbout } from "@/lib/visit-request";
 import { APPOINTMENT_HOURS_SENTENCE, HOME_VISIT_NOTICE_SENTENCE } from "@/lib/appointment-hours";
 import { HomeVisitTownLinks } from "@/components/home-visit-town-links";
 import { HOME_VISIT_AREA_LABEL } from "@/lib/home-visit-area";
@@ -38,6 +39,15 @@ const faqItems = [
   {
     question: "When are appointments available?",
     answer: `${APPOINTMENT_HOURS_SENTENCE} That's the same for home visits and video, so you don't need to take time off work. ${HOME_VISIT_NOTICE_SENTENCE}`
+  },
+  {
+    question: "Can I talk to the physiotherapist before I book?",
+    answer:
+      "Yes. You can have a free 15-minute phone or video chat with Shivaliba, an HCPC-registered physiotherapist, before you book. Ask us to call you, tick the free 15-minute chat box, and we will ring you back to arrange it."
+  },
+  {
+    question: "Which languages are appointments in?",
+    answer: `${LANGUAGES_LINE}, for home visits and video.`
   },
   {
     question: "How much does a home visit cost?",
@@ -117,6 +127,12 @@ export default function GlasgowPage() {
             <li>Home visits in the Glasgow area, with no clinic or premises</li>
             <li>Video appointments anywhere in the UK</li>
             <li>7 days a week, 9am to 9pm, for home visits and video</li>
+            <li>
+              <Link href={visitRequestHrefAbout(FREE_CHAT_ABOUT)}>
+                A free 15-minute phone or video chat with Shivaliba before you book
+              </Link>
+            </li>
+            <li>{LANGUAGES_LINE}</li>
             <li>The same booking flow for both, with your price shown before you book</li>
             <li>
               Living elsewhere in Scotland?{" "}

@@ -3,15 +3,23 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
+import { FREE_CHAT_LEAD, FREE_CHAT_NOTE, isFreeChatAbout } from "@/lib/free-chat";
 import { currentVisitSource, trackGrowthEvent } from "@/lib/growth-tracking";
-import { visitRequestErrors, type RequestField } from "@/lib/visit-request";
+import { VISIT_NOTE_MAX, visitRequestErrors, type RequestField } from "@/lib/visit-request";
 
 // Kept in this tab so reading the privacy policy and pressing back loses nothing.
 const DRAFT_KEY = "poc-quick-query";
+const FREE_CHAT_KEY = "poc-quick-query-free-chat";
 
-/** Name and number (email optional): the practice calls back. */
-export function QuickQueryForm() {
+/**
+ * Name and number (email optional): the practice calls back. With
+ * `offerFreeChat`, a "free chat" box is shown: the same call-back request with
+ * a first line in the note, so the physio knows the visitor wants the free
+ * 15-minute chat before booking. Only /request-visit offers it for now.
+ */
+export function QuickQueryForm({ offerFreeChat = false }: { offerFreeChat?: boolean } = {}) {
   const [values, setValues] = useState({ name: "", phone: "", email: "", note: "" });
+  const [freeChat, setFreeChat] = useState(false);
   const [consent, setConsent] = useState(false);
   const [errors, setErrors] = useState<Partial<Record<RequestField, string>>>({});
   const [problem, setProblem] = useState("");
@@ -20,17 +28,23 @@ export function QuickQueryForm() {
 
   useEffect(() => {
     let draft: Partial<typeof values> | null = null;
+    let draftFreeChat = false;
     try {
       draft = JSON.parse(window.sessionStorage.getItem(DRAFT_KEY) ?? "null");
+      draftFreeChat = window.sessionStorage.getItem(FREE_CHAT_KEY) === "1";
     } catch {
       // Storage blocked or unreadable: start empty.
     }
     // ?about= (service, price and exercise pages) says what the call is about.
     const about = new URLSearchParams(window.location.search).get("about")?.trim().slice(0, 120);
+    // The free-chat link ticks the box instead of writing an "About:" line.
+    const wantsFreeChat = offerFreeChat && isFreeChatAbout(about);
+    if (offerFreeChat && (wantsFreeChat || draftFreeChat)) setFreeChat(true);
     setValues((current) => {
       const next = { ...current, ...draft };
-      return { ...next, note: next.note || (about ? `About: ${about}\n` : "") };
+      return { ...next, note: next.note || (about && !wantsFreeChat ? `About: ${about}\n` : "") };
     });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- read once on arrival
   }, []);
 
   function change(key: "name" | "phone" | "email" | "note", value: string) {
@@ -43,11 +57,24 @@ export function QuickQueryForm() {
     }
   }
 
+  function toggleFreeChat(on: boolean) {
+    setFreeChat(on);
+    try {
+      window.sessionStorage.setItem(FREE_CHAT_KEY, on ? "1" : "0");
+    } catch {
+      // Storage blocked: just not remembered.
+    }
+  }
+
   async function submit(event: React.FormEvent) {
     event.preventDefault();
-    const found = visitRequestErrors({ ...values, quick: true });
+    // The chat line goes first in the note, so the physio sees it straight away.
+    const note = offerFreeChat && freeChat ? `${FREE_CHAT_NOTE}\n${values.note}`.trimEnd() : values.note;
+    const found = visitRequestErrors({ ...values, note, quick: true });
     setErrors(found);
-    setProblem(consent ? "" : "Tick the box so we can contact you.");
+    setProblem(
+      found.note ? "Please shorten your question a little." : consent ? "" : "Tick the box so we can contact you.",
+    );
     if (Object.keys(found).length || !consent) return;
     setState("sending");
     try {
@@ -56,6 +83,7 @@ export function QuickQueryForm() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           ...values,
+          note,
           quick: true,
           consent,
           hp_ref: honeypot.current?.value ?? "",
@@ -66,6 +94,7 @@ export function QuickQueryForm() {
       if (!res.ok || !json.ok) throw new Error(json.error);
       try {
         window.sessionStorage.removeItem(DRAFT_KEY);
+        window.sessionStorage.removeItem(FREE_CHAT_KEY);
       } catch {
         // Storage blocked: nothing was kept.
       }
@@ -106,6 +135,20 @@ export function QuickQueryForm() {
       <div className="contact-form-honeypot" aria-hidden="true">
         <input ref={honeypot} name="hp_ref" type="text" tabIndex={-1} autoComplete="off" data-1p-ignore data-lpignore="true" />
       </div>
+      {offerFreeChat ? (
+        <label className="request-check free-chat-option" htmlFor="quick-free-chat">
+          <input
+            id="quick-free-chat"
+            type="checkbox"
+            checked={freeChat}
+            onChange={(e) => toggleFreeChat(e.target.checked)}
+          />
+          <span>
+            <strong>Start with the free 15-minute chat</strong>
+            <span className="free-chat-option__detail">{FREE_CHAT_LEAD}.</span>
+          </span>
+        </label>
+      ) : null}
       {field("name", "Full name", "text", "name")}
       {field("phone", "Contact number", "tel", "tel")}
       {field(
@@ -123,7 +166,7 @@ export function QuickQueryForm() {
         <textarea
           id="quick-note"
           rows={3}
-          maxLength={500}
+          maxLength={offerFreeChat && freeChat ? VISIT_NOTE_MAX - FREE_CHAT_NOTE.length - 1 : VISIT_NOTE_MAX}
           value={values.note}
           onChange={(e) => change("note", e.target.value)}
         />

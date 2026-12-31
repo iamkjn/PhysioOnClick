@@ -9,7 +9,8 @@ import type { User } from "firebase/auth";
 
 import { SkeletonStatGrid, SkeletonText } from "@/components/skeleton";
 import { track } from "@/lib/analytics";
-import { VISIT_REQUEST_PATH } from "@/lib/visit-request";
+import { FREE_CHAT_ABOUT, FREE_CHAT_SHORT, LANGUAGES_LINE } from "@/lib/free-chat";
+import { VISIT_REQUEST_PATH, visitRequestHrefAbout } from "@/lib/visit-request";
 import { PAYMENT_METHODS_NOTE } from "@/lib/home-visit-pricing";
 import { accountUserOrNull } from "@/lib/guest-booking";
 
@@ -144,6 +145,9 @@ export function HomeHeroSection({
             </Link>
           </div>
           <p className="home-hero-pay">{PAYMENT_METHODS_NOTE}</p>
+          <p className="home-hero-free-chat">
+            <Link href={visitRequestHrefAbout(FREE_CHAT_ABOUT)}>{FREE_CHAT_SHORT}</Link>. {LANGUAGES_LINE}.
+          </p>
           <p className="home-hero-copy">
             {founderName}, an HCPC registered physiotherapist, comes to your home in the Glasgow area,
             including neurological rehabilitation for stroke, Parkinson&rsquo;s, MS and FND. Home
