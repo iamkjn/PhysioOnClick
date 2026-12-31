@@ -169,7 +169,7 @@ export function SpecialtyLanding({ page }: { page: SpecialtyPage }) {
             <ol>
               {page.sources.map((source) => (
                 <li key={source.url}>
-                  <a href={source.url} target="_blank" rel="noopener noreferrer">{source.label}</a>
+                  <a className="inline-link" href={source.url} target="_blank" rel="noopener noreferrer">{source.label}</a>
                 </li>
               ))}
             </ol>

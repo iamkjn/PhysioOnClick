@@ -55,6 +55,8 @@ describe("condition pages (FND, Parkinson's, stroke, post-operative)", () => {
       expect(url.protocol).toBe("https:");
       expect(SOURCE_HOSTS.has(url.host), url.host).toBe(true);
       expect(link.getAttribute("rel")).toContain("noopener");
+      // links inherit the text colour sitewide, so without this class a reader cannot tell they are clickable
+      expect(link.classList.contains("inline-link"), url.href).toBe(true);
     }
     expect(section!.textContent).toContain(PAGE_DISCLAIMER);
   });
@@ -86,6 +88,13 @@ describe("condition pages (FND, Parkinson's, stroke, post-operative)", () => {
     const text = render(<SpecialtyLanding page={specialtyPage("/fnd-physiotherapy-glasgow")} />).container.textContent ?? "";
     expect(text).toContain("diagnosed by a neurologist");
     expect(text).toMatch(/We do not diagnose FND/);
+  });
+
+  it("the FND page does not overstate the Physio4FMD trial and says it is not evidence about home visits", () => {
+    const text = render(<SpecialtyLanding page={specialtyPage("/fnd-physiotherapy-glasgow")} />).container.textContent ?? "";
+    expect(text).toContain("did not find a difference in its main measure of physical functioning at 12 months");
+    expect(text).toContain("The trial abstract does not describe home visits, so it is not evidence about our service");
+    expect(text).toContain("We make no promise of any outcome");
   });
 
   it("the post-operative page starts rehab only once the surgical team says so and leaves wounds to them", () => {
