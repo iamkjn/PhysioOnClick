@@ -10,12 +10,16 @@ import { specialtyPage, specialtyPages } from "@/lib/specialty-pages";
 import { FREE_CHAT_ABOUT, FREE_CHAT_LEAD, LANGUAGES_LINE } from "@/lib/free-chat";
 import { PAGE_DISCLAIMER } from "@/lib/exercise-disclaimer";
 import { visitRequestHrefAbout } from "@/lib/visit-request";
+import { CONDITION_PAGES_REVIEWED_ON, PHASE_BC_REVIEWED_ON } from "@/lib/clinical-signoff";
 
 // The four condition pages added 31 Dec 2026 (FND, Parkinson's, stroke,
-// post-operative). They are drafts until Shivaliba has read them, so these tests
-// pin the rules the owner and the clinical review set: sourced clinical text, no
-// invented claims, no review date yet, prices only inside the no-snippet wrapper,
-// and a link in from the hub and the video pages so the pages are not orphans.
+// post-operative). Shivaliba read the wording on 31 Dec 2026 and answered "OK as
+// written" to all seven read-sheet questions, including the foot line "Reviewed by
+// Shivaliba Zala (HCPC PH155757) on [date]". These tests pin the rules the owner
+// and the clinical review set: sourced clinical text, no invented claims, that
+// reviewed line on these four pages and no others, prices only inside the
+// no-snippet wrapper, and a link in from the hub and the video pages so the pages
+// are not orphans.
 const CONDITION_PATHS = [
   "/fnd-physiotherapy-glasgow",
   "/parkinsons-physiotherapy-glasgow",
@@ -61,11 +65,34 @@ describe("condition pages (FND, Parkinson's, stroke, post-operative)", () => {
     expect(section!.textContent).toContain(PAGE_DISCLAIMER);
   });
 
-  it.each(conditionPages)("$path makes no invented claims and carries no review date yet", (page) => {
+  it.each(conditionPages)("$path makes no invented claims", (page) => {
     const text = render(<SpecialtyLanding page={page} />).container.textContent ?? "";
     expect(text).not.toMatch(/years of experience|our specialist|specialises in|specializes in|expert in|experienced in/i);
-    expect(text).not.toMatch(/reviewed (on|by)|last reviewed|clinically reviewed/i);
     expect(text).not.toMatch(/guarantee|\bcure\b|recover fully|full recovery/i);
+  });
+
+  it.each(conditionPages)("$path ends with the reviewed line Shivaliba approved, and claims no more than that", (page) => {
+    const { container } = render(<SpecialtyLanding page={page} />);
+    const lines = container.querySelectorAll("[data-reviewed-line]");
+    expect(lines).toHaveLength(1);
+    // exactly the wording she approved in question 7, with the day she read the pages
+    expect(lines[0].textContent).toBe("Reviewed by Shivaliba Zala (HCPC PH155757) on 31 December 2026.");
+    // it sits in the foot section, after the sources and before the shared disclaimer
+    const section = container.querySelector("[data-sources]")!;
+    expect(section.contains(lines[0])).toBe(true);
+    const disclaimer = section.querySelector("[data-page-disclaimer]")!;
+    expect(lines[0].compareDocumentPosition(disclaimer) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    // she reviewed them; she did not write them, and nothing says "last reviewed" or "clinically reviewed"
+    const text = container.textContent ?? "";
+    expect(text).not.toMatch(/written (and|by)|last reviewed|clinically reviewed/i);
+    expect(text.match(/reviewed by/gi)).toHaveLength(1);
+  });
+
+  it("the review date is the day she read the pages, never the October placeholder the video pages use", () => {
+    expect(CONDITION_PAGES_REVIEWED_ON).toBe("2026-12-31");
+    expect(CONDITION_PAGES_REVIEWED_ON).not.toBe(PHASE_BC_REVIEWED_ON);
+    expect(CONDITION_PAGES_REVIEWED_ON > PHASE_BC_REVIEWED_ON).toBe(true);
+    for (const page of conditionPages) expect(page.reviewedOn, page.path).toBe(CONDITION_PAGES_REVIEWED_ON);
   });
 
   it.each(conditionPages)("$path keeps every price inside the no-snippet wrapper and out of the structured data", (page) => {
@@ -124,10 +151,13 @@ describe("condition pages (FND, Parkinson's, stroke, post-operative)", () => {
     }
   });
 
-  it("the four older pages do not gain the new sections", () => {
+  it("the four older pages do not gain the new sections or a reviewed line", () => {
     for (const page of specialtyPages.filter((p) => !CONDITION_PATHS.includes(p.path))) {
       const { container } = render(<SpecialtyLanding page={page} />);
       expect(container.querySelector("[data-sources]"), page.path).toBeNull();
+      expect(container.querySelector("[data-reviewed-line]"), page.path).toBeNull();
+      expect(page.reviewedOn, page.path).toBeUndefined();
+      expect(container.textContent, page.path).not.toMatch(/reviewed by/i);
       expect(container.textContent, page.path).not.toContain("Why have physiotherapy at home?");
     }
   });

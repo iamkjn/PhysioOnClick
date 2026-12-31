@@ -18656,6 +18656,14 @@ body:has(.cookie-consent) .quick-chat {
   border-radius: var(--radius-card);
 }
 
+/* "Reviewed by ..." line at the foot of the four condition pages */
+.specialty-reviewed {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
 /* Admin, practice owner only: add appointment and price checker */
 .owner-form { max-width: 46rem; }
 .owner-form label { display: flex; flex-direction: column; gap: 0.35rem; font-size: var(--text-sm); font-weight: 600; }

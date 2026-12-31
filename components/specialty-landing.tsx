@@ -13,6 +13,7 @@ import { APPOINTMENT_HOURS, HOME_VISIT_NOTICE_SENTENCE } from "@/lib/appointment
 import { HOME_VISIT_AREA_LABEL } from "@/lib/home-visit-area";
 import { homeVisitPrices } from "@/lib/home-visit-pricing";
 import { specialtyImagePath, type SpecialtyPage } from "@/lib/specialty-pages";
+import { founder, invoiceIssuer } from "@/lib/site-data";
 import { absoluteUrl } from "@/lib/utils";
 import { breadcrumbs, practiceRef } from "@/lib/structured-data";
 import { withShare } from "@/lib/share-meta";
@@ -20,6 +21,10 @@ import { withShare } from "@/lib/share-meta";
 export function specialtyMetadata(page: SpecialtyPage): Metadata {
   return withShare({ alternates: { canonical: page.path }, title: page.metaTitle, description: page.metaDescription }, page.path);
 }
+
+// "31 December 2026". Pinned to UTC so the day never shifts with the server's time zone.
+const reviewedDate = (iso: string) =>
+  new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 
 function JsonLd({ data }: { data: object }) {
   return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }} />;
@@ -173,6 +178,11 @@ export function SpecialtyLanding({ page }: { page: SpecialtyPage }) {
                 </li>
               ))}
             </ol>
+            {page.reviewedOn ? (
+              <p className="specialty-reviewed" data-reviewed-line>
+                Reviewed by {founder.name} (HCPC {invoiceIssuer.hcpcNumber}) on {reviewedDate(page.reviewedOn)}.
+              </p>
+            ) : null}
             <p className="exlib-selftest-disclaimer" data-page-disclaimer role="note">{PAGE_DISCLAIMER}</p>
           </section>
         </Reveal>

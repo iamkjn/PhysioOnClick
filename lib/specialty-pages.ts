@@ -1,4 +1,5 @@
 import { homeVisitPrices, HOME_VISIT_PRICE_NOTE } from "@/lib/home-visit-pricing";
+import { CONDITION_PAGES_REVIEWED_ON } from "@/lib/clinical-signoff";
 
 // Condition-area landing pages for Glasgow search intent. They sit beside the
 // services in lib/site-data and do not change them or the booking options.
@@ -7,13 +8,16 @@ import { homeVisitPrices, HOME_VISIT_PRICE_NOTE } from "@/lib/home-visit-pricing
 // no promised outcomes, and no hands-on technique beyond the three confirmed on
 // /manual-therapy-glasgow.
 //
-// CLINICAL REVIEW GATE: the four condition pages added 2026-12-31 (FND,
-// Parkinson's, stroke, post-operative) are DRAFTS. Almost every clinical
-// sentence is reused from the video condition pages in lib/online-physio-pages
-// and the services in lib/site-data (already signed off) and was re-checked
-// against the NHS / NHS inform / NICE page it cites. They must not reach
-// production until Shivaliba Zala has read them and the owner says go live.
-// Dev site only until then. Do not add a "reviewed on" date before she has.
+// CLINICAL REVIEW: the four condition pages added 2026-12-31 (FND, Parkinson's,
+// stroke, post-operative). Almost every clinical sentence is reused from the
+// video condition pages in lib/online-physio-pages and the services in
+// lib/site-data (already signed off) and was re-checked against the NHS / NHS
+// inform / NICE page it cites. Shivaliba Zala read the wording on 2026-12-31 and
+// answered "OK as written" to all seven read-sheet questions, including the foot
+// line "Reviewed by Shivaliba Zala (HCPC PH155757) on [date]", so those four
+// pages (and only those) carry `reviewedOn`. Change their wording only with her
+// say, then set a new date in lib/clinical-signoff.ts. Going live is the
+// owner's separate yes.
 export type SpecialtyPage = {
   path: string;
   name: string;
@@ -33,6 +37,12 @@ export type SpecialtyPage = {
   atHome?: { heading: string; points: string[] };
   /** Official pages the clinical sentences rest on (NHS, NHS inform, NICE, a published trial). */
   sources?: { label: string; url: string }[];
+  /**
+   * ISO date Shivaliba Zala read this page and approved it. When set, the foot of
+   * the page says "Reviewed by Shivaliba Zala (HCPC PH155757) on <date>", the wording
+   * she approved. Never set it for a page she has not read.
+   */
+  reviewedOn?: string;
 };
 
 
@@ -200,10 +210,11 @@ export const specialtyPages: SpecialtyPage[] = [
       { href: "/online-physiotherapy-for/low-back-pain", label: "Low back pain" }
     ]
   },
-  // DRAFT (2026-12-31): condition pages awaiting Shivaliba's clinical read, see the review gate at the top of this file.
+  // Condition pages added 2026-12-31, read and approved by Shivaliba Zala: see the clinical review note at the top of this file.
   {
     path: "/fnd-physiotherapy-glasgow",
     name: "FND physiotherapy",
+    reviewedOn: CONDITION_PAGES_REVIEWED_ON,
     imageAlt: "Illustration of a physiotherapist beside a woman as she rests a hand on the banister to practise the first step on her stairs at home",
     metaTitle: "FND Physiotherapy at Home in Glasgow | PhysioOnClick",
     metaDescription: "FND physiotherapy at home in Glasgow for people with a neurologist's diagnosis: movement and activity at your own pace. HCPC physio. Video UK-wide.",
@@ -268,6 +279,7 @@ export const specialtyPages: SpecialtyPage[] = [
   },
   {
     path: "/parkinsons-physiotherapy-glasgow",
+    reviewedOn: CONDITION_PAGES_REVIEWED_ON,
     name: "Parkinson's physiotherapy",
     imageAlt: "Illustration of an older man walking tall along his hallway at home with a physiotherapist beside him, ready to help",
     metaTitle: "Parkinson's Physio at Home in Glasgow | PhysioOnClick",
@@ -334,6 +346,7 @@ export const specialtyPages: SpecialtyPage[] = [
   },
   {
     path: "/stroke-physiotherapy-glasgow",
+    reviewedOn: CONDITION_PAGES_REVIEWED_ON,
     name: "Stroke physiotherapy",
     imageAlt: "Illustration of a physiotherapist steadying an older man's arm as he stands up from his armchair at home, a walking stick beside him",
     metaTitle: "Stroke Physiotherapy at Home in Glasgow | PhysioOnClick",
@@ -398,6 +411,7 @@ export const specialtyPages: SpecialtyPage[] = [
   },
   {
     path: "/post-operative-physiotherapy-glasgow",
+    reviewedOn: CONDITION_PAGES_REVIEWED_ON,
     name: "Post-operative physiotherapy",
     imageAlt: "Illustration of a physiotherapist kneeling beside a woman who is straightening her wrapped knee on a chair at home, with crutches by the sofa",
     metaTitle: "Post-Operative Physio at Home in Glasgow | PhysioOnClick",
