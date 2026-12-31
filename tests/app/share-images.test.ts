@@ -22,6 +22,10 @@ import * as falls from "@/app/falls-prevention-physiotherapy-glasgow/page";
 import * as elderly from "@/app/elderly-physiotherapy-glasgow/page";
 import * as sports from "@/app/sports-injury-physiotherapy-glasgow/page";
 import * as chronicPain from "@/app/chronic-pain-physiotherapy-glasgow/page";
+import * as fnd from "@/app/fnd-physiotherapy-glasgow/page";
+import * as parkinsons from "@/app/parkinsons-physiotherapy-glasgow/page";
+import * as stroke from "@/app/stroke-physiotherapy-glasgow/page";
+import * as postOperative from "@/app/post-operative-physiotherapy-glasgow/page";
 import * as scotland from "@/app/online-physiotherapy-scotland/page";
 import * as terms from "@/app/terms/page";
 import * as privacy from "@/app/privacy-policy/page";
@@ -75,6 +79,10 @@ const ownPreviewPages: [string, any][] = [
   ["/elderly-physiotherapy-glasgow", elderly],
   ["/sports-injury-physiotherapy-glasgow", sports],
   ["/chronic-pain-physiotherapy-glasgow", chronicPain],
+  ["/fnd-physiotherapy-glasgow", fnd],
+  ["/parkinsons-physiotherapy-glasgow", parkinsons],
+  ["/stroke-physiotherapy-glasgow", stroke],
+  ["/post-operative-physiotherapy-glasgow", postOperative],
   ["/online-physiotherapy-scotland", scotland],
   ["/terms", terms],
   ["/privacy-policy", privacy],

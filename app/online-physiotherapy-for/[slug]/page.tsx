@@ -166,6 +166,15 @@ export default async function OnlinePhysioLandingPage({
               .
             </>
           ) : null}
+          {page.glasgowPage ? (
+            <>
+              {" "}Read about{" "}
+              <Link className="inline-link" href={page.glasgowPage.href}>
+                {page.glasgowPage.label}
+              </Link>
+              .
+            </>
+          ) : null}
         </p>
 
         <section>

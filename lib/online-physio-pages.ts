@@ -40,6 +40,8 @@ export type OnlinePhysioPage = {
   blogSlugs?: string[];
   guideSlugs?: string[];
   serviceSlug: string;
+  /** The Glasgow home-visit page for the same condition (lib/specialty-pages), linked from the home-visit paragraph. */
+  glasgowPage?: { href: string; label: string };
   reviewedOn: string;
 };
 
@@ -757,6 +759,7 @@ export const onlinePhysioPages: OnlinePhysioPage[] = [
     exerciseHubSlug: "after-knee-replacement",
     guideSlugs: ["does-online-physiotherapy-work", "what-online-physiotherapy-cannot-do"],
     serviceSlug: "post-surgical-rehabilitation",
+    glasgowPage: { href: "/post-operative-physiotherapy-glasgow", label: "post-operative physiotherapy at home in Glasgow" },
     reviewedOn: PHASE_BC_REVIEWED_ON,
   },
   {
@@ -847,6 +850,7 @@ export const onlinePhysioPages: OnlinePhysioPage[] = [
     exerciseHubSlug: "after-hip-replacement",
     guideSlugs: ["does-online-physiotherapy-work", "what-online-physiotherapy-cannot-do"],
     serviceSlug: "post-surgical-rehabilitation",
+    glasgowPage: { href: "/post-operative-physiotherapy-glasgow", label: "post-operative physiotherapy at home in Glasgow" },
     reviewedOn: PHASE_BC_REVIEWED_ON,
   },
   {
@@ -1030,6 +1034,7 @@ export const onlinePhysioPages: OnlinePhysioPage[] = [
     ],
     guideSlugs: ["does-online-physiotherapy-work", "what-online-physiotherapy-cannot-do"],
     serviceSlug: "neurological-rehabilitation",
+    glasgowPage: { href: "/stroke-physiotherapy-glasgow", label: "stroke physiotherapy at home in Glasgow" },
     reviewedOn: PHASE_BC_REVIEWED_ON,
   },
   {
@@ -1125,6 +1130,7 @@ export const onlinePhysioPages: OnlinePhysioPage[] = [
     hubBacklink: false,
     guideSlugs: ["does-online-physiotherapy-work", "what-online-physiotherapy-cannot-do"],
     serviceSlug: "neurological-rehabilitation",
+    glasgowPage: { href: "/parkinsons-physiotherapy-glasgow", label: "Parkinson's physiotherapy at home in Glasgow" },
     reviewedOn: PHASE_BC_REVIEWED_ON,
   },
   {
@@ -1307,6 +1313,7 @@ export const onlinePhysioPages: OnlinePhysioPage[] = [
     ],
     guideSlugs: ["does-online-physiotherapy-work", "what-online-physiotherapy-cannot-do"],
     serviceSlug: "neurological-rehabilitation",
+    glasgowPage: { href: "/fnd-physiotherapy-glasgow", label: "FND physiotherapy at home in Glasgow" },
     reviewedOn: PHASE_BC_REVIEWED_ON,
   },
 ];

@@ -42,6 +42,10 @@ export function SiteFooter() {
           <Link href="/services/paediatric-physiotherapy">Paediatric Physio</Link>
           <Link href="/services/gait-and-mobility-assessment">Gait & Mobility Assessment</Link>
           <Link href="/services/online-rehab-programmes">Online Rehab Programmes</Link>
+          <Link href="/fnd-physiotherapy-glasgow">FND physio at home, Glasgow</Link>
+          <Link href="/parkinsons-physiotherapy-glasgow">Parkinson&apos;s physio at home, Glasgow</Link>
+          <Link href="/stroke-physiotherapy-glasgow">Stroke physio at home, Glasgow</Link>
+          <Link href="/post-operative-physiotherapy-glasgow">Post-operative physio, Glasgow</Link>
         </div>
         <div>
           <h4>Contact</h4>

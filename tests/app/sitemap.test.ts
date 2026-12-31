@@ -22,7 +22,7 @@ const BASE = "https://physioonclick.co.uk";
 
 // Keep in sync with the `routes` array in app/sitemap.ts. A new static route
 // should be a deliberate change that also updates this count.
-const STATIC_ROUTE_COUNT = 21;
+const STATIC_ROUTE_COUNT = 25; // 21 + the four condition pages added 2026-12-31 (FND, Parkinson's, stroke, post-operative)
 
 async function loadSitemap() {
   vi.resetModules();

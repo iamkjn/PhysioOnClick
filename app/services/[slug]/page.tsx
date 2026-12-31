@@ -260,6 +260,19 @@ export default async function ServiceDetailPage({
         </section>
       ) : null}
 
+      {service.conditionPages?.length ? (
+        <section className="page-section stack" aria-labelledby="condition-pages">
+          <h2 id="condition-pages">Home visits in Glasgow, by condition</h2>
+          <ul className="clean-list">
+            {service.conditionPages.map((link) => (
+              <li key={link.href}>
+                <Link className="inline-link" href={link.href}>{link.label}</Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
       <ServiceReviews reviews={curatedReviewsForService(service.slug)} />
 
       {service.relatedConditionSlugs?.length ? (

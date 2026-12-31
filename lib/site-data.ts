@@ -36,6 +36,9 @@ export type Service = {
    *  place ("neurological physiotherapy glasgow"). The page fills in the area,
    *  towns, hours, prices and physiotherapist from their single sources. */
   glasgowHomeVisits?: { heading: string; intro: string };
+  /** Glasgow home-visit pages for single conditions (lib/specialty-pages), listed on the
+   *  service page as "Home visits in Glasgow, by condition". Optional. */
+  conditionPages?: { href: string; label: string }[];
   /** A short self-contained answer (40-80 words, no prices) shown right under
    *  the hero under a question heading, written to be quoted by search and AI
    *  answers. Optional. */
@@ -228,6 +231,9 @@ export const services: Service[] = [
       "after-acl-reconstruction",
       "acl-rehabilitation"
     ],
+    conditionPages: [
+      { href: "/post-operative-physiotherapy-glasgow", label: "Post-operative physiotherapy at home in Glasgow" }
+    ],
     seoTitle: "Post-Surgery Rehab at Home, Glasgow & Online | PhysioOnClick",
     seoDescription:
       "Physio rehab after knee or hip replacement, ACL reconstruction, rotator cuff repair and fractures, at home in Glasgow or online UK-wide."
@@ -333,6 +339,11 @@ export const services: Service[] = [
       intro:
         "For stroke, Parkinson's, MS, FND and balance problems, your physiotherapist comes to you, so you practise on your own stairs, in your own chair and on the route to your front door. A family member or carer is welcome to join and learn how to support practice between sessions. Before you start, your GP or specialist team must confirm it is safe for you to begin physiotherapy."
     },
+    conditionPages: [
+      { href: "/fnd-physiotherapy-glasgow", label: "FND physiotherapy at home in Glasgow" },
+      { href: "/parkinsons-physiotherapy-glasgow", label: "Parkinson's physiotherapy at home in Glasgow" },
+      { href: "/stroke-physiotherapy-glasgow", label: "Stroke physiotherapy at home in Glasgow" }
+    ],
     // Leads with the phrase most people search ("neurological physiotherapy
     // glasgow", GSC Aug-Nov 2026); "neuro physio" variants match it anyway.
     seoTitle: "Neurological Physiotherapy Glasgow: At Home | PhysioOnClick",

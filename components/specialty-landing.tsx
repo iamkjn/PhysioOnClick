@@ -6,7 +6,9 @@ import { Reveal } from "@/components/reveal";
 import { NoSnippet, noSnippetPrices } from "@/components/no-snippet";
 import { ContactOptions } from "@/components/contact-options";
 import { TrackedBookLink } from "@/components/tracked-book-link";
-import { VISIT_REQUEST_PATH } from "@/lib/visit-request";
+import { VISIT_REQUEST_PATH, visitRequestHrefAbout } from "@/lib/visit-request";
+import { FREE_CHAT_ABOUT, FREE_CHAT_LEAD, LANGUAGES_LINE } from "@/lib/free-chat";
+import { PAGE_DISCLAIMER } from "@/lib/exercise-disclaimer";
 import { APPOINTMENT_HOURS, HOME_VISIT_NOTICE_SENTENCE } from "@/lib/appointment-hours";
 import { HOME_VISIT_AREA_LABEL } from "@/lib/home-visit-area";
 import { homeVisitPrices } from "@/lib/home-visit-pricing";
@@ -108,6 +110,30 @@ export function SpecialtyLanding({ page }: { page: SpecialtyPage }) {
         </Reveal>
       </section>
 
+      {page.about ? (
+        <Reveal direction="up">
+          <section className="page-section stack">
+            <h2>{page.about.heading}</h2>
+            {page.about.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+          </section>
+        </Reveal>
+      ) : null}
+
+      {page.atHome ? (
+        <Reveal direction="up">
+          <section className="page-section stack">
+            <h2>{page.atHome.heading}</h2>
+            <ul className="clean-list">
+              {page.atHome.points.map((point) => <li key={point}>{point}</li>)}
+              <li>
+                <Link className="inline-link" href={visitRequestHrefAbout(FREE_CHAT_ABOUT)}>{FREE_CHAT_LEAD}</Link>
+              </li>
+              <li>{LANGUAGES_LINE}</li>
+            </ul>
+          </section>
+        </Reveal>
+      ) : null}
+
       <Reveal direction="up">
         <section className="page-section stack">
           <h2>When to get medical help first</h2>
@@ -135,6 +161,22 @@ export function SpecialtyLanding({ page }: { page: SpecialtyPage }) {
           ))}
         </section>
       </Reveal>
+
+      {page.sources ? (
+        <Reveal direction="up">
+          <section className="page-section stack" data-sources>
+            <h2>Sources</h2>
+            <ol>
+              {page.sources.map((source) => (
+                <li key={source.url}>
+                  <a href={source.url} target="_blank" rel="noopener noreferrer">{source.label}</a>
+                </li>
+              ))}
+            </ol>
+            <p className="exlib-selftest-disclaimer" data-page-disclaimer role="note">{PAGE_DISCLAIMER}</p>
+          </section>
+        </Reveal>
+      ) : null}
 
       <Reveal direction="up">
         <section className="simple-cta-band">
