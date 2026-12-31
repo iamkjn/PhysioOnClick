@@ -10,11 +10,11 @@
 // Glasgow area (no clinic or premises). `areaServed` is the whole UK on purpose,
 // while the address below represents the Glasgow business location.
 //
-// OWNER TODO — still missing from the public graph. Do not guess these:
-//   - geo (latitude/longitude — deliberately omitted; publishing precise
+// Deliberately missing from the public graph:
+//   - geo (latitude/longitude — omitted on purpose; publishing precise
 //     coordinates for a non-visitable address invites map pins patients
 //     would turn up to)
-//   - sameAs for Facebook once the page is created
+//   - aggregateRating (Google ignores ratings a business marks up about itself)
 
 import { absoluteUrl } from "@/lib/utils";
 import { openingHoursSpecification } from "@/lib/appointment-hours";
@@ -37,7 +37,8 @@ import type { OnlinePhysioPage } from "@/lib/online-physio-pages";
 import type { Guide } from "@/lib/guides";
 import type { Condition } from "@/lib/conditions";
 import type { SelfTest } from "@/lib/self-tests";
-import { PRACTICE_EMAIL, PRACTICE_PHONE, PRACTICE_PHONE_HREF } from "@/lib/practice-contact";
+import { GOOGLE_PROFILE_URL, PRACTICE_EMAIL, PRACTICE_PHONE, PRACTICE_PHONE_HREF, SOCIAL_LINKS } from "@/lib/practice-contact";
+import { APPOINTMENT_LANGUAGES } from "@/lib/free-chat";
 
 const SITE = absoluteUrl("/");
 
@@ -84,6 +85,8 @@ export function practiceNode() {
       postalCode: "G31 4HS",
       addressCountry: "GB"
     },
+    // The Google Business Profile (service-area listing, address hidden there).
+    hasMap: GOOGLE_PROFILE_URL,
     email: PRACTICE_EMAIL,
     telephone: "+44 7557 684395",
     // Video consultations are available UK-wide; home visits are a separate,
@@ -93,13 +96,14 @@ export function practiceNode() {
       {
         "@type": "ServiceChannel",
         serviceType: "Online video consultation",
-        serviceUrl: absoluteUrl("/book")
+        serviceUrl: absoluteUrl("/book"),
+        availableLanguage: [...APPOINTMENT_LANGUAGES]
       },
       {
         "@type": "ServiceChannel",
         serviceType: "Home visit physiotherapy",
         serviceUrl: absoluteUrl("/book?visit=home"),
-        availableLanguage: "English"
+        availableLanguage: [...APPOINTMENT_LANGUAGES]
       }
     ],
     makesOffer: {
@@ -117,10 +121,11 @@ export function practiceNode() {
     openingHoursSpecification: openingHoursSpecification(),
     logo: absoluteUrl("/social/physioonclick-avatar.png"),
     image: absoluteUrl("/og-home-visits.png"),
+    // The social profiles come from the same list as the footer links, so the
+    // two cannot drift apart.
     sameAs: [
-      "https://www.instagram.com/physioonclick/",
-      "https://www.tiktok.com/@physioonclick",
-      "https://www.youtube.com/@PhysioOnclick",
+      ...SOCIAL_LINKS.map((link) => link.href),
+      GOOGLE_PROFILE_URL,
       "https://uk.trustpilot.com/review/physioonclick.co.uk",
       "https://www.csp.org.uk/public-patient/find-physiotherapist/physio2u/physioonclick",
       "https://www.freeindex.co.uk/profile(physioonclick)_866638.htm",
@@ -170,7 +175,9 @@ export function personNode() {
       "https://www.linkedin.com/in/dr-shivaliba-zala/",
       "https://www.csp.org.uk/user/zalashivali1998gmailcom"
     ],
-    knowsAbout: [...services.map((service) => service.title), "Manual therapy"]
+    knowsAbout: [...services.map((service) => service.title), "Manual therapy"],
+    // Appointments are offered in these languages (owner decision 2026-12-30).
+    knowsLanguage: [...APPOINTMENT_LANGUAGES]
   };
 }
 

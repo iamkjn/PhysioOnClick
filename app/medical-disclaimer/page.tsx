@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
+import { withShare } from "@/lib/share-meta";
 import { Reveal } from "@/components/reveal";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withShare({
   alternates: { canonical: "/medical-disclaimer" },
   title: "Medical Disclaimer | PhysioOnClick",
   description: "PhysioOnClick content is for general education only and does not replace individual medical advice, diagnosis or emergency care."
-};
+}, "/medical-disclaimer");
 
 export default function MedicalDisclaimerPage() {
   return (

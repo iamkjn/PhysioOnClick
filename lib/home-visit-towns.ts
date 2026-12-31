@@ -83,7 +83,7 @@ export const homeVisitTowns: HomeVisitTown[] = [
     intro:
       "Every part of East Kilbride is inside our home-visit area: the Village, Calderwood, The Murray, Westwood, Greenhills, St Leonards, Stewartfield and Lindsayfield, plus Thorntonhall and Jackton on the edge of town.",
     localNote:
-      "Whether you live in one of Scotland's first new-town neighbourhoods or on a newer estate like Jackton, a home visit lets us work on the steps, kerbs and slopes you deal with every day rather than on a clinic floor.",
+      "In East Kilbride, whether you live in one of Scotland's first new-town neighbourhoods or on a newer estate like Jackton, a home visit lets us work on the steps, kerbs and slopes you deal with every day rather than on a clinic floor.",
     hospital: {
       name: "University Hospital Hairmyres",
       board: "NHS Lanarkshire",

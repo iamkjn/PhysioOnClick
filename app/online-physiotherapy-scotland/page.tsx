@@ -1,5 +1,6 @@
 import { NoSnippet } from "@/components/no-snippet";
 import type { Metadata } from "next";
+import { withShare } from "@/lib/share-meta";
 import Link from "next/link";
 import { Reveal } from "@/components/reveal";
 import { TrackedBookLink } from "@/components/tracked-book-link";
@@ -17,11 +18,11 @@ const homeInitial = homeVisitPrices.initial;
 // CLINICAL REVIEW GATE: draft copy pending Shivaliba Zala's sign-off
 // (docs/seo/phase-b-clinical-review.md). Dev site only until then.
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withShare({
   alternates: { canonical: "/online-physiotherapy-scotland" },
   title: "Online Physiotherapy in Scotland | PhysioOnClick",
   description: `Video physiotherapy across Scotland, plus home visits in the Glasgow area, with a Glasgow-based HCPC physiotherapist. No GP referral.`,
-};
+}, "/online-physiotherapy-scotland");
 
 const PHS_URL =
   "https://www.publichealthscotland.scot/publications/allied-health-professionals-musculoskeletal-waiting-times-in-nhs-scotland/allied-health-professionals-musculoskeletal-waiting-times-in-nhs-scotland-quarterly-and-monthly-data-to-31-march-2026/";

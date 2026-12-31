@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 
 import { clearBookingDraft } from "@/lib/booking-draft";
+import { GOOGLE_REVIEW_URL } from "@/lib/practice-contact";
 
 import { GuestClaimAccount, useGuestBookingEmail } from "@/components/guest-claim-account";
 
@@ -76,6 +77,14 @@ function BookingResult() {
                 View / print your receipt
               </Link>
             </div>
+            {/* One neutral line, no incentive (Google bans rewarding reviews). Worded for after the appointment. */}
+            <p className="book-result-text book-result-review">
+              After your appointment, you&apos;re welcome to share your experience on{" "}
+              <a href={GOOGLE_REVIEW_URL} target="_blank" rel="noopener noreferrer">
+                Google
+              </a>
+              .
+            </p>
           </>
         )}
 

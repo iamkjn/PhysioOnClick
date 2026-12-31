@@ -12,6 +12,31 @@ export const PRACTICE_PHONE_HREF = "tel:+447557684395";
 /** The practice inbox (IONOS). Contact-form enquiries are also sent here. */
 export const PRACTICE_EMAIL = "hello@physioonclick.co.uk";
 
+/**
+ * The practice's Google Business Profile. Every link is keyed on the profile's
+ * Place ID, so none of them goes stale when Google reshuffles short links.
+ */
+export const GOOGLE_PLACE_ID = "ChIJaTv3WTYsdCsRXJGDkJ82A7U";
+
+/** Opens the "write a review" box (the visitor signs in to Google to post). */
+export const GOOGLE_REVIEW_URL = `https://search.google.com/local/writereview?placeid=${GOOGLE_PLACE_ID}`;
+
+/** The public list of the practice's Google reviews. */
+export const GOOGLE_REVIEWS_URL = `https://search.google.com/local/reviews?placeid=${GOOGLE_PLACE_ID}`;
+
+/** The profile itself (Google's documented Maps URL format). Feeds the schema
+ *  `hasMap` and `sameAs`, and the "Find us on Google" footer link. */
+export const GOOGLE_PROFILE_URL = `https://www.google.com/maps/search/?api=1&query=PhysioOnClick&query_place_id=${GOOGLE_PLACE_ID}`;
+
+/** The practice's public social profiles. One list feeds the footer links and
+ *  the schema `sameAs`, so the two cannot drift apart. */
+export const SOCIAL_LINKS = [
+  { name: "Facebook", href: "https://www.facebook.com/people/PhysioOnClick/61593044090485/" },
+  { name: "Instagram", href: "https://www.instagram.com/physioonclick/" },
+  { name: "TikTok", href: "https://www.tiktok.com/@physioonclick" },
+  { name: "YouTube", href: "https://www.youtube.com/@PhysioOnclick" },
+] as const;
+
 export type ContactTopic =
   | "general"
   | "home-visit"

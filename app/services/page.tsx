@@ -1,5 +1,6 @@
 import { NoSnippet, noSnippetPrices } from "@/components/no-snippet";
 import type { Metadata } from "next";
+import { withShare } from "@/lib/share-meta";
 import Image from "next/image";
 import Link from "next/link";
 import { ProtectedImageFrame } from "@/components/image-protection";
@@ -18,11 +19,11 @@ import { homeVisitPrices } from "@/lib/home-visit-pricing";
 import { TrackedBookLink } from "@/components/tracked-book-link";
 import { TrackedContentLink } from "@/components/tracked-content-link";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withShare({
   alternates: { canonical: "/services" },
   title: "Physiotherapy Services | PhysioOnClick",
   description: "Physiotherapy at home around Glasgow or by video: musculoskeletal pain, post-surgical, neurological and paediatric care from an HCPC-registered physiotherapist."
-};
+}, "/services");
 
 export const dynamic = "force-static";
 

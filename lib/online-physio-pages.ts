@@ -1037,7 +1037,7 @@ export const onlinePhysioPages: OnlinePhysioPage[] = [
     name: "Parkinson's",
     nameInSentence: "Parkinson's",
     h1: "Online physiotherapy for Parkinson's",
-    seoTitle: "Parkinson's Physio at Home, Glasgow or Online | PhysioOnClick",
+    seoTitle: "Parkinson's Physio, Glasgow Home or Online | PhysioOnClick",
     seoDescription:
       "How video physiotherapy can support movement, walking and balance with Parkinson's: the clearance you need first, what we check, and when to call 999.",
     answer:

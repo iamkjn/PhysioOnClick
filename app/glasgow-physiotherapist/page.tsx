@@ -1,5 +1,6 @@
 import { NoSnippet, noSnippetPrices } from "@/components/no-snippet";
 import type { Metadata } from "next";
+import { withShare } from "@/lib/share-meta";
 import Link from "next/link";
 import { Reveal } from "@/components/reveal";
 import { ContactOptions } from "@/components/contact-options";
@@ -19,11 +20,11 @@ const videoInitial = formatPounds(sessionPricePence("initial-assessment"));
 const homeInitial = homeVisitPrices.initial;
 const homeFollowUp = homeVisitPrices.followUp;
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withShare({
   alternates: { canonical: "/glasgow-physiotherapist" },
   title: "Physiotherapist Glasgow: Home Visits, Video | PhysioOnClick",
   description: `Physiotherapist in Glasgow: home visits 7 days a week, 9am–9pm, video UK-wide. No GP referral. HCPC registered physiotherapist. Book online.`
-};
+}, "/glasgow-physiotherapist");
 
 const faqItems = [
   {

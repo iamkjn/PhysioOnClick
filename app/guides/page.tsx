@@ -1,16 +1,17 @@
 import type { Metadata } from "next";
+import { withShare } from "@/lib/share-meta";
 import Link from "next/link";
 
 import { guides } from "@/lib/guides";
 import { stripLinks } from "@/lib/content-types";
 import { withPrices } from "@/lib/site-data";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withShare({
   title: "Physio Guides: Costs, Insurance & Online | PhysioOnClick",
   description:
     "Plain-English guides from an HCPC-registered physiotherapist: what private physio costs, how to pay less, and how online physiotherapy fits with NHS care.",
   alternates: { canonical: "/guides" },
-};
+}, "/guides");
 
 function firstSentence(text: string): string {
   const match = text.match(/^.*?[.!?](?=\s|$)/);

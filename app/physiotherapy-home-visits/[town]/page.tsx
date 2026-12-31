@@ -12,6 +12,7 @@ import { APPOINTMENT_HOURS } from "@/lib/appointment-hours";
 import { homeVisitPriceRange, PAYMENT_CHOICE_SHORT, PAYMENT_REASSURANCE } from "@/lib/home-visit-pricing";
 import { POSTOP_READINESS, TOWN_PROBLEMS, townFaqs, townSeoDescription, townSeoTitle, VISIT_PREPARE, VISIT_STEPS } from "@/lib/home-visit-town-copy";
 import { getHomeVisitTown, homeVisitTownImage, homeVisitTownPath, homeVisitTowns, TOWN_IMAGE_ALT } from "@/lib/home-visit-towns";
+import { locationAreaPath, locationAreas } from "@/lib/locations";
 import { founder } from "@/lib/site-data";
 import { breadcrumbs, practiceRef } from "@/lib/structured-data";
 import { curatedReviewsForServicesOverview } from "@/lib/trustpilot-curated";
@@ -63,6 +64,10 @@ export default async function HomeVisitTownPage({
   const faqs = townFaqs(town);
   const otherTowns = homeVisitTowns.filter((t) => t.slug !== town.slug);
   const source = `home_visits_town_${town.slug.replace(/-/g, "_")}`;
+  // The regional hub this town belongs to (Lanarkshire, Ayrshire...). Naming and
+  // linking it tells search engines which part of the map each town page is
+  // about, so neighbouring-region pages stop competing for each other's town.
+  const area = locationAreas.find((a) => a.places.some((p) => p.townSlug === town.slug));
 
   return (
     <div className="site-shell town-page">
@@ -159,6 +164,23 @@ export default async function HomeVisitTownPage({
           <h2>Home physio in {town.name}</h2>
           <p>{town.intro}</p>
           <p>{town.localNote}</p>
+          <p>
+            Looking for a mobile physiotherapist near you in {town.name}? {founder.name} comes to your home in{" "}
+            {town.name}
+            {area ? (
+              <>
+                , part of our{" "}
+                <Link className="inline-link" href={locationAreaPath(area.slug)}>
+                  {area.shortName ?? area.name} home visit area
+                </Link>
+              </>
+            ) : null}
+            , so you don&rsquo;t have to travel. Our{" "}
+            <Link className="inline-link" href="/physiotherapy-home-visits-glasgow">
+              physiotherapy home visits
+            </Link>{" "}
+            also cover Glasgow and the towns around it.
+          </p>
           {town.nhsggcSelfReferralNote ? (
             <p>
               {town.name} is in NHS Greater Glasgow and Clyde, and{" "}

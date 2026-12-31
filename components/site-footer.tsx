@@ -4,6 +4,7 @@ import { CookieSettingsLink } from "@/components/cookie-settings-link";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { PRACTICE_PHONE, PRACTICE_PHONE_HREF } from "@/lib/structured-data";
+import { GOOGLE_PROFILE_URL, GOOGLE_REVIEW_URL, SOCIAL_LINKS } from "@/lib/practice-contact";
 
 export function SiteFooter() {
   // Hidden on the admin dashboard for the same reason as SiteHeader — the
@@ -59,6 +60,21 @@ export function SiteFooter() {
           <Link href="/contact">Contact form</Link>
         </div>
       </div>
+      {/* The same four profiles as the schema sameAs (lib/practice-contact), plus the Google profile. */}
+      <nav className="site-shell footer-social" aria-label="PhysioOnClick online">
+        <span>Find us online:</span>
+        {SOCIAL_LINKS.map((link) => (
+          <a key={link.name} href={link.href} target="_blank" rel="me noopener noreferrer">
+            {link.name}
+          </a>
+        ))}
+        <a href={GOOGLE_PROFILE_URL} target="_blank" rel="noopener noreferrer">
+          Google profile
+        </a>
+        <a href={GOOGLE_REVIEW_URL} target="_blank" rel="noopener noreferrer">
+          Leave a Google review
+        </a>
+      </nav>
       <div className="site-shell footer-fineprint">
         <span>&copy; {new Date().getFullYear()} PhysioOnClick</span>
         {/* Required reciprocal link for the UK Health Centre directory listing.

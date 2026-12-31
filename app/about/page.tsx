@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
+import { withShare } from "@/lib/share-meta";
 
 import { founder } from "@/lib/site-data";
 import { medicalImagePlaceholder } from "@/lib/image-placeholders";
@@ -9,11 +10,11 @@ import { breadcrumbs, personRef } from "@/lib/structured-data";
 import { LANGUAGES_LINE } from "@/lib/free-chat";
 import { PRACTICE_EMAIL, PRACTICE_PHONE } from "@/lib/practice-contact";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withShare({
   alternates: { canonical: "/about" },
-  title: "About Shivaliba Zala | PhysioOnClick",
+  title: "Shivaliba Zala, Glasgow Physiotherapist | PhysioOnClick",
   description: "Meet Shivaliba Zala, HCPC registered physiotherapist: home visits around Glasgow and video appointments UK-wide."
-};
+}, "/about");
 
 const specialisms = [
   {
@@ -83,10 +84,11 @@ export default function AboutPage() {
       ) }} />
       <section className="simple-page-hero about-page-hero">
         <span>About Shivaliba</span>
-        <h1>Clinical physiotherapy with calm communication, structured rehabilitation and evidence-based care.</h1>
+        <h1>{founder.name}, HCPC registered physiotherapist in Glasgow</h1>
         <p>
-          Learn more about {founder.name}, the clinical background behind PhysioOnClick and the specialist areas that
-          shape every treatment plan.
+          Clinical physiotherapy with calm communication, structured rehabilitation and evidence-based care. Learn more
+          about {founder.name}, the clinical background behind PhysioOnClick and the specialist areas that shape every
+          treatment plan.
         </p>
         <div className="button-row">
           <Link className="button primary" href="/request-visit">

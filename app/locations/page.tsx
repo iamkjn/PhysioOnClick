@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { withShare } from "@/lib/share-meta";
 import Link from "next/link";
 
 import { LocationCards } from "@/components/location-cards";
@@ -11,12 +12,12 @@ import { locationAreaImage, locationAreas } from "@/lib/locations";
 import { breadcrumbs } from "@/lib/structured-data";
 import { VISIT_REQUEST_PATH } from "@/lib/visit-request";
 
-export const metadata: Metadata = {
-  title: "Areas We Cover for Physio Home Visits | PhysioOnClick",
+export const metadata: Metadata = withShare({
+  title: "Home Physio Around Glasgow: Areas We Cover | PhysioOnClick",
   description:
     "Physiotherapy home visits across Glasgow, Lanarkshire, Renfrewshire, Ayrshire, Forth Valley, West Lothian and West Fife. Search your town or postcode.",
   alternates: { canonical: "/locations" },
-};
+}, "/locations");
 
 export default function LocationsPage() {
   return (
@@ -36,7 +37,7 @@ export default function LocationsPage() {
       <section className="page-hero page-hero-split">
         <div className="stack">
           <span className="eyebrow">Home visits across central Scotland</span>
-          <h1>Areas we cover</h1>
+          <h1>Areas we cover for physiotherapy home visits around Glasgow</h1>
           <p className="lead">
             A Glasgow-based, HCPC registered physiotherapist comes to your home, {APPOINTMENT_HOURS.phrase}. Home
             visits are <NoSnippet>{homeVisitPrices.initial}</NoSnippet>.

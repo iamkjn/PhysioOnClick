@@ -65,8 +65,14 @@ export async function generateMetadata({ params }: { params: Promise<{ area: str
   const area = getLocationArea(slug);
   if (!area) return {};
   const name = area.shortName ?? area.name;
-  const long = `Home Physio in ${name}: Towns and Postcodes | PhysioOnClick`;
-  const title = long.length <= 60 ? long : `Home Physio in ${name}: Postcodes | PhysioOnClick`;
+  // Search results cut a title at about 60 characters, so step down to a
+  // shorter form until it fits (the last form is the shortest and always used).
+  const titleForms = [
+    `Home Physio in ${name}: Towns and Postcodes | PhysioOnClick`,
+    `Home Physio in ${name}: Postcodes | PhysioOnClick`,
+    `Home Physio in ${name} | PhysioOnClick`,
+  ];
+  const title = titleForms.find((form) => form.length <= 60) ?? titleForms[titleForms.length - 1];
   const description = `Physiotherapy home visits in ${name} from a Glasgow-based HCPC registered physio, 7 days 9am–9pm. See the towns and postcodes we visit.`;
   return {
     title,

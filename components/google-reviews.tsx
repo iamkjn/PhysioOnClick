@@ -1,6 +1,7 @@
 // components/google-reviews.tsx
 import { Reveal } from "@/components/reveal";
 import { curatedGoogleReviews } from "@/lib/google-reviews-curated";
+import { GOOGLE_REVIEW_URL, GOOGLE_REVIEWS_URL } from "@/lib/practice-contact";
 
 function Stars({ value }: { value: number }) {
   return (
@@ -40,6 +41,18 @@ export function GoogleReviews({ limit = 4 }: { limit?: number }) {
           </blockquote>
         </Reveal>
       ))}
+      {/* Plain, incentive-free links: Google bans paying or rewarding for reviews. */}
+      <Reveal direction="up" delay={75 + shown.length * 60}>
+        <p className="tp-summary-meta google-review-links">
+          <a href={GOOGLE_REVIEWS_URL} target="_blank" rel="noopener noreferrer">
+            Read all reviews on Google
+          </a>{" "}
+          &middot;{" "}
+          <a href={GOOGLE_REVIEW_URL} target="_blank" rel="noopener noreferrer">
+            Leave a Google review
+          </a>
+        </p>
+      </Reveal>
     </div>
   );
 }

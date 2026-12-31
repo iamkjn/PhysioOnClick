@@ -1,15 +1,16 @@
 import type { Metadata } from "next";
+import { withShare } from "@/lib/share-meta";
 
 import { BookExitPrompt } from "@/components/book-exit-prompt";
 import { BookingRequest } from "@/components/booking-request";
 import { ContactOptions } from "@/components/contact-options";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withShare({
   alternates: { canonical: "/book" },
   title: "Book an Appointment | PhysioOnClick",
   description:
     "Request a physiotherapy home visit in Glasgow or a video appointment and pay after your session. Nothing to pay to ask."
-};
+}, "/book");
 
 export default function BookPage() {
   return (

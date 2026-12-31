@@ -153,3 +153,39 @@ describe("sitemap", () => {
     for (const t of homeVisitTowns) expect(urls).toContain(`https://physioonclick.co.uk${homeVisitTownPath(t.slug)}`);
   });
 });
+
+describe("town pages say where they are and link their regional hub", () => {
+  const hubLink = (container: HTMLElement) =>
+    [...container.querySelectorAll("a")].find((a) => (a.textContent ?? "").endsWith("home visit area"));
+  const nearYou = (container: HTMLElement) =>
+    [...container.querySelectorAll("p")].find((p) => (p.textContent ?? "").includes("mobile physiotherapist near you"));
+
+  it("every town page names its town in a mobile-physiotherapist sentence, links its regional hub and the home-visits page", async () => {
+    for (const t of homeVisitTowns) {
+      const { container, unmount } = await renderTown(t.slug);
+      const sentence = nearYou(container);
+      expect(sentence, t.slug).toBeDefined();
+      expect(sentence!.textContent, t.slug).toContain(`mobile physiotherapist near you in ${t.name}?`);
+      const hub = hubLink(container);
+      expect(hub, `${t.slug} regional hub`).toBeDefined();
+      expect(hub!.getAttribute("href"), t.slug).toMatch(/^\/locations\/[a-z-]+$/);
+      expect(sentence!.querySelector('a[href="/physiotherapy-home-visits-glasgow"]'), t.slug).not.toBeNull();
+      unmount();
+    }
+  });
+
+  it("East Kilbride and Kilmarnock point at different regions and never name each other there", async () => {
+    const ek = await renderTown("east-kilbride");
+    const km = await renderTown("kilmarnock");
+    expect(hubLink(ek.container)!.getAttribute("href")).not.toBe(hubLink(km.container)!.getAttribute("href"));
+    expect(nearYou(ek.container)!.textContent).not.toContain("Kilmarnock");
+    expect(nearYou(km.container)!.textContent).not.toContain("East Kilbride");
+    ek.unmount();
+    km.unmount();
+  });
+
+  it("puts the town's own name in the East Kilbride local note", () => {
+    const ek = homeVisitTowns.find((t) => t.slug === "east-kilbride")!;
+    expect(ek.localNote).toContain("East Kilbride");
+  });
+});

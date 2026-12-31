@@ -1,5 +1,6 @@
 import { NoSnippet, noSnippetPrices } from "@/components/no-snippet";
 import type { Metadata } from "next";
+import { withShare } from "@/lib/share-meta";
 import Link from "next/link";
 
 import { durationFor, serviceLabelFor } from "@/lib/cal-services";
@@ -19,11 +20,11 @@ const followUp = pricing.find((item) => item.id === "follow-up")?.price ?? 0;
 
 // Price-led title: nearly every online competitor that ranks shows its price
 // in the snippet, and ours undercuts most of them.
-export const metadata: Metadata = {
+export const metadata: Metadata = withShare({
   alternates: { canonical: "/pricing" },
   title: `Physio Prices Glasgow: Home Visits and Video | PhysioOnClick`,
   description: "Clear physio prices for home visits in Glasgow and video appointments UK-wide. No GP referral; insurance-ready invoices."
-};
+}, "/pricing");
 
 export const dynamic = "force-static";
 

@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
+import { withShare } from "@/lib/share-meta";
 
 import { Reveal } from "@/components/reveal";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withShare({
   alternates: { canonical: "/cancellation-policy" },
   title: "Cancellation & Refund Policy | PhysioOnClick",
   description: "How to cancel or rearrange a PhysioOnClick appointment, when you get a full refund, and your 14-day right to cancel."
-};
+}, "/cancellation-policy");
 
 export default function CancellationPolicyPage() {
   return (

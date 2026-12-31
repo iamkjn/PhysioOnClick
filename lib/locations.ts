@@ -104,6 +104,7 @@ export const locationAreas: LocationArea[] = [
     nhsggc: true,
     imageAlt: "Illustration of Paisley Abbey",
     name: "Renfrewshire and Inverclyde",
+    shortName: "Paisley & Renfrewshire",
     intro:
       "We visit homes across Renfrewshire, East Renfrewshire and Inverclyde, from Newton Mearns and Barrhead through Paisley to Greenock and Gourock.",
     places: [

@@ -22,6 +22,7 @@ vi.mock('next/navigation', () => ({
 }))
 
 import BookingSuccessPage from '@/app/book/success/page'
+import { GOOGLE_REVIEW_URL } from '@/lib/practice-contact'
 
 let magicLinkResponse: { status: number; body: Record<string, unknown> }
 const fetchMock = vi.fn(async (url: string) => {
@@ -82,6 +83,18 @@ describe('Booking success page', () => {
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Please wait a moment')
     expect(screen.getByRole('button', { name: 'Email me a sign-in link' })).toBeEnabled()
+  })
+
+  it('points to the Google review box once, worded for after the appointment and with no offer', async () => {
+    authMock.currentUser = { uid: 'u-1', isAnonymous: false }
+    render(<BookingSuccessPage />)
+
+    const link = await screen.findByRole('link', { name: 'Google' })
+    expect(link).toHaveAttribute('href', GOOGLE_REVIEW_URL)
+    expect(link).toHaveAttribute('target', '_blank')
+    const line = link.closest('p')!
+    expect(line).toHaveTextContent("After your appointment, you're welcome to share your experience on Google.")
+    expect(line.textContent).not.toMatch(/discount|free|reward|gift|prize|£/i)
   })
 
   it('is unchanged for a signed-in account holder', async () => {

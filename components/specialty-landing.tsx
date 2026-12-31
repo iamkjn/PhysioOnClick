@@ -13,9 +13,10 @@ import { homeVisitPrices } from "@/lib/home-visit-pricing";
 import { specialtyImagePath, type SpecialtyPage } from "@/lib/specialty-pages";
 import { absoluteUrl } from "@/lib/utils";
 import { breadcrumbs, practiceRef } from "@/lib/structured-data";
+import { withShare } from "@/lib/share-meta";
 
 export function specialtyMetadata(page: SpecialtyPage): Metadata {
-  return { alternates: { canonical: page.path }, title: page.metaTitle, description: page.metaDescription };
+  return withShare({ alternates: { canonical: page.path }, title: page.metaTitle, description: page.metaDescription }, page.path);
 }
 
 function JsonLd({ data }: { data: object }) {

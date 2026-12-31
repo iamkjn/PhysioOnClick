@@ -479,7 +479,7 @@ export const guides: Guide[] = [
   {
     slug: "nhs-physio-waiting-times-scotland",
     title: "NHS physiotherapy waiting times in Scotland",
-    seoTitle: "NHS Physio Waiting Times in Scotland, Explained | PhysioOnClick",
+    seoTitle: "NHS Physio Waiting Times in Scotland | PhysioOnClick",
     seoDescription:
       "What the latest Public Health Scotland figures say about NHS musculoskeletal waits, what the four-week standard means, and what to do while you wait.",
     answer:

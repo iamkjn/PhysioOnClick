@@ -74,3 +74,27 @@ describe("physiotherapy-home-visits-glasgow 3D explanation", () => {
     expect(text).toContain("A 3D model of the body on screen, to show you the area involved and the muscles each of your exercises works");
   });
 });
+
+describe("physiotherapy-home-visits-glasgow plain-words search wording", () => {
+  it("says mobile physiotherapist, domiciliary physiotherapy and physiotherapy home visits where visitors will see them", () => {
+    const { container } = render(<Page />);
+    const lead = container.querySelector(".lead")!.textContent ?? "";
+    expect(lead).toContain("mobile physiotherapist");
+    expect(lead).toContain("physiotherapy home visits");
+    const headings = [...container.querySelectorAll("h2")].map((h) => h.textContent);
+    expect(headings).toContain("Mobile physiotherapist and domiciliary physiotherapy in Glasgow");
+    expect(headings.some((h) => h?.includes("physiotherapy home visits"))).toBe(true);
+    const text = container.textContent ?? "";
+    expect(text).toContain("Domiciliary physiotherapy is another name for physiotherapy at home");
+    expect(text).toContain("Relatives and care managers are welcome to ask about a visit for someone they support.");
+  });
+
+  it("keeps that section free of prices and promises", () => {
+    const { container } = render(<Page />);
+    const section = [...container.querySelectorAll("section")].find((s) =>
+      s.querySelector("h2")?.textContent?.startsWith("Mobile physiotherapist"),
+    )!;
+    expect(section).toBeDefined();
+    expect(section.textContent).not.toMatch(/£|guarantee|cure|best|fastest/i);
+  });
+});

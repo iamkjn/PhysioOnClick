@@ -1,5 +1,6 @@
 import { NoSnippet, noSnippetPrices } from "@/components/no-snippet";
 import type { Metadata } from "next";
+import { withShare } from "@/lib/share-meta";
 import Link from "next/link";
 import { Reveal } from "@/components/reveal";
 import { ContactOptions } from "@/components/contact-options";
@@ -39,7 +40,7 @@ const TECHNIQUES = [
   }
 ] as const;
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withShare({
   alternates: { canonical: PATH },
   title: "Manual Therapy at Home in Glasgow | PhysioOnClick",
   description: `Hands-on manual therapy at home in Glasgow: joint mobilisation, soft tissue work and stretching, with exercise. HCPC physio. Book online.`,
@@ -50,7 +51,7 @@ export const metadata: Metadata = {
     "joint mobilisation Glasgow",
     "home physiotherapy Glasgow"
   ]
-};
+}, PATH);
 
 const faqItems = [
   {

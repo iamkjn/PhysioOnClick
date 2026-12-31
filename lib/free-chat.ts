@@ -19,6 +19,10 @@ export const FREE_CHAT_SHORT = "Free 15-minute phone or video chat before you bo
 /** The languages sentence, as on the Google Business Profile (no full stop). */
 export const LANGUAGES_LINE = "Appointments in English, Hindi, Gujarati and Urdu";
 
+/** The same four languages as a list, for the business data (schema.org
+ *  availableLanguage / knowsLanguage). A test keeps it in step with LANGUAGES_LINE. */
+export const APPOINTMENT_LANGUAGES = ["English", "Hindi", "Gujarati", "Urdu"] as const;
+
 /** ?about= value that opens /request-visit with the free-chat box already ticked. */
 export const FREE_CHAT_ABOUT = "Free 15-minute first chat";
 

@@ -1,16 +1,17 @@
 import { NoSnippet } from "@/components/no-snippet";
 import type { Metadata } from "next";
+import { withShare } from "@/lib/share-meta";
 import Link from "next/link";
 import { Reveal } from "@/components/reveal";
 import { EXERCISE_DISCLAIMER } from "@/lib/exercise-disclaimer";
 import { HOME_VISIT_AREA_LABEL } from "@/lib/home-visit-area";
 import { homeVisitPrices } from "@/lib/home-visit-pricing";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withShare({
   alternates: { canonical: "/terms" },
   title: "Terms & Conditions | PhysioOnClick",
   description: "Terms and conditions for using PhysioOnClick's home-visit and video physiotherapy services."
-};
+}, "/terms");
 
 // Body text inherits `a { color: inherit; text-decoration: none; }` globally,
 // which makes inline links indistinguishable from surrounding copy. Long-form

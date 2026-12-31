@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
+import { withShare } from "@/lib/share-meta";
 import Link from "next/link";
 
 import { Reveal } from "@/components/reveal";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withShare({
   alternates: { canonical: "/professional-standards" },
   title: "Professional Standards | PhysioOnClick",
   description: "HCPC-registered physiotherapist and CSP member. How PhysioOnClick handles regulation, consent, confidentiality, safeguarding and complaints."
-};
+}, "/professional-standards");
 
 // Body text inherits `a { color: inherit; text-decoration: none; }` globally,
 // so mid-paragraph anchors here get an explicit accent underline to read as links.

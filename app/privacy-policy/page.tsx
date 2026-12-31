@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
+import { withShare } from "@/lib/share-meta";
 import Link from "next/link";
 
 import { Reveal } from "@/components/reveal";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withShare({
   alternates: { canonical: "/privacy-policy" },
   title: "Privacy Policy | PhysioOnClick",
   description: "How PhysioOnClick collects, stores and uses your personal and clinical data in line with UK GDPR and the Data Protection Act 2018."
-};
+}, "/privacy-policy");
 
 // Body text inherits `a { color: inherit; text-decoration: none; }` globally,
 // which makes inline links indistinguishable from surrounding copy. Long-form

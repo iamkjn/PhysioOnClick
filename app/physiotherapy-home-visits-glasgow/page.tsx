@@ -1,5 +1,6 @@
 import { NoSnippet, noSnippetPrices } from "@/components/no-snippet";
 import type { Metadata } from "next";
+import { withShare } from "@/lib/share-meta";
 import Link from "next/link";
 import { Reveal } from "@/components/reveal";
 import { ContactOptions } from "@/components/contact-options";
@@ -26,11 +27,11 @@ const homeFollowUp = homeVisitPrices.followUp;
 const NHSGGC_SELF_REFERRAL_URL =
   "https://www.nhsggc.scot/hospitals-services/services-a-to-z/musculoskeletal-msk-physiotherapy/self-referral-to-adult-msk-physiotherapy/";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withShare({
   alternates: { canonical: "/physiotherapy-home-visits-glasgow" },
   title: "Physio Home Visits Glasgow: Treated at Home | PhysioOnClick",
   description: `Home physiotherapy in Glasgow, Lanarkshire and nearby towns, 7 days 9am–9pm, from an HCPC registered physio. No GP referral.`
-};
+}, "/physiotherapy-home-visits-glasgow");
 
 const faqItems = [
   {
@@ -107,7 +108,7 @@ export default function HomeVisitsGlasgowPage() {
           <span className="eyebrow">Home visits</span>
           <h1>Home physiotherapy in Glasgow and the surrounding area</h1>
           <p className="lead">
-            A Glasgow-based, HCPC registered home physiotherapist comes to you. The initial home assessment is{" "}
+            A Glasgow-based, HCPC registered mobile physiotherapist comes to you for physiotherapy home visits. The initial home assessment is{" "}
             <NoSnippet>{homeInitial}</NoSnippet>, and follow-ups are <NoSnippet>{homeFollowUp}</NoSnippet>. Home visits cover {HOME_VISIT_AREA_LABEL}. {HOME_VISIT_PRICE_NOTE}
           </p>
           <p>
@@ -162,6 +163,19 @@ export default function HomeVisitsGlasgowPage() {
           from 9am to 9pm, so evenings and weekends are included. Shivaliba Zala, an HCPC-registered chartered
           physiotherapist, carries out the assessment, hands-on treatment where appropriate and a written exercise
           plan with pictures. Home visits are booked at least 24 hours ahead, and family or carers are welcome to join.
+        </p>
+      </section>
+
+      <section className="page-section stack">
+        <h2>Mobile physiotherapist and domiciliary physiotherapy in Glasgow</h2>
+        <p>
+          PhysioOnClick has no clinic, so Shivaliba Zala comes to your home as a mobile physiotherapist and you
+          don&rsquo;t have to travel. Domiciliary physiotherapy is another name for physiotherapy at home rather than
+          in a clinic or hospital, and it is what our home visits provide: an assessment at home, hands-on treatment
+          where appropriate, and an exercise plan set up for the space you actually have.
+        </p>
+        <p>
+          Relatives and care managers are welcome to ask about a visit for someone they support.
         </p>
       </section>
 

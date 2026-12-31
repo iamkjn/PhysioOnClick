@@ -330,7 +330,7 @@ export const services: Service[] = [
     },
     // Leads with the phrase most people search ("neurological physiotherapy
     // glasgow", GSC Aug-Nov 2026); "neuro physio" variants match it anyway.
-    seoTitle: "Neurological Physiotherapy Glasgow | Home Visits | PhysioOnClick",
+    seoTitle: "Neurological Physiotherapy Glasgow: At Home | PhysioOnClick",
     seoDescription:
       "Neuro physio at home across Glasgow, 7 days, 9am–9pm: stroke, Parkinson's, MS, FND and balance. Family welcome. Video UK-wide."
   },
