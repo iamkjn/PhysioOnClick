@@ -204,7 +204,7 @@ export const specialtyPages: SpecialtyPage[] = [
   {
     path: "/fnd-physiotherapy-glasgow",
     name: "FND physiotherapy",
-    imageAlt: "Illustration of a physiotherapist steadying an older man as he balances on one leg at home, with a video of the exercise on a laptop nearby",
+    imageAlt: "Illustration of a physiotherapist beside a woman as she rests a hand on the banister to practise the first step on her stairs at home",
     metaTitle: "FND Physiotherapy at Home in Glasgow | PhysioOnClick",
     metaDescription: "FND physiotherapy at home in Glasgow for people with a neurologist's diagnosis: movement and activity at your own pace. HCPC physio. Video UK-wide.",
     h1: "FND physiotherapy at home in Glasgow",
@@ -269,7 +269,7 @@ export const specialtyPages: SpecialtyPage[] = [
   {
     path: "/parkinsons-physiotherapy-glasgow",
     name: "Parkinson's physiotherapy",
-    imageAlt: "Illustration of a physiotherapist steadying an older man as he balances on one leg at home, with a video of the exercise on a laptop nearby",
+    imageAlt: "Illustration of an older man walking tall along his hallway at home with a physiotherapist beside him, ready to help",
     metaTitle: "Parkinson's Physio at Home in Glasgow | PhysioOnClick",
     metaDescription: "Parkinson's physiotherapy at home in Glasgow: stiffness, walking, turning and balance, in the rooms you use. HCPC physio, family welcome. Video UK-wide.",
     h1: "Parkinson's physiotherapy at home in Glasgow",
@@ -335,7 +335,7 @@ export const specialtyPages: SpecialtyPage[] = [
   {
     path: "/stroke-physiotherapy-glasgow",
     name: "Stroke physiotherapy",
-    imageAlt: "Illustration of a physiotherapist steadying an older man as he balances on one leg at home, with a video of the exercise on a laptop nearby",
+    imageAlt: "Illustration of a physiotherapist steadying an older man's arm as he stands up from his armchair at home, a walking stick beside him",
     metaTitle: "Stroke Physiotherapy at Home in Glasgow | PhysioOnClick",
     metaDescription: "Stroke physiotherapy at home in Glasgow once you are medically stable: walking, balance and everyday tasks. HCPC physio, family welcome. Video UK-wide.",
     h1: "Stroke physiotherapy at home in Glasgow",
@@ -399,7 +399,7 @@ export const specialtyPages: SpecialtyPage[] = [
   {
     path: "/post-operative-physiotherapy-glasgow",
     name: "Post-operative physiotherapy",
-    imageAlt: "Illustration of a woman with a supported knee doing a seated leg raise at home while a physiotherapist demonstrates on a laptop",
+    imageAlt: "Illustration of a physiotherapist kneeling beside a woman who is straightening her wrapped knee on a chair at home, with crutches by the sofa",
     metaTitle: "Post-Operative Physio at Home in Glasgow | PhysioOnClick",
     metaDescription: "Post-operative physiotherapy at home in Glasgow after hip or knee replacement and other surgery, once your surgical team says you are ready. HCPC physio.",
     h1: "Post-operative physiotherapy at home in Glasgow",
