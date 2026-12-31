@@ -21,6 +21,8 @@ export function HomePostcodeCheck() {
   const district = complete ? outwardCode(normalised) : (/^([A-Z]{1,2}\d[A-Z\d]?)\s/.exec(postcode.trimStart().toUpperCase())?.[1] ?? "");
   const known = district !== "";
   const covered = known && isCoveredPostcode(`${district} 0AA`);
+  // A postcode we don't visit is pointed at a video appointment, which works anywhere in the UK.
+  const outside = known && !covered;
 
   function submit(event: React.FormEvent) {
     event.preventDefault();
@@ -28,6 +30,12 @@ export function HomePostcodeCheck() {
       source: "home_page",
       covered: complete ? isCoveredPostcode(normalised) : null,
     });
+    if (outside) {
+      trackGrowthEvent("visit_request_video_chosen", { source: "home_page", postcode_district: district });
+      // A video appointment needs no address, so the postcode is not carried over.
+      window.location.assign("/book?visit=video");
+      return;
+    }
     try {
       if (complete) window.sessionStorage.setItem(REQUEST_POSTCODE_KEY, normalised);
     } catch {
@@ -53,7 +61,7 @@ export function HomePostcodeCheck() {
               onChange={(e) => setPostcode(e.target.value)}
             />
             <button className="button primary" type="submit">
-              Reserve your visit
+              {outside ? "Request a video appointment" : "Reserve your visit"}
             </button>
           </div>
         </form>
@@ -62,7 +70,7 @@ export function HomePostcodeCheck() {
             ? "Type your postcode to see if we visit and the price."
             : covered
               ? `Yes, we visit ${district}. First visit ${formatPounds(sessionPricePence("initial-assessment", "home", `${district} 0AA`))}.`
-              : `Ask us about ${district} and we'll talk through the options.`}
+              : `We don't visit ${district} at home, but a video appointment works anywhere in the UK. First appointment ${formatPounds(sessionPricePence("initial-assessment"))}.`}
         </p>
         <p className="visit-request-small">
           Rather talk? Call <a href={PRACTICE_PHONE_HREF}>{PRACTICE_PHONE}</a> or <a href="/request-visit">ask for a call back</a>.

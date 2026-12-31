@@ -41,6 +41,28 @@ describe("HomeHelpPrompt", () => {
     });
   });
 
+  it("points a postcode we don't visit at a video appointment, counts it by district, and keeps no postcode", () => {
+    const assign = vi.fn();
+    Object.defineProperty(window, "location", { value: { assign }, writable: true });
+    window.sessionStorage.clear();
+    render(<HomeHelpPrompt exerciseTitle="Clamshell" exerciseSlug="clamshell" />);
+    fireEvent.change(screen.getByPlaceholderText("Your postcode"), { target: { value: "KY5 0AA" } });
+    expect(screen.getByRole("status").textContent).toContain("We don't visit KY5 at home, but a video appointment works anywhere in the UK.");
+    expect(screen.queryByRole("button", { name: "Ask for a visit" })).toBeNull();
+    fireEvent.submit(screen.getByRole("button", { name: "Request a video appointment" }).closest("form")!);
+    expect(assign).toHaveBeenCalledTimes(1);
+    const target = new URL(assign.mock.calls[0][0], "http://localhost");
+    expect(target.pathname).toBe("/request-visit");
+    expect(target.searchParams.get("visit")).toBe("video");
+    expect(target.searchParams.get("about")).toBe("Clamshell (exercise)");
+    expect(window.sessionStorage.getItem("poc-request-postcode")).toBeNull();
+    expect(trackGrowthEvent).toHaveBeenCalledWith("visit_request_video_chosen", {
+      source: "exercise_home_help",
+      exercise_slug: "clamshell",
+      postcode_district: "KY5",
+    });
+  });
+
   it("offers a video appointment link only when given a booking link", () => {
     const { unmount } = render(<HomeHelpPrompt exerciseTitle="Clamshell" exerciseSlug="clamshell" />);
     expect(screen.queryByText("Reserve a video appointment")).toBeNull();

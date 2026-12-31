@@ -119,19 +119,29 @@ const HOME_VISIT_FUNNEL: { event: string; label: string }[] = [
   { event: "home_postcode_checked", label: "Postcode checked" },
   { event: "visit_request_started", label: "Call-back form started" },
   { event: "visit_request_sent", label: "Call-back request sent" },
+  // A postcode we don't visit is pointed at video: how many were offered it, and how many took it.
+  { event: "visit_request_video_offered", label: "Outside our area: offered video" },
+  { event: "visit_request_video_chosen", label: "Outside our area: chose video" },
   { event: "call_click", label: "Phone number tapped" },
   { event: "whatsapp_click", label: "WhatsApp tapped" },
 ];
 
-/** How far people get through the call-back form (first step is "started"). */
-const REQUEST_FORM_STEPS: { event: string; label: string }[] = [
-  { event: "visit_request_started", label: "Condition step done" },
+/**
+ * How far people get through the call-back form (first step is "started").
+ * Rows marked `legacy` are screens the form no longer has: location is now the first screen
+ * (so it is never "reached"), and day and time, how soon, preferred date and your details
+ * became choices under a closed "Add more details". They show only while visits from an
+ * older form are still in the date range.
+ */
+const REQUEST_FORM_STEPS: { event: string; label: string; legacy?: boolean }[] = [
+  { event: "visit_request_started", label: "First screen done" },
   { event: "visit_request_step:contact", label: "Reached your contact" },
   { event: "visit_request_contact_saved", label: "Left a number (kept as unfinished)" },
-  { event: "visit_request_step:location", label: "Reached location" },
-  { event: "visit_request_step:soon", label: "Reached how soon" },
-  { event: "visit_request_step:date", label: "Reached preferred date" },
-  { event: "visit_request_step:details", label: "Reached your details" },
+  { event: "visit_request_step:location", label: "Reached location (older form)", legacy: true },
+  { event: "visit_request_step:when", label: "Reached day and time (older form)", legacy: true },
+  { event: "visit_request_step:soon", label: "Reached how soon (older form)", legacy: true },
+  { event: "visit_request_step:date", label: "Reached preferred date (older form)", legacy: true },
+  { event: "visit_request_step:details", label: "Reached your details (older form)", legacy: true },
   { event: "visit_request_step:consent", label: "Reached consent" },
   { event: "visit_request_sent", label: "Request sent" },
   { event: "exit_callback_sent", label: "Rescued: asked for a ring when leaving" },
@@ -320,7 +330,9 @@ export function AdminGrowthDashboard() {
         count: step.event === "book_now_click" ? (counts.get("book_click_uk") ?? 0) + (counts.get("book_click_other") ?? 0) : (counts.get(step.event) ?? 0),
       })),
       homeVisitFunnel: HOME_VISIT_FUNNEL.map((step) => ({ ...step, count: counts.get(step.event) ?? 0 })),
-      requestFormSteps: REQUEST_FORM_STEPS.map((step) => ({ ...step, count: counts.get(step.event) ?? 0 })),
+      requestFormSteps: REQUEST_FORM_STEPS.map((step) => ({ ...step, count: counts.get(step.event) ?? 0 })).filter(
+        (step) => !step.legacy || step.count > 0,
+      ),
       priceServiceEngagement: priceServiceEngagement(list),
       exerciseConversion: EXERCISE_CONVERSION.map((step) => ({ ...step, count: counts.get(step.event) ?? 0 })),
       exitReasons: top(exitReasons, 7),

@@ -87,6 +87,23 @@ describe("POST /api/visit-request", () => {
     expect(addMock.mock.calls[0][0]).toMatchObject({ visitType: "video", postcode: "", concern: "neuro", preferredTime: "morning" });
   });
 
+  it("saves a skipped condition as blank and says 'Not provided' in the owner email", async () => {
+    await POST(req({ ...valid, concern: "" }));
+    expect(addMock.mock.calls[0][0]).toMatchObject({ concern: "" });
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body).html).toContain("<strong>Help with:</strong> Not provided");
+  });
+
+  it("names the condition in the owner email when one was chosen", async () => {
+    await POST(req({ ...valid, concern: "falls" }));
+    expect(addMock.mock.calls[0][0]).toMatchObject({ concern: "falls" });
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body).html).toContain("<strong>Help with:</strong> Falls / mobility");
+  });
+
+  it("does not mention a condition at all on a quick query", async () => {
+    await POST(req({ quick: true, name: "Ann Lee", phone: "07700900123", email: "a@example.com", consent: true }));
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body).html).not.toContain("Help with");
+  });
+
   it("takes a quick query with just name, phone and email", async () => {
     const res = await POST(req({ quick: true, name: "Ann Lee", phone: "07700900123", email: "a@example.com", consent: true }));
     expect(res.status).toBe(200);
@@ -100,13 +117,48 @@ describe("POST /api/visit-request", () => {
     expect(JSON.parse(fetchMock.mock.calls[0][1].body)).not.toHaveProperty("reply_to");
   });
 
-  it("requires an email, but not gender, date of birth or time of day", async () => {
-    expect((await POST(req({ ...valid, email: "" }))).status).toBe(400);
-    expect(addMock).not.toHaveBeenCalled();
-    for (const gap of [{ gender: "" }, { dateOfBirth: "" }, { preferredTime: "" }]) {
+  it("does not need an email, gender, date of birth, day or time of day", async () => {
+    for (const gap of [{ email: "" }, { gender: "" }, { dateOfBirth: "" }, { preferredDate: "" }, { preferredTime: "" }]) {
       resetRateLimitMemory();
       expect((await POST(req({ ...valid, ...gap }))).status).toBe(200);
     }
+  });
+
+  it("takes a request with no day or time, saves them blank, and tells the owner to agree it on the call", async () => {
+    const res = await POST(req({ ...valid, preferredDate: "", preferredTime: "" }));
+    expect(res.status).toBe(200);
+    expect(addMock.mock.calls[0][0]).toMatchObject({ preferredDate: "", preferredTime: "" });
+    const email = JSON.parse(fetchMock.mock.calls[0][1].body);
+    expect(email.html).toContain("<strong>Preferred:</strong> Not given, agree it on the call");
+    expect(email.html).not.toContain("not booked yet");
+    expect(email.subject).toBe("Home visit request: John Smith, G72 8FE");
+  });
+
+  it("still names the day in the owner email when one was asked for", async () => {
+    await POST(req(valid));
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body).html).toContain(
+      "<strong>Preferred:</strong> Fri 27 Nov morning (not booked yet)",
+    );
+  });
+
+  it("still refuses a day that is not a real date", async () => {
+    const res = await POST(req({ ...valid, preferredDate: "soon" }));
+    expect(res.status).toBe(400);
+    expect(addMock).not.toHaveBeenCalled();
+  });
+
+  it("saves a request with no email, and emails hello@ without a reply-to", async () => {
+    const res = await POST(req({ ...valid, email: "" }));
+    expect(await res.json()).toMatchObject({ ok: true, saved: true, emailSent: true });
+    expect(addMock.mock.calls[0][0]).toMatchObject({ kind: "visit-request", email: "", phone: "07518 953611" });
+    const sent = JSON.parse(fetchMock.mock.calls[0][1].body);
+    expect(sent).not.toHaveProperty("reply_to");
+    expect(sent.html).not.toContain("<strong>Email:</strong>");
+  });
+
+  it("still refuses an email that is typed but not valid", async () => {
+    expect((await POST(req({ ...valid, email: "nope" }))).status).toBe(400);
+    expect(addMock).not.toHaveBeenCalled();
   });
 
   it("refuses a request without consent", async () => {

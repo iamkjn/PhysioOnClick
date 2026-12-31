@@ -45,6 +45,20 @@ describe("POST /api/visit-request/partial", () => {
     expect(JSON.parse(fetchMock.mock.calls[0][1].body).subject).toContain("Unfinished request: John Smith");
   });
 
+  it("names the condition in the owner email when one was chosen", async () => {
+    await POST(req(valid));
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body).html).toContain("<strong>Help with:</strong> Falls / mobility");
+  });
+
+  it("says 'Not provided' in the owner email, and keeps the note plain, when no condition has been chosen", async () => {
+    await POST(req({ ...valid, concern: "" }));
+    expect(setMock.mock.calls[0][0]).toMatchObject({
+      concern: "",
+      message: "Started a home visit request and did not finish it.",
+    });
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body).html).toContain("<strong>Help with:</strong> Not provided");
+  });
+
   it("updates the same request later without emailing again or resetting its status", async () => {
     getMock.mockResolvedValue({ exists: true, data: () => ({ status: "unfinished" }) });
     await POST(req({ ...valid, postcode: "G72 8FE", step: "location" }));

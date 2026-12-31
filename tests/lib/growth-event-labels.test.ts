@@ -43,9 +43,28 @@ describe("contactEventTitle", () => {
     );
   });
 
+  it("names the video offer for a postcode we don't visit, with the district only", () => {
+    expect(contactEventTitle({ event: "visit_request_video_offered", params: { postcode_district: "KY5" } })).toBe(
+      "Outside our home-visit area (KY5): offered a video appointment",
+    );
+    expect(contactEventTitle({ event: "visit_request_video_chosen", params: { postcode_district: "KY5" } })).toBe(
+      "Outside our home-visit area (KY5): chose a video appointment",
+    );
+    expect(contactEventTitle({ event: "visit_request_video_chosen" })).toBe("Outside our home-visit area: chose a video appointment");
+  });
+
   it("names the call-back form step reached", () => {
+    expect(contactEventTitle({ event: "visit_request_step", params: { step: "when" } })).toBe(
+      "Call-back form: reached day and time",
+    );
+  });
+
+  it("still names the screens of the older call-back form, which earlier visits went through", () => {
     expect(contactEventTitle({ event: "visit_request_step", params: { step: "details" } })).toBe(
       "Call-back form: reached your details",
+    );
+    expect(contactEventTitle({ event: "visit_request_step", params: { step: "soon" } })).toBe(
+      "Call-back form: reached how soon",
     );
   });
 });

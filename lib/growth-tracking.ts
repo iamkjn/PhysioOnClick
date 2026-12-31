@@ -48,6 +48,8 @@ export type GrowthEventName =
   | "quick_chat_closed"
   | "home_postcode_checked"
   | "visit_request_step"
+  | "visit_request_video_offered"
+  | "visit_request_video_chosen"
   | "account_created"
   | "account_prompt_shown"
   | "account_prompt_closed"

@@ -11,24 +11,14 @@ import { VisitRequestForm } from "@/components/visit-request-form";
 
 const next = () => fireEvent.click(screen.getByRole("button", { name: /continue/i }));
 const type = (label: RegExp | string, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
-const pick = (name: RegExp) => fireEvent.click(screen.getByRole("radio", { name }));
 
-async function sendFor(postcode: string) {
+async function sendFor(postcode: string, { keepHome = false } = {}) {
+  type(/^postcode/i, postcode);
+  // A postcode we don't visit is offered video first; this patient asks to keep the home-visit request.
+  if (keepHome) fireEvent.click(screen.getByRole("button", { name: /still like to ask about a home visit/i }));
   next();
   type(/full name/i, "John Smith");
   type("Phone", "07518 953611");
-  next();
-  type(/^postcode/i, postcode);
-  type(/town/i, "Town");
-  next();
-  pick(/this week/i);
-  next();
-  type(/preferred date/i, "2099-01-05");
-  pick(/evening/i);
-  next();
-  pick(/^male/i);
-  type(/date of birth/i, "1950-04-02");
-  type("Email", "john@example.com");
   next();
   screen.getAllByRole("checkbox").forEach((box) => fireEvent.click(box));
   fireEvent.click(screen.getByRole("button", { name: /ask us to ring me/i }));
@@ -48,9 +38,9 @@ describe("request confirmation shows the price again", () => {
     expect(container.textContent).toContain("First visit £110, follow-ups £100.");
   });
 
-  it("offers to talk, with no price and no 'outside' wording, elsewhere", async () => {
+  it("offers to talk, with no price and no 'outside' wording, when a patient keeps the home-visit request elsewhere", async () => {
     const { container } = render(<VisitRequestForm />);
-    await sendFor("eh6 4sy");
+    await sendFor("eh6 4sy", { keepHome: true });
     expect(container.textContent).toMatch(/talk about the options for EH6/i);
     expect(container.textContent).not.toMatch(/outside|£/i);
   });

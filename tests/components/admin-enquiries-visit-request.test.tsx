@@ -26,6 +26,9 @@ const docs = [
     data: { name: "Mary Jones", email: "", phone: "07700 900123", service: "Unfinished request", message: "Started a home visit request (Falls / mobility) and did not finish it.", kind: "visit-request-partial", status: "unfinished" },
   },
   { id: "u2", data: { name: "Done Already", phone: "07700 900999", message: "x", kind: "visit-request-partial", status: "completed" } },
+  { id: "r2", data: { name: "No Condition", phone: "07700 900456", service: "Home visit: booking request", message: "", kind: "visit-request", concern: "", postcode: "G72 8FE", covered: true, status: "new" } },
+  { id: "r3", data: { name: "Has Condition", phone: "07700 900457", service: "Home visit: booking request", message: "", kind: "visit-request", concern: "falls", postcode: "G72 8FE", covered: true, status: "new" } },
+  { id: "q1", data: { name: "Quick Query", phone: "07700 900458", email: "q@example.com", service: "Quick query", message: "", kind: "visit-request", concern: "", status: "new" } },
   { id: "c1", data: { name: "Ann", email: "ann@example.com", phone: "", service: "General", message: "A question about prices please", status: "new" } },
 ];
 
@@ -79,5 +82,20 @@ describe("AdminEnquiriesTable call-back requests", () => {
     expect(decodeURIComponent(wa)).toContain("Hi Mary");
     expect(screen.getByText(/1 unfinished: ring them/i)).toBeInTheDocument();
     expect(screen.queryByText("Done Already")).toBeNull();
+  });
+
+  it("says when a request skipped the condition, and names it when one was given", () => {
+    render(<AdminEnquiriesTable />);
+    const skipped = screen.getByText("No Condition").closest("tr")!;
+    expect(within(skipped).getByText(/G72 8FE \(in area\) · Condition not provided/)).toBeInTheDocument();
+    const named = screen.getByText("Has Condition").closest("tr")!;
+    expect(within(named).getByText(/G72 8FE \(in area\) · Falls \/ mobility/)).toBeInTheDocument();
+    expect(within(named).queryByText(/Condition not provided/)).toBeNull();
+  });
+
+  it("adds nothing about a condition to a quick query, or to an older request that never asked", () => {
+    render(<AdminEnquiriesTable />);
+    expect(within(screen.getByText("Quick Query").closest("tr")!).queryByText(/Condition not provided/)).toBeNull();
+    expect(within(screen.getByText("John Smith").closest("tr")!).queryByText(/Condition not provided/)).toBeNull();
   });
 });

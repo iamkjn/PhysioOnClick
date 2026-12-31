@@ -56,6 +56,8 @@ const ALLOWED_EVENTS = new Set([
   "quick_chat_closed",
   "home_postcode_checked",
   "visit_request_step",
+  "visit_request_video_offered",
+  "visit_request_video_chosen",
 ]);
 
 const SAFE_PARAM_KEYS = new Set([

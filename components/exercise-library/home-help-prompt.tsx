@@ -35,6 +35,8 @@ export function HomeHelpPrompt({
   const normalised = normalisePostcode(postcode.trim());
   const complete = FULL_POSTCODE.test(normalised);
   const covered = complete && isCoveredPostcode(normalised);
+  // A postcode we don't visit is pointed at a video appointment, which works anywhere in the UK.
+  const outside = complete && !covered;
 
   if (region !== "uk") return null;
 
@@ -47,6 +49,16 @@ export function HomeHelpPrompt({
       exercise_slug: exerciseSlug,
       covered: complete ? covered : null,
     });
+    if (outside) {
+      trackGrowthEvent("visit_request_video_chosen", {
+        source: "exercise_home_help",
+        exercise_slug: exerciseSlug,
+        postcode_district: outwardCode(normalised),
+      });
+      // A video appointment needs no address, so the postcode is not carried over.
+      window.location.assign(`${href}${href.includes("?") ? "&" : "?"}visit=video`);
+      return;
+    }
     try {
       if (complete) window.sessionStorage.setItem(REQUEST_POSTCODE_KEY, normalised);
     } catch {
@@ -74,7 +86,7 @@ export function HomeHelpPrompt({
           onChange={(e) => setPostcode(e.target.value)}
         />
         <button className="button primary" type="submit">
-          Ask for a visit
+          {outside ? "Request a video appointment" : "Ask for a visit"}
         </button>
       </form>
       <p role="status" className="exlib-home-help__status">
@@ -82,7 +94,7 @@ export function HomeHelpPrompt({
           ? `Free to ask. ${PAYMENT_CHOICE_SHORT}`
           : covered
             ? `Yes, we visit ${outwardCode(normalised)}.`
-            : `Ask us about ${outwardCode(normalised)} and we'll talk through the options.`}
+            : `We don't visit ${outwardCode(normalised)} at home, but a video appointment works anywhere in the UK.`}
       </p>
       <p className="exlib-home-help__video">
         <Link

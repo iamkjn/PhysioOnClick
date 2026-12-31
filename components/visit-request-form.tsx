@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { Activity, CalendarDays, Clock, MapPin, ShieldCheck, UserRound } from "lucide-react";
+import { MapPin, ShieldCheck, UserRound } from "lucide-react";
 
 import { track } from "@/lib/analytics";
 import { filledFieldNames, postcodeDistrict, useAbandonTracking } from "@/lib/abandon-tracking";
@@ -15,10 +15,10 @@ import { postTown } from "@/lib/post-town";
 import { PRACTICE_PHONE, PRACTICE_PHONE_HREF } from "@/lib/practice-contact";
 import {
   DAY_PARTS,
+  DEFAULT_GENDER,
   GENDERS,
   REQUEST_FIELDS,
   REQUEST_POSTCODE_KEY,
-  URGENCY_OPTIONS,
   VISIT_CONCERNS,
   VISIT_NOTE_MAX,
   dateLabel,
@@ -29,29 +29,37 @@ import {
   type RequestVisitType,
 } from "@/lib/visit-request";
 
-type Step = "condition" | "contact" | "location" | "soon" | "date" | "details" | "consent";
+// Three short screens: where, who to ring, then the tick boxes. A video appointment needs no
+// address, so it has two. Everything we can ask on the call waits behind "Add more details" on
+// the last, and the practice agrees the day and time when it rings.
+type Step = "location" | "contact" | "consent";
 const FULL_POSTCODE = /^[A-Z]{1,2}\d[A-Z\d]? \d[A-Z]{2}$/;
-const STEPS: Record<Step, { title: string; question: string; Icon: typeof Activity; fields: RequestField[] }> = {
-  condition: { title: "Your condition", question: "What can we help you with?", Icon: Activity, fields: [] },
-  contact: { title: "Your contact", question: "Who should we ask for, and what number reaches you?", Icon: UserRound, fields: ["name", "phone"] },
-  location: { title: "Your location", question: "Where would you like to be seen?", Icon: MapPin, fields: ["postcode", "town"] },
-  soon: { title: "How soon?", question: "How soon would you like to be seen?", Icon: Clock, fields: [] },
-  date: { title: "Preferred date", question: "When works best for you?", Icon: CalendarDays, fields: ["preferredDate", "preferredTime"] },
-  details: {
-    title: "Your details",
-    question: "Almost done. A few last details.",
-    Icon: UserRound,
-    fields: ["gender", "dateOfBirth", "email", "emergencyPhone", "note"],
+const STEPS: Record<Step, { title: string; question: string; Icon: typeof MapPin; fields: RequestField[] }> = {
+  location: {
+    title: "Your location",
+    question: "Type your postcode and we’ll tell you if we can come to you.",
+    Icon: MapPin,
+    fields: ["postcode"],
   },
-  consent: { title: "Consent", question: "Please read and agree before sending.", Icon: ShieldCheck, fields: [] },
+  contact: { title: "Your contact", question: "Who should we ask for, and what number reaches you?", Icon: UserRound, fields: ["name", "phone"] },
+  consent: {
+    title: "Almost done",
+    question: "Please read and agree before sending. We’ll ask for anything else when we ring you.",
+    Icon: ShieldCheck,
+    fields: [],
+  },
 };
+
+/** Optional, and asked on the call anyway: shown only once "Add more details" is opened. */
+const MORE_FIELDS: RequestField[] = [
+  "preferredDate", "preferredTime", "town", "gender", "dateOfBirth", "email", "emergencyPhone", "note",
+];
 
 const EMPTY = {
   concern: "",
   postcode: "",
   town: "",
   address: "",
-  urgency: "",
   preferredDate: "",
   preferredTime: "",
   name: "",
@@ -64,6 +72,28 @@ const EMPTY = {
   note: "",
 };
 type Values = typeof EMPTY;
+
+/**
+ * True once something has been chosen or typed under "Add more details". The topic note a
+ * service page starts ("About: ...") does not count: nobody typed it. Nor does the town,
+ * which is filled in from the postcode.
+ */
+function hasMoreDetails(values: Values, about?: string): boolean {
+  const topic = about ? `About: ${about}` : "";
+  const note = (values.note ?? "").trim();
+  return Boolean(
+    values.concern ||
+      values.preferredDate ||
+      values.preferredTime ||
+      values.address ||
+      values.gender ||
+      values.dateOfBirth ||
+      values.email ||
+      values.emergencyName ||
+      values.emergencyPhone ||
+      (note && note !== topic),
+  );
+}
 
 /**
  * The half-filled request, kept in this tab only so reading a policy and
@@ -89,11 +119,11 @@ function tomorrow(): string {
 
 /**
  * Booking request with nothing to pay up front and no account. The patient
- * gives a preferred date and part of day; the practice confirms by phone and
- * takes payment after the session.
+ * gives a postcode, a name and a number; the practice rings to agree the day
+ * and time, and takes payment after the session.
  */
 export function VisitRequestForm({ source = "request_visit_page" }: { source?: string }) {
-  const [step, setStep] = useState<Step>("condition");
+  const [step, setStep] = useState<Step>("location");
   const [visitType, setVisitType] = useState<RequestVisitType>("home");
   const [values, setValues] = useState<Values>(EMPTY);
   const [agreed, setAgreed] = useState([false, false, false]);
@@ -103,6 +133,14 @@ export function VisitRequestForm({ source = "request_visit_page" }: { source?: s
   const [serverError, setServerError] = useState("");
   const [minDate, setMinDate] = useState("");
   const [restored, setRestored] = useState(false);
+  // "Add more details" on the last screen: closed until asked for, or until it has a problem to show.
+  const [moreOpen, setMoreOpen] = useState(false);
+  // Set by the first thing typed, so a page that was only opened is not counted as a request begun.
+  const [engaged, setEngaged] = useState(false);
+  // A postcode we don't visit is pointed at a video appointment. This holds the district (such as "KY5") of
+  // a patient who asked to keep the home-visit request anyway, so correcting a typo in the rest of the
+  // postcode does not ask again, while a different district does.
+  const [homeAnyway, setHomeAnyway] = useState("");
   const honeypot = useRef<HTMLInputElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -111,13 +149,18 @@ export function VisitRequestForm({ source = "request_visit_page" }: { source?: s
   // The town we filled in ourselves, so a typed one is never overwritten.
   const autoTown = useRef("");
   const movedRef = useRef(false);
+  // The district whose video offer has been counted, so editing a postcode never counts it twice.
+  const offeredFor = useRef("");
 
   const video = visitType === "video";
   const steps = (Object.keys(STEPS) as Step[]).filter((s) => !(video && s === "location"));
   const index = steps.indexOf(step);
+  // Past the first screen, or something typed: worth keeping and worth counting if they leave.
+  const touched = engaged || index > 0;
   const { title, question, Icon } = STEPS[step];
 
   function set(key: keyof Values, value: string) {
+    setEngaged(true);
     setValues((current) => ({ ...current, [key]: value }));
     setErrors((current) => ({ ...current, [key]: undefined }));
   }
@@ -138,15 +181,24 @@ export function VisitRequestForm({ source = "request_visit_page" }: { source?: s
     setMinDate(earliest);
     const params = new URLSearchParams(window.location.search);
     const draft = readDraft();
-    if (draft) {
-      setStep(draft.step);
-      setVisitType(draft.visitType);
-      setAgreed(draft.agreed);
-    }
     const visit = params.get("visit");
     // The online-appointment links carry a service and no visit type.
-    if (visit === "video" || (visit !== "home" && params.has("service"))) setVisitType("video");
+    const wantsVideo = visit === "video" || (visit !== "home" && params.has("service"));
+    if (draft) {
+      const restoredType = wantsVideo ? "video" : draft.visitType;
+      // A video request has no address screen, so a request left on that screen carries on at the next one.
+      setStep(restoredType === "video" && draft.step === "location" ? "contact" : draft.step);
+      setVisitType(restoredType);
+      setAgreed(draft.agreed);
+      setEngaged(true);
+    } else if (wantsVideo) {
+      setVisitType("video");
+      // No address screen for video, so it starts on the contact screen.
+      setStep("contact");
+    }
     const about = params.get("about")?.trim().slice(0, 120);
+    // A half-filled "Add more details" comes back open, so nothing typed there is hidden.
+    if (draft && hasMoreDetails(draft.values, about)) setMoreOpen(true);
     let saved = "";
     try {
       // A postcode just typed on the homepage wins, and is used once.
@@ -161,7 +213,8 @@ export function VisitRequestForm({ source = "request_visit_page" }: { source?: s
         ...base,
         note: base.note || (about ? `About: ${about}\n` : ""),
         postcode: saved || base.postcode,
-        preferredDate: base.preferredDate >= earliest ? base.preferredDate : earliest,
+        // A day picked earlier that has since passed is dropped: nothing is chosen for them.
+        preferredDate: base.preferredDate >= earliest ? base.preferredDate : "",
       };
     });
     setRestored(true);
@@ -169,14 +222,13 @@ export function VisitRequestForm({ source = "request_visit_page" }: { source?: s
 
   useEffect(() => {
     // Nothing to keep until they have done something.
-    const touched = step !== "condition" || values.concern !== "";
     if (!restored || state === "sent" || !touched) return;
     try {
       window.sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ step, visitType, values, agreed }));
     } catch {
       // Storage blocked: the form still works, it just isn't remembered.
     }
-  }, [restored, state, step, visitType, values, agreed]);
+  }, [restored, state, touched, step, visitType, values, agreed]);
 
   useEffect(() => {
     if (!movedRef.current) return;
@@ -190,16 +242,23 @@ export function VisitRequestForm({ source = "request_visit_page" }: { source?: s
     doneRef.current?.scrollIntoView?.({ block: "center" });
   }, [state]);
 
-  // The first condition is pre-selected, so a request never arrives without one.
-  const concern = values.concern || VISIT_CONCERNS[0].id;
+  // Gender starts on "prefer not to say" under "Add more details". Kept out of `values` so the
+  // unfinished-request tracking still lists only what someone actually filled in. Nothing else is
+  // ticked for them: the condition is health information, and the day and time are agreed on the
+  // call, so a request that skips them says so instead of recording an answer they never gave.
+  const gender = values.gender || DEFAULT_GENDER;
+  const chosen: Partial<Record<keyof Values, string>> = { gender };
   const normalised = normalisePostcode(values.postcode.trim());
   const postcodeComplete = FULL_POSTCODE.test(normalised);
   const covered = video || (postcodeComplete && isCoveredPostcode(normalised));
+  // A home-visit request from a postcode we don't visit goes to video, unless they ask to keep it.
+  const district = postcodeComplete ? outwardCode(normalised) : "";
+  const steerToVideo = postcodeComplete && !covered && homeAnyway !== district;
 
   // Where an unfinished request was left: the step, which fields had something
   // in them (names only), and the postcode's first half. Not sent once it is
   // submitted, and not for someone who has not begun.
-  useAbandonTracking("visit_request_abandoned", restored && state !== "sent" && (step !== "condition" || values.concern !== ""), () => ({
+  useAbandonTracking("visit_request_abandoned", restored && state !== "sent" && touched, () => ({
     source,
     step,
     visit_type: visitType,
@@ -219,6 +278,13 @@ export function VisitRequestForm({ source = "request_visit_page" }: { source?: s
     });
     if (town) setErrors((current) => ({ ...current, town: undefined }));
   }, [normalised, postcodeComplete]);
+
+  // Counted once per district: a postcode we don't visit was shown the video offer.
+  useEffect(() => {
+    if (step !== "location" || !steerToVideo || offeredFor.current === district) return;
+    offeredFor.current = district;
+    trackGrowthEvent("visit_request_video_offered", { source, postcode_district: district });
+  }, [step, steerToVideo, district, source]);
 
   function go(direction: 1 | -1) {
     const next = steps[index + direction];
@@ -246,7 +312,11 @@ export function VisitRequestForm({ source = "request_visit_page" }: { source?: s
       fields: visitRequestErrorFields({ ...values, visitType }, found),
       postcode_district: postcodeComplete ? postcodeDistrict(normalised) : "",
     });
-    formRef.current?.querySelector<HTMLElement>(`#visit-${first}, [name="${first}"]`)?.focus();
+    const target = formRef.current?.querySelector<HTMLElement>(`#visit-${first}, [name="${first}"]`);
+    // A problem under "Add more details" has to open it, or there is nothing to focus.
+    const more = target?.closest("details");
+    if (more && !more.open) more.open = true;
+    target?.focus();
     return false;
   }
 
@@ -266,7 +336,7 @@ export function VisitRequestForm({ source = "request_visit_page" }: { source?: s
 
   // From the contact step on, a valid name and number are kept so the practice
   // can ring someone who gets stuck. Sent again as each step is passed.
-  function savePartial(at: Step) {
+  function savePartial(at: Step, type: RequestVisitType = visitType) {
     const id = partialId();
     if (!id) return;
     void fetch("/api/visit-request/partial", {
@@ -277,8 +347,8 @@ export function VisitRequestForm({ source = "request_visit_page" }: { source?: s
         partialId: id,
         name: values.name,
         phone: values.phone,
-        concern,
-        visitType,
+        concern: values.concern,
+        visitType: type,
         postcode: values.postcode,
         town: values.town,
         preferredDate: values.preferredDate,
@@ -289,20 +359,57 @@ export function VisitRequestForm({ source = "request_visit_page" }: { source?: s
     }).catch(() => undefined);
   }
 
+  /** Video, which has no address screen: the request carries on at the contact screen. */
+  function toVideo() {
+    markStarted("location");
+    setVisitType("video");
+    setErrors({});
+    movedRef.current = true;
+    trackGrowthEvent("visit_request_step", { source, step: "contact" });
+    setStep("contact");
+  }
+
+  /** The route for a postcode we don't visit. Nothing but the postcode is known yet, so nothing is kept as unfinished. */
+  function chooseVideo() {
+    trackGrowthEvent("visit_request_video_chosen", { source, postcode_district: district });
+    toVideo();
+  }
+
+  /** From the contact screen of a video request back to a home visit, which needs the postcode. */
+  function preferHome() {
+    // A postcode we don't visit, typed before choosing video: asking for a home visit is asking to keep it.
+    if (postcodeComplete && !isCoveredPostcode(normalised)) setHomeAnyway(district);
+    setVisitType("home");
+    setErrors({});
+    movedRef.current = true;
+    setStep("location");
+  }
+
   async function submit(event: React.FormEvent) {
     event.preventDefault();
     // Enter in a field on an earlier step means "continue".
     if (step !== "consent") {
+      // A postcode we don't visit goes down the video route, unless they asked to keep the home visit.
+      if (step === "location" && steerToVideo) {
+        chooseVideo();
+        return;
+      }
       if (!check(STEPS[step].fields)) return;
       markStarted(step);
-      if (step !== "condition") {
+      // The name and number are known from here, so an unfinished request can be rung back.
+      if (step === "contact") {
         savePartial(step);
-        if (step === "contact") trackGrowthEvent("visit_request_contact_saved", { source });
+        trackGrowthEvent("visit_request_contact_saved", { source });
       }
       go(1);
       return;
     }
     setServerError("");
+    // Whatever was typed under "Add more details" is checked here, where the form ends.
+    if (!check(MORE_FIELDS)) {
+      setMoreOpen(true);
+      return;
+    }
     if (!agreed.every(Boolean)) {
       setConsentError("Tick all three boxes to send your request.");
       trackGrowthEvent("visit_request_error", { source, fields: "consent:missing" });
@@ -317,7 +424,7 @@ export function VisitRequestForm({ source = "request_visit_page" }: { source?: s
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           ...values,
-          concern,
+          gender,
           visitType,
           consent: true,
           partialId: partialId(),
@@ -346,6 +453,10 @@ export function VisitRequestForm({ source = "request_visit_page" }: { source?: s
 
   if (state === "sent") {
     const first = values.name.trim().split(/\s+/)[0] ?? "";
+    // The day and part of the day they asked for, if they asked for one.
+    const asked = [dateLabel(values.preferredDate), optionLabel(DAY_PARTS, values.preferredTime).toLowerCase()]
+      .filter(Boolean)
+      .join(", ");
     return (
       <div className="visit-request-done" role="status" aria-live="polite" data-contact-source="request_visit_sent">
         <h2 ref={doneRef} tabIndex={-1}>
@@ -353,10 +464,14 @@ export function VisitRequestForm({ source = "request_visit_page" }: { source?: s
         </h2>
         <p>
           Shivaliba will ring you on <strong>{values.phone.trim()}</strong> from{" "}
-          <a href={PRACTICE_PHONE_HREF}>{PRACTICE_PHONE}</a>, usually within a day, about{" "}
-          <strong>
-            {[dateLabel(values.preferredDate), optionLabel(DAY_PARTS, values.preferredTime).toLowerCase()].filter(Boolean).join(", ")}
-          </strong>
+          <a href={PRACTICE_PHONE_HREF}>{PRACTICE_PHONE}</a>, usually within a day,{" "}
+          {asked ? (
+            <>
+              about <strong>{asked}</strong>
+            </>
+          ) : (
+            "to agree a day and time"
+          )}
           .
         </p>
         <p>
@@ -408,17 +523,16 @@ export function VisitRequestForm({ source = "request_visit_page" }: { source?: s
     legend: string,
     options: readonly { id: string; label: string; hint?: string }[],
     layout = "",
-    hideLegend = false,
   ) => (
     <fieldset>
-      <legend className={hideLegend ? "sr-only" : undefined}>{legend}</legend>
+      <legend>{legend}</legend>
       <div className={`request-tiles ${layout}`}>
         {options.map((option) => (
           <label key={option.id} className="request-tile">
             <input
               type="radio"
               name={key}
-              checked={(key === "concern" ? concern : values[key]) === option.id}
+              checked={(chosen[key] ?? values[key]) === option.id}
               onChange={() => {
                 markStarted(key);
                 set(key, option.id);
@@ -469,34 +583,6 @@ export function VisitRequestForm({ source = "request_visit_page" }: { source?: s
       </div>
       <p className="visit-request-small">{question}</p>
 
-      {step === "condition" ? (
-        <>
-          {tiles("concern", "What can we help you with?", VISIT_CONCERNS, "", true)}
-          <fieldset>
-            <legend>How would you like to be seen?</legend>
-            <div className="request-tiles">
-              {(
-                [
-                  ["home", "Home visit", "Glasgow and nearby"],
-                  ["video", "Video call", "Anywhere in the UK"],
-                ] as const
-              ).map(([id, label, hint]) => (
-                <label key={id} className="request-tile">
-                  <input
-                    type="radio"
-                    name="visitType"
-                    checked={visitType === id}
-                    onChange={() => setVisitType(id)}
-                  />
-                  <span>{label}</span>
-                  <small>{hint}</small>
-                </label>
-              ))}
-            </div>
-          </fieldset>
-        </>
-      ) : null}
-
       {step === "contact" ? (
         <>
           {input("name", "Full name", { autoComplete: "name", maxLength: 80 })}
@@ -505,6 +591,14 @@ export function VisitRequestForm({ source = "request_visit_page" }: { source?: s
             We only use this to call you about your request. If you get stuck on the way, we may ring to help you finish.{" "}
             <Link href="/privacy-policy">Privacy</Link>
           </p>
+          {video ? (
+            <>
+              <p className="visit-request-small muted">Video appointment, anywhere in the UK, so there is no address to give.</p>
+              <button type="button" className="request-link" onClick={preferHome}>
+                Prefer a home visit? Add your postcode
+              </button>
+            </>
+          ) : null}
         </>
       ) : null}
 
@@ -512,91 +606,112 @@ export function VisitRequestForm({ source = "request_visit_page" }: { source?: s
         <>
           {input("postcode", "Postcode", { autoComplete: "postal-code", autoCapitalize: "characters", placeholder: "G1 1AA", maxLength: 10 })}
           {postcodeComplete ? (
-            <span className={covered ? "visit-coverage is-covered" : "visit-coverage"}>
-              {covered
-                ? `We visit ${outwardCode(normalised)}. First visit ${formatPounds(sessionPricePence("initial-assessment", "home", normalised))}, follow-ups ${formatPounds(sessionPricePence("follow-up", "home", normalised))}.`
-                : `Send your request and we'll talk about the options for ${outwardCode(normalised)}.`}
-            </span>
-          ) : null}
-          {input("town", "Town / city (optional)", { autoComplete: "address-level2", maxLength: 60 })}
-          <label htmlFor="visit-address">
-            <span>
-              Address line <span className="muted">(optional)</span>
-            </span>
-            <input
-              id="visit-address"
-              autoComplete="address-line1"
-              placeholder="House number and street"
-              maxLength={120}
-              value={values.address}
-              onChange={(e) => set("address", e.target.value)}
-              aria-describedby="visit-address-hint"
-            />
-            <small className="muted" id="visit-address-hint">
-              Adding your first line of address helps us arrange your visit faster.
-            </small>
-          </label>
-        </>
-      ) : null}
-
-      {step === "soon" ? tiles("urgency", "How soon would you like to be seen?", URGENCY_OPTIONS, "request-tiles--one", true) : null}
-
-      {step === "date" ? (
-        <>
-          {input("preferredDate", "Preferred date", { type: "date", min: minDate })}
-          {tiles("preferredTime", "Preferred time (optional)", DAY_PARTS, "request-tiles--three")}
-          {error("preferredTime")}
-          <p className="visit-request-small muted">
-            We check our diary and confirm the exact time with you before anything is booked.
-          </p>
-        </>
-      ) : null}
-
-      {step === "details" ? (
-        <>
-          {tiles("gender", "Gender (optional)", GENDERS, "request-tiles--three")}
-          {error("gender")}
-          {input("dateOfBirth", "Date of birth (optional)", { type: "date", autoComplete: "bday" })}
-          {input("email", "Email", { type: "email", autoComplete: "email" })}
-          <div className="request-pair">
-            <label htmlFor="visit-emergencyName">
-              <span>
-                Emergency contact name <span className="muted">(optional)</span>
+            covered ? (
+              <span className="visit-coverage is-covered">
+                {`We visit ${district}. First visit ${formatPounds(sessionPricePence("initial-assessment", "home", normalised))}, follow-ups ${formatPounds(sessionPricePence("follow-up", "home", normalised))}.`}
               </span>
-              <input
-                id="visit-emergencyName"
-                maxLength={80}
-                value={values.emergencyName}
-                onChange={(e) => set("emergencyName", e.target.value)}
-              />
-            </label>
-            {input(
-              "emergencyPhone",
-              <>
-                Emergency contact phone <span className="muted">(optional)</span>
-              </>,
-              { type: "tel", maxLength: 20 },
-            )}
-          </div>
-          <label htmlFor="visit-note">
-            <span>
-              Anything else? <span className="muted">(optional)</span>
-            </span>
-            <textarea
-              id="visit-note"
-              rows={3}
-              maxLength={VISIT_NOTE_MAX}
-              placeholder="Tell us more about your condition or access needs"
-              value={values.note}
-              onChange={(e) => set("note", e.target.value)}
-            />
-            {error("note")}
-          </label>
+            ) : steerToVideo ? (
+              <div className="visit-video-offer" role="status">
+                <strong>We don&rsquo;t visit {district} at home, but we can treat you by video.</strong>
+                <p>
+                  It&rsquo;s the same physiotherapist and the same plan, and it works anywhere in the UK. First appointment{" "}
+                  {formatPounds(sessionPricePence("initial-assessment"))}, follow-ups {formatPounds(sessionPricePence("follow-up"))}.
+                  Nothing to pay to ask.
+                </p>
+                <button type="button" className="request-link" onClick={() => setHomeAnyway(district)}>
+                  I&rsquo;d still like to ask about a home visit
+                </button>
+              </div>
+            ) : (
+              <div className="visit-video-offer is-kept" role="status">
+                <span>We&rsquo;ll talk about the options for {district} when we ring you.</span>
+                <button type="button" className="request-link" onClick={chooseVideo}>
+                  Switch to a video appointment
+                </button>
+              </div>
+            )
+          ) : null}
+          {postcodeComplete && !covered ? null : (
+            <button type="button" className="request-link" onClick={toVideo}>
+              Prefer a video appointment? No postcode needed
+            </button>
+          )}
         </>
       ) : null}
 
       {step === "consent" ? (
         <>
+          <details className="request-more" open={moreOpen} onToggle={(e) => setMoreOpen(e.currentTarget.open)}>
+            <summary>
+              Add more details <span className="muted">(optional)</span>
+            </summary>
+            <div className="request-more-body">
+              {tiles("concern", "What can we help you with? (optional)", VISIT_CONCERNS)}
+              {input("preferredDate", "Preferred date (optional)", { type: "date", min: minDate })}
+              {tiles("preferredTime", "Preferred time (optional)", DAY_PARTS, "request-tiles--three request-tiles--row")}
+              {error("preferredTime")}
+              {video ? null : (
+                <>
+                  {input("town", "Town / city (optional)", { autoComplete: "address-level2", maxLength: 60 })}
+                  <label htmlFor="visit-address">
+                    <span>
+                      Address line <span className="muted">(optional)</span>
+                    </span>
+                    <input
+                      id="visit-address"
+                      autoComplete="address-line1"
+                      placeholder="House number and street"
+                      maxLength={120}
+                      value={values.address}
+                      onChange={(e) => set("address", e.target.value)}
+                      aria-describedby="visit-address-hint"
+                    />
+                    <small className="muted" id="visit-address-hint">
+                      Adding your first line of address helps us arrange your visit faster.
+                    </small>
+                  </label>
+                </>
+              )}
+              {tiles("gender", "Gender (optional)", GENDERS, "request-tiles--three request-tiles--row")}
+              {error("gender")}
+              {input("dateOfBirth", "Date of birth (optional)", { type: "date", autoComplete: "bday" })}
+              {input("email", "Email (optional)", { type: "email", autoComplete: "email" })}
+              <div className="request-pair">
+                <label htmlFor="visit-emergencyName">
+                  <span>
+                    Emergency contact name <span className="muted">(optional)</span>
+                  </span>
+                  <input
+                    id="visit-emergencyName"
+                    maxLength={80}
+                    value={values.emergencyName}
+                    onChange={(e) => set("emergencyName", e.target.value)}
+                  />
+                </label>
+                {input(
+                  "emergencyPhone",
+                  <>
+                    Emergency contact phone <span className="muted">(optional)</span>
+                  </>,
+                  { type: "tel", maxLength: 20 },
+                )}
+              </div>
+              <label htmlFor="visit-note">
+                <span>
+                  Anything else? <span className="muted">(optional)</span>
+                </span>
+                <textarea
+                  id="visit-note"
+                  rows={3}
+                  maxLength={VISIT_NOTE_MAX}
+                  placeholder="Tell us more about your condition or access needs"
+                  value={values.note}
+                  onChange={(e) => set("note", e.target.value)}
+                />
+                {error("note")}
+              </label>
+            </div>
+          </details>
           {consents.map((text, i) => (
             <label key={i} className="request-check">
               <input
@@ -619,7 +734,13 @@ export function VisitRequestForm({ source = "request_visit_page" }: { source?: s
 
       <div className="request-actions">
         <button className="button primary" type="submit" disabled={state === "sending"} aria-busy={state === "sending"}>
-          {step !== "consent" ? "Continue" : state === "sending" ? "Sending…" : "Ask us to ring me"}
+          {step === "consent"
+            ? state === "sending"
+              ? "Sending…"
+              : "Ask us to ring me"
+            : step === "location" && steerToVideo
+              ? "Continue with a video appointment"
+              : "Continue"}
         </button>
         {index > 0 ? (
           <button className="request-back" type="button" onClick={() => go(-1)}>

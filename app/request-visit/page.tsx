@@ -69,7 +69,7 @@ export default function RequestVisitPage() {
           </div>
           <div className="request-col">
             <h2>Or send a full request</h2>
-            <p>Tell us what you need and when suits you. We call you to confirm the time.</p>
+            <p>A few quick steps. We call you to agree a day and time.</p>
             <div className="request-card">
               <VisitRequestForm source="request_visit_page" />
             </div>

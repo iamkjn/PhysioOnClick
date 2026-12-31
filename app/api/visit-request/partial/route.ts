@@ -31,7 +31,7 @@ async function emailOwner(name: string, phone: string, concern: string, visitTyp
         <h2 style="margin: 0 0 12px;">Started a request but has not finished it yet</h2>
         <p style="font-size: 18px; margin: 0 0 12px;"><strong>${escapeHtml(name)}</strong> ·
           <a href="tel:${escapeHtml(telHref(phone))}">${escapeHtml(phone)}</a></p>
-        ${concern ? `<p style="margin: 4px 0;"><strong>Help with:</strong> ${escapeHtml(concern)}</p>` : ""}
+        <p style="margin: 4px 0;"><strong>Help with:</strong> ${concern ? escapeHtml(concern) : "Not provided"}</p>
         <p style="margin: 4px 0;"><strong>Type:</strong> ${visitType === "video" ? "Video" : "Home visit"}</p>
         <p>They may still finish it. If no full request arrives soon, ring or WhatsApp them (a ready message is in
         Admin → Enquiries, marked Unfinished).</p>

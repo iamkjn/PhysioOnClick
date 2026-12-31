@@ -56,8 +56,14 @@ function requestDetails(data: Record<string, unknown>): string {
     .filter(Boolean)
     .join(" ");
   const emergency = [data.emergencyName, data.emergencyPhone].filter(Boolean).join(" ");
+  // A full request that skipped the condition says so. Quick queries and older requests never asked, so they stay quiet.
+  const condition =
+    optionLabel(VISIT_CONCERNS, data.concern) ||
+    (data.kind === "visit-request" && data.service !== "Quick query" && typeof data.concern === "string"
+      ? "Condition not provided"
+      : "");
   return [
-    optionLabel(VISIT_CONCERNS, data.concern),
+    condition,
     when && `Wants ${when}`,
     optionLabel(URGENCY_OPTIONS, data.urgency),
     [data.address, data.town].filter(Boolean).join(", "),

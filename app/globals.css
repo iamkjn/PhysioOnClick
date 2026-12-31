@@ -18460,12 +18460,28 @@ body:has(.contact-bar):has(.exlib-tray) .chat-drawer {
 .request-card .request-tile:has(input:checked) { border-color: var(--color-primary-dark); box-shadow: inset 0 0 0 1px var(--color-primary-dark); background: var(--surface-alt); }
 .request-tile:has(input:checked)::after { content: "✓"; position: absolute; right: 0.8rem; top: 50%; transform: translateY(-50%); color: var(--color-primary-dark); font-weight: 700; }
 .request-tile:has(input:focus-visible) { outline: 2px solid var(--color-primary-dark); outline-offset: 2px; }
+/* Room for the tick on tiles that are only a label, so it never sits on top of text such as "Back / neck pain". */
+.request-card .request-tile:not(:has(small)) { padding-right: 1.9rem; }
 .request-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; align-items: start; }
 .request-card .request-check { display: flex; flex-direction: row; align-items: flex-start; gap: 0.65rem; font-weight: 400; font-size: 0.92rem; }
 .request-check input { width: 18px; height: 18px; flex: 0 0 auto; margin-top: 0.2rem; }
 .request-actions { display: flex; flex-direction: column; align-items: center; gap: 0.6rem; }
 .request-actions .primary { width: 100%; max-width: 340px; }
+/* "Add more details" on the last screen: the optional boxes, closed until asked for. */
+.request-more { border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.request-more > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 0.4rem; min-height: 48px; padding: 0.7rem 1rem; border-radius: 12px; font-weight: 600; }
+.request-more > summary::-webkit-details-marker { display: none; }
+.request-more > summary::after { content: "+"; content: "+" / ""; margin-left: auto; color: var(--color-primary-dark); font-size: 1.35rem; line-height: 1; flex: 0 0 auto; }
+.request-more[open] > summary::after { content: "\2212"; content: "\2212" / ""; }
+.request-more > summary:focus-visible { outline: 2px solid var(--color-primary-dark); outline-offset: 2px; }
+.request-more-body { display: flex; flex-direction: column; gap: 1rem; padding: 0.25rem 1rem 1rem; }
 .request-back { background: none; border: 0; font: inherit; color: var(--color-text-secondary); cursor: pointer; padding: 0.4rem 1rem; }
+/* A postcode we don't visit: the video offer under the postcode box, and the small link that keeps the home-visit request. */
+.visit-video-offer { display: flex; flex-direction: column; align-items: flex-start; gap: 0.45rem; padding: 0.85rem 1rem; border: 1px solid var(--line); border-left: 4px solid var(--color-primary-dark); border-radius: 12px; background: var(--surface); }
+.visit-video-offer strong { font-size: 1rem; line-height: 1.35; }
+.visit-video-offer p { margin: 0; font-size: 0.92rem; color: var(--color-text-secondary); }
+.request-link { background: none; border: 0; padding: 0.5rem 0; min-height: 44px; font: inherit; font-size: 0.92rem; text-align: left; color: var(--color-primary-dark); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.request-link:focus-visible { outline: 2px solid var(--color-primary-dark); outline-offset: 2px; border-radius: 4px; }
 .request-below { max-width: 640px; margin: 2rem auto 0; display: flex; flex-direction: column; gap: 1rem; text-align: left; }
 .request-intro { max-width: 640px; margin: 0 0 2rem; display: flex; flex-direction: column; gap: 0.8rem; }
 .request-intro h1 { margin: 0; font-size: clamp(1.6rem, 3vw, 2.1rem); }
@@ -18477,6 +18493,12 @@ body:has(.contact-bar):has(.exlib-tray) .chat-drawer {
   .request-pair, .request-tiles--three { grid-template-columns: minmax(0, 1fr); }
   .request-tiles:not(.request-tiles--one):not(.request-tiles--three) { gap: 0.5rem; }
   .request-card .request-tile { padding: 0.65rem 0.75rem; }
+  /* Three short choices (morning / afternoon / evening, gender) stay in one row on a phone, so the screen is not three boxes taller. */
+  .request-tiles--three.request-tiles--row { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.4rem; }
+  .request-card .request-tiles--row .request-tile { align-items: center; text-align: center; padding: 1.15rem 0.25rem 0.5rem; font-size: 0.95rem; }
+  .request-tiles--row .request-tile small { font-size: 0.78rem; }
+  /* The tick gets its own band above the label, so a two-line label such as "Prefer not to say" never touches it. */
+  .request-tiles--row .request-tile:has(input:checked)::after { top: 0.25rem; right: 0.4rem; transform: none; font-size: 0.72rem; }
 }
 .home-postcode-check { max-width: 560px; display: flex; flex-direction: column; gap: 0.75rem; text-align: center; }
 .home-postcode-check h2, .home-postcode-check p { margin: 0; }

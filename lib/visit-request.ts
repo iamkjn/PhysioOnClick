@@ -32,7 +32,7 @@ export type VisitTimeId = (typeof VISIT_TIME_OPTIONS)[number]["id"];
 
 export const VISIT_NOTE_MAX = 500;
 
-/** Step 1 tiles. Ids are stored on enquiries. */
+/** The condition tiles under "Add more details". Ids are stored on enquiries. */
 export const VISIT_CONCERNS = [
   { id: "back-neck", label: "Back / neck pain" },
   { id: "post-surgery", label: "Post-surgery rehab" },
@@ -62,6 +62,12 @@ export const GENDERS = [
   { id: "not-said", label: "Prefer not to say" },
 ] as const;
 
+/**
+ * Pre-selected under "Add more details", so a patient who opens it can leave gender alone.
+ * "Prefer not to say": nothing is recorded that would have to be corrected later.
+ */
+export const DEFAULT_GENDER = "not-said" satisfies (typeof GENDERS)[number]["id"];
+
 type Option = { id: string; label: string };
 export function optionLabel(options: readonly Option[], id: unknown): string {
   return options.find((o) => o.id === id)?.label ?? "";
@@ -80,8 +86,10 @@ export type VisitRequest = {
   /** The short "quick query" form: name, phone and email only. */
   quick: boolean;
   visitType: RequestVisitType;
+  /** "" when the patient skipped it: nothing is ticked for them, and the emails say "Not provided". */
   concern: string;
   urgency: string;
+  /** "" when the patient did not ask for a day: the practice agrees it on the call. */
   preferredDate: string;
   preferredTime: string;
   name: string;
@@ -138,10 +146,9 @@ export function visitRequestErrors(input: RequestInput) {
   if (!phone) errors.phone = "Add a phone number so we can call you back.";
   else if (phone.length > 20 || !UK_PHONE_RE.test(phone)) errors.phone = "Enter a UK phone number, e.g. 07123 456789.";
   const email = input.email.trim();
-  if (!email) {
-    // A call-back only needs a name and number.
-    if (!input.quick) errors.email = "Add your email address.";
-  } else if (email.length > 120 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) errors.email = "Enter a valid email address.";
+  // Email is optional on every form: a call-back only needs a name and number, and
+  // anything else is asked on the call. One that is given has to look right.
+  if (email && (email.length > 120 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))) errors.email = "Enter a valid email address.";
   if ((input.note ?? "").length > VISIT_NOTE_MAX) errors.note = `Keep this under ${VISIT_NOTE_MAX} characters.`;
   if (input.quick) return errors;
 
@@ -151,7 +158,8 @@ export function visitRequestErrors(input: RequestInput) {
     if (!postcode) errors.postcode = "Add your postcode so we know where to visit.";
     else if (!UK_POSTCODE_RE.test(postcode)) errors.postcode = "Enter a full UK postcode, e.g. G1 1AA.";
   }
-  if (!dateLabel(input.preferredDate ?? "")) errors.preferredDate = "Choose a date.";
+  // The day is optional too: the practice agrees the day and time on the call. One that is given has to be a real date.
+  if ((input.preferredDate ?? "").trim() && !dateLabel(input.preferredDate ?? "")) errors.preferredDate = "Choose a date.";
   // Time of day, gender and date of birth are optional: we collect them at the visit.
   if ((input.preferredTime ?? "") && !optionLabel(DAY_PARTS, input.preferredTime)) errors.preferredTime = "Choose morning, afternoon or evening.";
   if ((input.gender ?? "") && !optionLabel(GENDERS, input.gender)) errors.gender = "Choose one option.";

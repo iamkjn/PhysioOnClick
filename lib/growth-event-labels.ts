@@ -47,6 +47,8 @@ export function contactEventTitle(event: LabelledEvent): string | null {
       const names: Record<string, string> = {
         contact: "your contact",
         location: "location",
+        when: "day and time",
+        // Screens of the older form, still in earlier visits' history.
         soon: "how soon",
         date: "preferred date",
         details: "your details",
@@ -54,6 +56,15 @@ export function contactEventTitle(event: LabelledEvent): string | null {
       };
       const step = event.params?.step;
       return `Call-back form: reached ${typeof step === "string" && names[step] ? names[step] : "the next step"}`;
+    }
+    case "visit_request_video_offered":
+    case "visit_request_video_chosen": {
+      // A postcode we don't visit is pointed at video; the first half of the postcode says where.
+      const district = event.params?.postcode_district;
+      const area = typeof district === "string" && district ? ` (${district})` : "";
+      return event.event === "visit_request_video_offered"
+        ? `Outside our home-visit area${area}: offered a video appointment`
+        : `Outside our home-visit area${area}: chose a video appointment`;
     }
     case "visit_request_contact_saved":
       return "Left a name and number (kept as unfinished)";

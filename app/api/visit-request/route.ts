@@ -48,9 +48,9 @@ async function sendRequestEmail(request: VisitRequest, channel: string, suspect:
   const rows: Array<[string, string]> = request.quick
     ? [["Email", request.email]]
     : [
-        ["Help with", optionLabel(VISIT_CONCERNS, request.concern)],
+        ["Help with", optionLabel(VISIT_CONCERNS, request.concern) || "Not provided"],
         ["How soon", optionLabel(URGENCY_OPTIONS, request.urgency)],
-        ["Preferred", `${when} (not booked yet)`],
+        ["Preferred", when ? `${when} (not booked yet)` : "Not given, agree it on the call"],
         ["Address", [request.address, request.town, request.postcode].filter(Boolean).join(", ")],
         ["Area", video ? "" : request.covered ? "Inside the home-visit area" : "OUTSIDE the home-visit area"],
         [
