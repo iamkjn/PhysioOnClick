@@ -2,6 +2,7 @@ import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import AboutPage from "@/app/about/page";
+import { PRACTICE_EMAIL, PRACTICE_PHONE } from "@/lib/practice-contact";
 
 vi.mock("@/components/reveal", () => ({
   Reveal: ({ children }: { children: React.ReactNode }) => <>{children}</>
@@ -31,5 +32,11 @@ describe("About page", () => {
     const mentions = text.split("Appointments in English, Hindi, Gujarati and Urdu").length - 1;
     expect(mentions).toBe(2);
     expect(within(container.querySelector<HTMLElement>(".about-overview-card")!).getByText(/Appointments in English, Hindi, Gujarati and Urdu/)).toBeInTheDocument();
+  });
+
+  it("keeps a space between the phone number and the word \"or\" in the contact sentence", () => {
+    const { container } = render(<AboutPage />);
+    const text = container.textContent ?? "";
+    expect(text).toContain(`You can contact us on ${PRACTICE_PHONE} or ${PRACTICE_EMAIL}.`);
   });
 });

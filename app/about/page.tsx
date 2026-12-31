@@ -221,7 +221,7 @@ export default function AboutPage() {
           PhysioOnClick is a physiotherapy service run by {founder.name}, an HCPC-registered chartered physiotherapist
           based in Glasgow. We visit patients at home across Glasgow and about an hour around it, seven days a week,
           9am to 9pm, and offer video appointments anywhere in the UK. {LANGUAGES_LINE}. We help with stroke, Parkinson&apos;s, MS and
-          FND rehab, recovery after surgery, back, neck and joint pain, and balance. You can contact us on {PRACTICE_PHONE}
+          FND rehab, recovery after surgery, back, neck and joint pain, and balance. You can contact us on {PRACTICE_PHONE}{" "}
           or {PRACTICE_EMAIL}.
         </p>
       </section>
