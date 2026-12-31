@@ -3,7 +3,6 @@
 import { useState } from "react";
 
 import { auth } from "@/lib/firebase";
-import { saveEnquiry } from "@/lib/firestore-helpers";
 import { ensurePatientRecord, mergePatientProfileDetails } from "@/lib/patient-account";
 import { validateEmail, validateName, validateUKPhone, validateRequiredText, LIMITS } from "@/lib/validation";
 
@@ -68,49 +67,41 @@ export function ContactForm() {
         userId: currentUser?.uid || "",
         patientRef: currentUser ? `patients/${currentUser.uid}` : ""
       };
-      let emailSent = false;
 
-      try {
-        const response = await fetch("/api/enquiry", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify({ ...enquiryPayload, hp_ref: String(formData.get("hp_ref") || "") })
-        });
+      // Every enquiry goes through the server, which rate-limits, checks and files it.
+      // There is deliberately no fallback that writes to the database from the browser:
+      // it would skip those checks (the database rules no longer allow it either).
+      const response = await fetch("/api/enquiry", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ ...enquiryPayload, hp_ref: String(formData.get("hp_ref") || "") })
+      });
 
-        const result = (await response.json()) as {
-          error?: string;
-          saved?: boolean;
-          saveReason?: string;
-          emailSent?: boolean;
-          emailReason?: string;
-        };
+      const result = (await response.json()) as {
+        error?: string;
+        saved?: boolean;
+        saveReason?: string;
+        emailSent?: boolean;
+        emailReason?: string;
+      };
 
-        if (response.status === 429) {
-          // Rate limited: tell the visitor rather than falling back to a direct save.
-          setStatus(result.error || "Too many enquiries sent. Please wait a minute and try again.");
-          setStatusTone("error");
-          return;
-        }
+      if (response.status === 429) {
+        setStatus(result.error || "Too many enquiries sent. Please wait a minute and try again.");
+        setStatusTone("error");
+        return;
+      }
 
-        if (!response.ok) {
-          throw new Error(result.error || "Unable to send enquiry.");
-        }
+      if (!response.ok) {
+        throw new Error(result.error || "Unable to send enquiry.");
+      }
 
-        emailSent = Boolean(result.emailSent);
+      const emailSent = Boolean(result.emailSent);
 
-        if (result.saved === false) {
-          try {
-            await saveEnquiry(enquiryPayload);
-          } catch (error) {
-            if (!emailSent) {
-              throw error;
-            }
-          }
-        }
-      } catch {
-        await saveEnquiry(enquiryPayload);
+      // Neither stored nor emailed: nothing reached us, so say so rather than claim success.
+      if (result.saved === false && !emailSent) {
+        throw new Error("Enquiry was not saved.");
       }
 
       setStatus(

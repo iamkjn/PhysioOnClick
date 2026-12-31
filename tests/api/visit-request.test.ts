@@ -1,9 +1,20 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const addMock = vi.fn();
+const heldAddMock = vi.fn();
+const blockedGetMock = vi.fn();
 let dbAvailable = true;
 vi.mock("@/lib/firebase-admin", () => ({
-  getAdminDb: () => (dbAvailable ? { collection: () => ({ add: addMock }) } : null),
+  getAdminDb: () =>
+    dbAvailable
+      ? {
+          collection: (name: string) => {
+            if (name === "heldEnquiries") return { add: heldAddMock };
+            if (name === "blockedSenders") return { doc: (id: string) => ({ get: () => blockedGetMock(id) }) };
+            return { add: addMock };
+          },
+        }
+      : null,
   FieldValue: { serverTimestamp: vi.fn().mockReturnValue("__TS__") },
 }));
 
@@ -190,5 +201,72 @@ describe("POST /api/visit-request", () => {
     const res = await POST(req(valid));
     expect(res.status).toBe(503);
     expect((await res.json()).error).toMatch(/07557 684395/);
+  });
+});
+
+describe("POST /api/visit-request spam filter", () => {
+  const pitchNote =
+    "Hi, I build websites and automations for clinics. I looked at your website and found an error. Free preview, " +
+    "no obligation, see https://example-systems.com/physioonclick . Reply STOP to opt out.";
+
+  beforeEach(() => {
+    resetRateLimitMemory();
+    dbAvailable = true;
+    addMock.mockReset().mockResolvedValue({ id: "enq1" });
+    heldAddMock.mockReset().mockResolvedValue({ id: "held1" });
+    blockedGetMock.mockReset().mockResolvedValue({ exists: false });
+    fetchMock.mockReset().mockResolvedValue({ ok: true, text: async () => "" });
+    vi.stubGlobal("fetch", fetchMock);
+    process.env.RESEND_API_KEY = "re_test";
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    delete process.env.RESEND_API_KEY;
+  });
+
+  it("holds a sales pitch typed into the note: saved apart, no alert email, normal confirmation", async () => {
+    const res = await POST(req({ ...valid, note: pitchNote }));
+
+    expect(await res.json()).toMatchObject({ ok: true, saved: true, emailSent: true, covered: true });
+    expect(addMock).not.toHaveBeenCalled();
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(heldAddMock).toHaveBeenCalledOnce();
+    expect(heldAddMock.mock.calls[0][0]).toMatchObject({
+      name: "John Smith",
+      kind: "visit-request",
+      status: "held",
+      spamHeld: true,
+      heldBy: "auto",
+    });
+  });
+
+  it("does not touch a normal request", async () => {
+    await POST(req(valid));
+
+    expect(heldAddMock).not.toHaveBeenCalled();
+    expect(addMock).toHaveBeenCalledOnce();
+    expect(addMock.mock.calls[0][0]).toMatchObject({ status: "new", possibleSpam: false });
+    expect(fetchMock).toHaveBeenCalledOnce();
+  });
+
+  it("holds a request from a phone number the owner marked as spam", async () => {
+    blockedGetMock.mockImplementation(async (id: string) => ({ exists: id === "phone:07518953611" }));
+
+    await POST(req(valid));
+
+    expect(heldAddMock).toHaveBeenCalledOnce();
+    expect(heldAddMock.mock.calls[0][0]).toMatchObject({ heldBy: "blocked-sender" });
+    expect(addMock).not.toHaveBeenCalled();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("delivers the request normally if saving it as held fails", async () => {
+    heldAddMock.mockRejectedValue(new Error("write failed"));
+
+    const json = await (await POST(req({ ...valid, note: pitchNote }))).json();
+
+    expect(json).toMatchObject({ ok: true, saved: true, emailSent: true });
+    expect(addMock).toHaveBeenCalledOnce();
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body).subject).toMatch(/^\[Possible spam\] /);
   });
 });

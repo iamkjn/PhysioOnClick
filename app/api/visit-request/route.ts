@@ -4,6 +4,8 @@ import { NextResponse } from "next/server";
 import { FieldValue, getAdminDb } from "@/lib/firebase-admin";
 import { cleanPartialId, partialDocId } from "@/lib/partial-lead";
 import { clientIp, isRateLimited } from "@/lib/rate-limit";
+import { scoreSubmission } from "@/lib/spam-check";
+import { isBlockedSender } from "@/lib/spam-blocklist";
 import { PRACTICE_PHONE } from "@/lib/practice-contact";
 import { channelLabel, cleanChannel } from "@/lib/traffic-source";
 import {
@@ -109,7 +111,7 @@ export async function POST(request: Request) {
   // Honeypot. It used to drop the request silently, and browser autofill filled
   // it for a real person (2026-11-25), who was told "Thanks" while nothing was
   // saved or sent. Never lose a request: keep it and say it may be spam.
-  const suspect = [body.hp_ref, body.website].some((v) => typeof v === "string" && v.trim() !== "");
+  const honeypotFilled = [body.hp_ref, body.website].some((v) => typeof v === "string" && v.trim() !== "");
 
   const parsed = parseVisitRequest(body);
   if ("error" in parsed) return NextResponse.json({ error: parsed.error }, { status: 400 });
@@ -117,25 +119,59 @@ export async function POST(request: Request) {
   const channel = cleanChannel(body.channel) || "direct";
 
   const db = getAdminDb();
+
+  // Cold sales pitches typed into the note (and senders the owner marked as spam)
+  // are kept in `heldEnquiries` with no alert email. The visitor still sees the
+  // normal confirmation. If holding fails, the request is delivered normally.
+  const verdict = scoreSubmission({ name: visit.name, email: visit.email, phone: visit.phone, message: visit.note });
+  const blocked = db ? await isBlockedSender(db, visit) : false;
+  const shouldHold = Boolean(db) && (blocked || verdict.level === "held");
+  const suspect = honeypotFilled || verdict.level !== "ok";
+
+  const { times, note, quick, ...details } = visit;
+  const record = {
+    ...details,
+    visitTimes: times,
+    service: quick ? "Quick query" : `${visit.visitType === "video" ? "Video" : "Home visit"}: booking request`,
+    message: note,
+    kind: "visit-request",
+    source: "visit-request-form",
+    channel,
+    createdAt: FieldValue.serverTimestamp(),
+  };
+
   let saved = false;
+  let held = false;
   if (db) {
-    try {
-      const { times, note, quick, ...details } = visit;
-      await db.collection("enquiries").add({
-        ...details,
-        visitTimes: times,
-        service: quick ? "Quick query" : `${visit.visitType === "video" ? "Video" : "Home visit"}: booking request`,
-        message: note,
-        kind: "visit-request",
-        source: "visit-request-form",
-        channel,
-        status: "new",
-        possibleSpam: suspect,
-        createdAt: FieldValue.serverTimestamp(),
-      });
-      saved = true;
-    } catch (error) {
-      console.error("[visit-request] save failed", error);
+    if (shouldHold) {
+      try {
+        await db.collection("heldEnquiries").add({
+          ...record,
+          status: "held",
+          spamHeld: true,
+          possibleSpam: true,
+          heldBy: blocked ? "blocked-sender" : "auto",
+          spamScore: verdict.score,
+          spamReasons: blocked ? ["this sender was marked as spam before", ...verdict.reasons] : verdict.reasons,
+        });
+        saved = true;
+        held = true;
+      } catch (error) {
+        console.error("[visit-request] could not hold a suspected pitch; delivering it normally", error);
+      }
+    }
+    if (!held) {
+      try {
+        await db.collection("enquiries").add({
+          ...record,
+          status: "new",
+          possibleSpam: suspect,
+          ...(verdict.level !== "ok" ? { spamScore: verdict.score, spamReasons: verdict.reasons } : {}),
+        });
+        saved = true;
+      } catch (error) {
+        console.error("[visit-request] save failed", error);
+      }
     }
     // The unfinished copy of this same request is no longer needed.
     const partialId = cleanPartialId(body.partialId);
@@ -152,10 +188,15 @@ export async function POST(request: Request) {
   }
 
   let emailSent = false;
-  try {
-    emailSent = (await sendRequestEmail(visit, channel, suspect)).sent;
-  } catch (error) {
-    console.error("[visit-request] email failed", error);
+  if (held) {
+    // Held as a suspected pitch: no alert email, but the visitor sees the normal confirmation.
+    emailSent = true;
+  } else {
+    try {
+      emailSent = (await sendRequestEmail(visit, channel, suspect)).sent;
+    } catch (error) {
+      console.error("[visit-request] email failed", error);
+    }
   }
 
   if (!saved && !emailSent) {

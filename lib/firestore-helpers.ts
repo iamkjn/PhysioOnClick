@@ -1,31 +1,13 @@
 import {
-  addDoc,
   collection,
   getCountFromServer,
   onSnapshot,
   orderBy,
   query,
-  serverTimestamp,
   where
 } from "firebase/firestore";
 
 import { db } from "@/lib/firebase";
-
-export async function saveEnquiry(payload: Record<string, string>) {
-  if (!db) {
-    throw new Error("Firestore is not configured.");
-  }
-
-  // Mirror the doc shape /api/enquiry writes — firestore.rules requires
-  // status == "new" on client-side enquiry creates.
-  await addDoc(collection(db, "enquiries"), {
-    ...payload,
-    emailLower: (payload.email || "").toLowerCase(),
-    status: "new",
-    source: "website-contact-form",
-    createdAt: serverTimestamp()
-  });
-}
 
 export function subscribeCollectionCount(collectionName: string, onValue: (count: number) => void) {
   if (!db) {

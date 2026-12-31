@@ -189,27 +189,29 @@ service cloud.firestore {
     }
 
     match /enquiries/{enquiryId} {
-      // Create is public (anonymous contact form + the client-SDK fallback in
-      // lib/firestore-helpers.ts), so it enforces the same caps/format/enum as
-      // app/api/enquiry, plus a key allow-list to stop arbitrary-field injection.
-      // Email regex mirrors EMAIL_RE in lib/validation.ts.
-      function validNewEnquiry(d) {
-        return d.status == 'new' &&
-          d.keys().hasOnly(['name', 'email', 'emailLower', 'phone', 'service',
-            'message', 'status', 'source', 'userId', 'patientRef', 'createdAt']) &&
-          d.name is string && d.name.size() >= 2 && d.name.size() <= 80 &&
-          d.email is string && d.email.size() <= 254 &&
-          d.email.matches('^[^@\\s]+@[^@\\s]+[.][^@\\s]+$') &&
-          d.phone is string && d.phone.size() <= 20 &&
-          // `service` is a reserved word in the rules language — bracket-access it.
-          d['service'] is string && d['service'].size() >= 1 && d['service'].size() <= 200 &&
-          d.message is string && d.message.size() >= 20 && d.message.size() <= 2000;
-      }
-      allow create: if validNewEnquiry(request.resource.data);
+      // Nobody creates an enquiry from a browser any more. The contact form and the
+      // home-visit form post to /api/enquiry and /api/visit-request, which write
+      // through the Admin API (rules do not apply to it) after the rate-limit,
+      // format and spam checks. A public create here would skip all of them, which
+      // is how a sales pitch could reach the inbox without being checked.
+      // Only the admin may create one, to put a held message back in the list.
+      allow create: if isAdmin();
       allow read: if isAdmin() || ownsEmailResource();
       allow update: if isAdmin() &&
         request.resource.data.status in ['new', 'in-progress', 'resolved'];
       allow delete: if isAdmin();
+    }
+
+    // Messages the spam check kept apart from enquiries (app/api/enquiry,
+    // app/api/visit-request write them through the Admin API). Admin only.
+    match /heldEnquiries/{heldId} {
+      allow read, write: if isAdmin();
+    }
+
+    // Senders the owner marked as spam (Admin → Enquiries → "Mark as spam").
+    // Document ids come from senderKeys() in lib/spam-check.ts. Admin only.
+    match /blockedSenders/{senderId} {
+      allow read, write: if isAdmin();
     }
 
     match /patients/{userId} {

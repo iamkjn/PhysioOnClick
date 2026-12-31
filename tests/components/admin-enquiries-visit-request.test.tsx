@@ -33,14 +33,16 @@ const docs = [
 ];
 
 vi.mock("firebase/firestore", () => ({
-  collection: vi.fn(),
+  collection: (_db: unknown, name: string) => name,
   doc: vi.fn(),
   limit: vi.fn(),
   orderBy: vi.fn(),
-  query: vi.fn(),
+  query: (c: unknown) => c,
   updateDoc: vi.fn(),
-  onSnapshot: (_q: unknown, next: (snapshot: unknown) => void) => {
-    next({ docs: docs.map((d) => ({ id: d.id, data: () => d.data })) });
+  onSnapshot: (q: unknown, next: (snapshot: unknown) => void) => {
+    // The spam box subscribes to its own collection; these tests have nothing held.
+    const rows = q === "heldEnquiries" ? [] : docs;
+    next({ docs: rows.map((d) => ({ id: d.id, data: () => d.data })) });
     return () => {};
   },
 }));

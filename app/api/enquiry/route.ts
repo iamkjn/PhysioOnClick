@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 
 import { FieldValue, getAdminDb } from "@/lib/firebase-admin";
 import { clientIp, isRateLimited } from "@/lib/rate-limit";
+import { scoreSubmission } from "@/lib/spam-check";
+import { isBlockedSender } from "@/lib/spam-blocklist";
 import { LIMITS, validateEmail, validateName, validateRequiredText, validateUKPhone } from "@/lib/validation";
 
 type EnquiryPayload = {
@@ -76,7 +78,7 @@ export async function POST(request: Request) {
 
   // Honeypot. Browser autofill can fill a hidden field for a real person, so a
   // filled one never drops the message: it is kept and marked possible spam.
-  const suspect = [body.hp_ref, body.website].some((v) => typeof v === "string" && v.trim() !== "");
+  const honeypotFilled = [body.hp_ref, body.website].some((v) => typeof v === "string" && v.trim() !== "");
 
   const payload: EnquiryPayload = {
     name: String(body.name || "").trim(),
@@ -106,6 +108,36 @@ export async function POST(request: Request) {
 
   const db = getAdminDb();
 
+  // Cold sales pitches (and senders the owner already marked as spam) are kept in
+  // `heldEnquiries` with no alert email; the owner reviews them in Admin → Enquiries.
+  // The sender still sees the normal "sent" reply so a pitch tool learns nothing.
+  // If holding fails for any reason the message is delivered normally instead.
+  const verdict = scoreSubmission(payload);
+  const blocked = db ? await isBlockedSender(db, payload) : false;
+  if (db && (blocked || verdict.level === "held")) {
+    try {
+      const held = await db.collection("heldEnquiries").add({
+        ...payload,
+        emailLower: payload.email.toLowerCase(),
+        status: "held",
+        spamHeld: true,
+        possibleSpam: true,
+        heldBy: blocked ? "blocked-sender" : "auto",
+        spamScore: verdict.score,
+        spamReasons: blocked ? ["this sender was marked as spam before", ...verdict.reasons] : verdict.reasons,
+        source: "website-contact-form",
+        createdAt: FieldValue.serverTimestamp()
+      });
+      return NextResponse.json({ ok: true, id: held.id, saved: true, saveReason: "", emailSent: true, emailReason: "" });
+    } catch (error) {
+      console.error("[enquiry] could not hold a suspected pitch; delivering it normally", error);
+    }
+  }
+
+  // A filled hidden field or a middling spam score never drops the message: it is
+  // delivered with a "[Possible spam]" label so the owner can judge it.
+  const suspect = honeypotFilled || verdict.level !== "ok";
+
   try {
     let saved = false;
     let id = "";
@@ -117,6 +149,7 @@ export async function POST(request: Request) {
         emailLower: payload.email.toLowerCase(),
         status: "new",
         possibleSpam: suspect,
+        ...(verdict.level !== "ok" ? { spamScore: verdict.score, spamReasons: verdict.reasons } : {}),
         source: "website-contact-form",
         createdAt: FieldValue.serverTimestamp()
       });
