@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { Onboarding } from "./onboarding";
 import {
   application,
@@ -450,10 +451,11 @@ export default function Workspace() {
   return (
     <div className="clinic">
       <aside>
-        <a href="/" className="logo">
-          <img src="/brand/logo-mark.png" alt="" width="35" height="35" />
+        <Link href="/" className="logo">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/icon-192.png" alt="" width="35" height="35" />
           PhysioOnClick
-        </a>
+        </Link>
         <small>{admin ? "Practice admin" : "Clinician workspace"}</small>
         <nav>
           {locked ? (
@@ -482,9 +484,9 @@ export default function Workspace() {
               })
           )}
         </nav>
-        <a href="/">
+        <Link href="/">
           Public website <ArrowUpRight />
-        </a>
+        </Link>
         <button
           onClick={() => {
             if (confirm("Reset all sample changes in this tab?")) {

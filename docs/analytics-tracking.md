@@ -181,6 +181,7 @@ All `library_*` events go through the typed `trackLibraryEvent()` wrapper
 | `app/admin/appointments/page.tsx` | `page_view` only. |
 | `app/admin/invoices/page.tsx` | `page_view` only. |
 | `app/admin/price-checker/page.tsx` | `page_view` only. |
+| `app/admin/team-demo/page.tsx` | `page_view` only (team workspace demo, fictional data, admin sign-in). |
 | `app/admin/library/page.tsx` | `page_view` only (exercise-library content manager). |
 | `app/admin/patients/page.tsx` | `page_view` only. |
 | `app/admin/patients/[id]/page.tsx` | `page_view`. `exercise_video_play` / `exercises_marked_all_done` (`components/assigned-exercises.tsx`, via `AdminPatientDetail` → `AdminAssessmentReview`). |
