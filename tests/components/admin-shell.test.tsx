@@ -52,11 +52,13 @@ describe('AdminShell', () => {
     const other = render(<AdminShell><main>x</main></AdminShell>)
     expect(screen.queryByRole('link', { name: 'Add appointment' })).toBeNull()
     expect(screen.queryByRole('link', { name: 'Price checker' })).toBeNull()
+    expect(screen.queryByRole('link', { name: 'Team workspace (demo)' })).toBeNull()
     other.unmount()
 
     signedIn.email = 'hello@physioonclick.co.uk'
     render(<AdminShell><main>x</main></AdminShell>)
     expect(screen.getByRole('link', { name: 'Add appointment' })).toHaveAttribute('href', '/admin/appointments')
     expect(screen.getByRole('link', { name: 'Price checker' })).toHaveAttribute('href', '/admin/price-checker')
+    expect(screen.getByRole('link', { name: 'Team workspace (demo)' })).toHaveAttribute('href', '/admin/team-demo')
   })
 })

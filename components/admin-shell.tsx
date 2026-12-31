@@ -10,6 +10,7 @@ import {
   Bot,
   CalendarPlus,
   Calculator,
+  Stethoscope,
   BookOpenCheck,
   CalendarDays,
   ExternalLink,
@@ -56,6 +57,7 @@ const PRIMARY_NAV: AdminNavItem[] = [
 const OWNER_NAV: AdminNavItem[] = [
   { href: "/admin/appointments", label: "Add appointment", icon: CalendarPlus },
   { href: "/admin/price-checker", label: "Price checker", icon: Calculator },
+  { href: "/admin/team-demo", label: "Team workspace (demo)", icon: Stethoscope },
 ];
 
 const SECONDARY_NAV: AdminNavItem[] = [
