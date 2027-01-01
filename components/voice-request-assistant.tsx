@@ -14,6 +14,8 @@ import {
   matchUrgency,
   parseCommand,
   parseSpokenConsent,
+  cleanConcernNote,
+  collapseRepeats,
   parseSpokenName,
   parseSpokenPhone,
   parseSpokenPostcode,
@@ -444,14 +446,20 @@ export function VoiceRequestAssistant() {
       }, digits ? 2200 : 1500);
     };
     rec.onresult = (e) => {
+      // Rebuild from every result each time (not "add the new bit"): some phones resend what they already heard.
+      const done: string[] = [];
       let interim = "";
-      for (let i = e.resultIndex; i < e.results.length; i++) {
+      for (let i = 0; i < e.results.length; i++) {
         const r = e.results[i];
-        if (r.isFinal) finalText += r[0].transcript;
-        else interim += r[0].transcript;
+        const part = r[0].transcript.trim();
+        if (!part) continue;
+        if (r.isFinal) {
+          if (done[done.length - 1]?.toLowerCase() !== part.toLowerCase()) done.push(part);
+        } else interim += `${interim ? " " : ""}${part}`;
       }
-      if (interim) lastInterim = interim;
-      setHeard(`${finalText} ${interim}`.trim());
+      finalText = collapseRepeats(done.join(" "));
+      if (interim) lastInterim = collapseRepeats(interim);
+      setHeard(collapseRepeats(`${finalText} ${interim}`));
       endSoon();
     };
     rec.onerror = (e) => {
@@ -474,7 +482,7 @@ export function VoiceRequestAssistant() {
       setListening(false);
       if (recognition.current !== rec) return;
       recognition.current = null;
-      const text = (finalText || lastInterim).trim();
+      const text = collapseRepeats(finalText || lastInterim);
       if (text) {
         flow.current.silence = 0;
         setNeedsTap(false);
@@ -601,7 +609,7 @@ export function VoiceRequestAssistant() {
   const handleAnswer = useCallback(
     async (raw: string) => {
       const f = flow.current;
-      const text = raw.trim();
+      const text = collapseRepeats(raw);
       if (!text || !f.alive) return;
       f.epoch += 1; // Whatever was being said is over: this answer takes over.
       stopAudio();
@@ -719,7 +727,7 @@ export function VoiceRequestAssistant() {
           }
           case "concern": {
             const concern = matchConcern(text);
-            const next = { ...f.answers, concern, note: text };
+            const next = { ...f.answers, concern, note: cleanConcernNote(text) };
             f.answers = next;
             setAnswers(next);
             return await advance(`I'm sorry you're dealing with that. I've noted ${optionLabel(VISIT_CONCERNS, concern).toLowerCase()}.`);

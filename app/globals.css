@@ -19566,3 +19566,9 @@ body:has(.cookie-consent) .chat-trigger { bottom: calc(var(--contact-bar-h, 0px)
 .voice-dialog details[open] .voice-transcript { color: #eaf6fc; }
 .voice-heard:empty { display: none; }
 .voice-orb { transform: scale(0.82); margin: -0.6rem 0; }
+
+/* Phones: the dialog IS the screen, so no page shows round its edges. */
+@media (max-width: 560px) {
+  .voice-overlay { padding: 0; background: #052b3f; backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .voice-dialog { width: 100%; max-width: none; min-height: 100dvh; max-height: 100dvh; border-radius: 0; box-shadow: none; padding: max(1rem, env(safe-area-inset-top)) 1.25rem max(1.25rem, env(safe-area-inset-bottom)); }
+}

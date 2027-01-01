@@ -78,7 +78,7 @@ export function spokenToDigits(text: string): string {
 
 /** A UK phone number from speech, in the same "07123 456789" shape the form accepts, or "". */
 export function parseSpokenPhone(text: string): string {
-  let digits = spokenToDigits(text);
+  let digits = spokenToDigits(collapseRepeats(text));
   // International forms: "+44 7700 900123", "0044 7700...", "+44 (0) 7700...".
   if (digits.startsWith("0044")) digits = digits.slice(2);
   if (digits.startsWith("440")) digits = digits.slice(2);
@@ -113,6 +113,7 @@ const LETTER_WORDS: Record<string, string> = {
 
 /** A full UK postcode from speech ("g seven two, eight f e" / "G72 8FE"), normalised, or "". */
 export function parseSpokenPostcode(text: string): string {
+  text = collapseRepeats(text);
   const tokens = text.toLowerCase().replace(/[^a-z0-9\s]/g, " ").split(/\s+/).filter((t) => t && !POSTCODE_FILLER.has(t));
   let compact = "";
   for (let i = 0; i < tokens.length; i++) {
@@ -142,17 +143,49 @@ export function postcodeForSpeech(postcode: string): string {
   return postcode.replace(/\s+/g, "").split("").join(", ");
 }
 
-const NAME_LEAD = /^(?:(?:hi|hello|hey)[,\s]+)?(?:(?:my name is|my name's|the name is|name is|it is|it's|its|this is|i am|i'm|im|call me|they call me)(?:\s+|$))+/i;
+/**
+ * Speech recognition on some phones (iPhone Safari) repeats what it heard, sometimes glued together:
+ * "Krunal NayakKrunal Nayak". Collapses an exact repeat back to one copy.
+ */
+export function collapseRepeats(text: string): string {
+  let t = text.replace(/\s+/g, " ").trim();
+  for (let i = 0; i < 3; i++) {
+    const m = /^([\s\S]{2,}?)\s*\1$/i.exec(t);
+    if (!m) break;
+    t = m[1].trim();
+  }
+  return t;
+}
 
-/** "my name is krunal nayak" -> "Krunal Nayak", or "" if it is not a usable name. */
+/** Where a name starts: after the last "my name is", "I'm", "call me" and so on. */
+const NAME_MARK = /\b(?:(?:my|the)\s+(?:(?:full|first|last|whole)\s+)?name(?:\s+is|'s|s)?|name\s+is|(?:you\s+can\s+|they\s+)?call\s+me|this\s+is|i\s+am|i'm|im|it\s+is|it's|its)\b/gi;
+const NAME_NOISE = /^(?:(?:hi|hello|hey|um+|uh+|er+m?|so|well|okay|ok|yes|yeah)\b[\s,]*)+/i;
+const NAME_TAIL = /[\s,]*\b(?:thank you|thanks|please|yes|yeah)\b[\s.!?,]*$/i;
+
+/** "my full name is my name is krunal nayak, thanks" -> "Krunal Nayak", or "" if it is not a usable name. */
 export function parseSpokenName(text: string): string {
-  const stripped = text.trim().replace(NAME_LEAD, "").replace(/[.!?,]+$/g, "").replace(/\s+/g, " ").trim();
+  let t = collapseRepeats(text);
+  // "first name is Priya and last name is Shah"
+  const split = /first\s+name(?:\s+is)?\s+([a-z'-]+).*?(?:last|sur)\s*name(?:\s+is)?\s+([a-z'-]+)/i.exec(t);
+  if (split) t = `${split[1]} ${split[2]}`;
+  let cut = 0;
+  for (const m of t.matchAll(NAME_MARK)) cut = (m.index ?? 0) + m[0].length;
+  t = t.slice(cut).trim().replace(NAME_NOISE, "").replace(NAME_TAIL, "");
+  const stripped = t.replace(/[.!?,]+$/g, "").replace(/\s+/g, " ").trim();
   if (!stripped || /\d/.test(stripped) || stripped.split(" ").length > 5) return "";
   const name = stripped
     .split(" ")
     .map((w) => (w === w.toLowerCase() || w === w.toUpperCase() ? w.charAt(0).toUpperCase() + w.slice(1).toLowerCase() : w))
     .join(" ");
   return validateName(name) ? "" : name;
+}
+
+const NOTE_LEAD = /^(?:(?:um+|uh+|er+m?|so|well|okay|ok|yes|yeah|hi|hello)\b[\s,]*)*(?:(?:i\s+(?:have|had|got|need|want|am\s+having|am\s+suffering\s+from|am\s+dealing\s+with)|i've\s+got|i'm\s+having|i'm\s+suffering\s+from|it's|it\s+is|my\s+(?:issue|problem|concern)\s+is|the\s+(?:issue|problem)\s+is|it's\s+about|it\s+is\s+about)\s+(?:some\s+|a\s+|an\s+|help\s+with\s+)?)?/i;
+
+/** Only what the person is describing, without "um, I have a ...": kept as a short note for the physio. */
+export function cleanConcernNote(text: string): string {
+  const t = collapseRepeats(text).replace(NOTE_LEAD, "").trim();
+  return t ? t.charAt(0).toUpperCase() + t.slice(1) : collapseRepeats(text);
 }
 
 const YES = new Set(["yes", "yeah", "yep", "yup", "yea", "correct", "right", "ok", "okay", "sure", "agree", "agreed", "absolutely", "definitely", "confirm", "confirmed", "please", "go", "send", "fine", "perfect"]);

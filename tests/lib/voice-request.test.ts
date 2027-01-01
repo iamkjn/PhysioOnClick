@@ -8,6 +8,8 @@ import {
   parseCommand,
   parseSpokenConsent,
   parseSpokenName,
+  cleanConcernNote,
+  collapseRepeats,
   parseSpokenPhone,
   parseSpokenPostcode,
   isEmergencyText,
@@ -232,5 +234,31 @@ describe("pickBestVoice", () => {
     expect(pickBestVoice([{ name: "Zarvox", lang: "en-US" }, { name: "Daniel", lang: "en-GB" }])?.name).toBe("Daniel");
     expect(pickBestVoice([{ name: "Amelie", lang: "fr-FR" }])).toBeNull();
     expect(pickBestVoice([])).toBeNull();
+  });
+});
+
+describe("smart answer cleaning", () => {
+  it("collapses a phrase the phone recognised twice", () => {
+    expect(collapseRepeats("Krunal NayakKrunal Nayak")).toBe("Krunal Nayak");
+    expect(collapseRepeats("Krunal Nayak Krunal Nayak")).toBe("Krunal Nayak");
+    expect(collapseRepeats("07700 900123 07700 900123")).toBe("07700 900123");
+    expect(collapseRepeats("Anna Banana")).toBe("Anna Banana");
+  });
+  it("keeps only the name, whatever words come before or after it", () => {
+    expect(parseSpokenName("Krunal NayakKrunal Nayak")).toBe("Krunal Nayak");
+    expect(parseSpokenName("my name is krunal nayak")).toBe("Krunal Nayak");
+    expect(parseSpokenName("my full name is my name is krunal nayak")).toBe("Krunal Nayak");
+    expect(parseSpokenName("hi, it's Jane Smith, thanks")).toBe("Jane Smith");
+    expect(parseSpokenName("um my first name is Priya and last name is Shah")).toBe("Priya Shah");
+    expect(parseSpokenName("yes")).toBe("");
+  });
+  it("keeps only the problem in the note", () => {
+    expect(cleanConcernNote("um I have a bad back")).toBe("Bad back");
+    expect(cleanConcernNote("I need help with my knee after surgery")).toBe("My knee after surgery");
+    expect(cleanConcernNote("knee pain")).toBe("Knee pain");
+  });
+  it("reads a postcode or phone said twice", () => {
+    expect(parseSpokenPostcode("G72 8FE G72 8FE")).toBe("G72 8FE");
+    expect(parseSpokenPhone("07700900123 07700900123")).toBe("07700 900123");
   });
 });
