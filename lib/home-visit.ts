@@ -47,12 +47,13 @@ export const HOME_VISIT_TOWNS = [
 /**
  * Every place named in the schema `areaServed`: Glasgow, each place that has its
  * own home-visit page (tests/lib/seo-round-two.test.ts keeps this in step with
- * lib/home-visit-towns), and the two covered towns that have no page yet. One
+ * lib/home-visit-towns), and any covered towns that have no page yet. One
  * name per place, so "Motherwell and Wishaw" is listed as two.
  */
 export const HOME_VISIT_PLACES = [
   "Glasgow",
   "Paisley",
+  "Renfrew",
   "East Kilbride",
   "Hamilton",
   "Motherwell",

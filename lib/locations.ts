@@ -109,7 +109,7 @@ export const locationAreas: LocationArea[] = [
       "We visit homes across Renfrewshire, East Renfrewshire and Inverclyde, from Newton Mearns and Barrhead through Paisley to Greenock and Gourock.",
     places: [
       place("Paisley", "PA1 PA2 PA3", "paisley"),
-      place("Renfrew", "PA4"),
+      place("Renfrew", "PA4", "renfrew"),
       place("Johnstone and Linwood", "PA5 PA3 PA9"),
       place("Houston and Bishopton", "PA6 PA7"),
       place("Erskine", "PA8"),
@@ -224,7 +224,7 @@ export const locationAreas: LocationArea[] = [
     intro:
       "Along the M8 and M9 we visit homes in Livingston, Bathgate and Linlithgow, parts of west Edinburgh, and across the Forth in Dunfermline.",
     places: [
-      place("Livingston", "EH53 EH54"),
+      place("Livingston", "EH53 EH54", "livingston"),
       place("Bathgate, Armadale and Whitburn", "EH47 EH48"),
       place("Linlithgow", "EH49"),
       place("Bo'ness", "EH51"),
@@ -233,7 +233,7 @@ export const locationAreas: LocationArea[] = [
       place("Kirknewton, Newbridge and Kirkliston", "EH27 EH28 EH29"),
       place("South Queensferry", "EH30"),
       place("Corstorphine and Murrayfield", "EH12"),
-      place("Dunfermline, Rosyth and Dalgety Bay", "KY11 KY12"),
+      place("Dunfermline, Rosyth and Dalgety Bay", "KY11 KY12", "dunfermline"),
     ],
   },
 ];

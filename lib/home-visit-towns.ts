@@ -430,6 +430,81 @@ export const homeVisitTowns: HomeVisitTown[] = [
       },
     ],
   },
+  {
+    slug: "renfrew",
+    name: "Renfrew",
+    council: "Renfrewshire",
+    districts: ["PA4"],
+    nearby: ["Inchinnan", "Hillington", "Paisley", "Linwood", "Clydebank", "Erskine"],
+    intro:
+      "We visit homes across Renfrew, from the streets around the Town Hall and Paisley Road to Moorpark, Kirklandneuk and Porterfield, and in Inchinnan and Hillington next door.",
+    localNote:
+      "Renfrew has older flats near the town centre and housing schemes such as Moorpark and Kirklandneuk. Whichever you live in, a home visit means we work on your own stairs, steps and front path rather than on a clinic floor.",
+    hospital: {
+      name: "the Royal Alexandra Hospital and the Queen Elizabeth University Hospital",
+      board: "NHS Greater Glasgow and Clyde",
+      note: "If you've come home from the Royal Alexandra Hospital in Paisley or the Queen Elizabeth University Hospital in Glasgow after a fall, a fracture or an operation, we can carry on your rehab in your own home once your hospital team says you're ready.",
+    },
+    nhsggcSelfReferralNote: true,
+    faqs: [
+      {
+        question: "Do you visit Paisley, Inchinnan and Hillington as well as Renfrew?",
+        answer:
+          "Yes. Paisley (PA1 to PA3), Inchinnan (PA4) and Hillington (G52) are all inside our home-visit area.",
+      },
+    ],
+  },
+  {
+    slug: "dunfermline",
+    name: "Dunfermline",
+    council: "Fife",
+    districts: ["KY11", "KY12"],
+    nearby: ["Rosyth", "Inverkeithing", "Dalgety Bay", "Crossford", "Limekilns", "Cairneyhill"],
+    intro:
+      "We visit homes across Dunfermline, including Abbeyview, Brucefield, Garvock, Woodmill, Duloch, Halbeath and Transy, and in Rosyth, Inverkeithing and Dalgety Bay.",
+    localNote:
+      "Dunfermline is across the Forth from our Glasgow base. The price for your postcode is shown before you book, and evening and weekend visits are included, so you don't have to take time off work.",
+    hospital: {
+      name: "Queen Margaret Hospital",
+      board: "NHS Fife",
+      note: "Queen Margaret Hospital is in Dunfermline. If you've come home from there after a fall, a stroke or an operation, we can carry on your rehab at home once your hospital team says you're ready.",
+    },
+    faqs: [
+      {
+        question: "Do you visit Rosyth, Inverkeithing and Dalgety Bay?",
+        answer:
+          "Yes. Rosyth, Inverkeithing and Dalgety Bay (KY11) and Crossford and Cairneyhill (KY12) are inside our home-visit area.",
+      },
+      {
+        question: "Do you visit the rest of Fife?",
+        answer:
+          "Our home visits in Fife cover the KY11 and KY12 postcodes. Other Fife postcodes are outside our home-visit area, but video appointments work anywhere in the UK.",
+      },
+    ],
+  },
+  {
+    slug: "livingston",
+    name: "Livingston",
+    council: "West Lothian",
+    districts: ["EH53", "EH54"],
+    nearby: ["Bathgate", "Broxburn", "Uphall", "Whitburn", "West Calder", "Armadale"],
+    intro:
+      "We visit homes across Livingston, including Almondvale, Dedridge, Craigshill, Deans, Knightsridge, Ladywell, Murieston, Howden and Kirkton, and in Bathgate, Broxburn and Whitburn.",
+    localNote:
+      "Livingston is a new town, with homes spread across estates rather than around one centre. If getting out to an appointment is the hard part, a home visit means we assess you on your own stairs and paths and plan your exercises around them.",
+    hospital: {
+      name: "St John's Hospital",
+      board: "NHS Lothian",
+      note: "St John's Hospital is at Howden in Livingston. If you've come home from St John's after a fall, a stroke or an operation, we can carry on your rehab at home once your hospital team says you're ready.",
+    },
+    faqs: [
+      {
+        question: "Do you visit Bathgate, Broxburn and Whitburn?",
+        answer:
+          "Yes. Bathgate and Armadale (EH48), Broxburn and Uphall (EH52), Whitburn (EH47) and West Calder (EH55) are all inside our home-visit area.",
+      },
+    ],
+  },
 ];
 
 export function getHomeVisitTown(slug: string): HomeVisitTown | undefined {
@@ -464,6 +539,9 @@ export const TOWN_IMAGE_ALT: Record<string, string> = {
   cumbernauld: "Illustration of flat-roofed Cumbernauld blocks and a walkway below the Campsie hills",
   "west-end-glasgow": "Illustration of the University of Glasgow tower on its hill above West End tenements",
   "southside-glasgow": "Illustration of Southside tenement flats beside the trees of Queen's Park",
+  renfrew: "Illustration of Renfrew Town Hall with its clock tower and spire, beside the River Clyde",
+  dunfermline: "Illustration of Dunfermline Abbey, a long stone church with a square tower, among trees",
+  livingston: "Illustration of houses among trees beside a river path and a footbridge, like the River Almond at Livingston",
 };
 
 /** The towns the home page links to: eight of the 17, spread across the area

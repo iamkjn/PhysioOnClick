@@ -104,12 +104,26 @@ def sc_southside():  # Southside: tenement terraces + Queen's Park trees
 def sc_park():  # East Kilbride: new-town houses beside a wooded park and burn
     return "".join(tree(40 + i * 56, GROUND - 4, 1.3 + (i % 3) * .2) for i in range(6)) + water_band(GROUND - 10, 12) + house(430, 50, 36) + house(500, 54, 38, "#e8d3b0") + house(578, 50, 36) + house(650, 56, 40, "#e8d3b0") + tree(740, GROUND - 4, 1.2)
 
+def sc_townhall():  # Renfrew: Town Hall clock tower and spire beside the Clyde
+    return (water_band(GROUND - 20, 22) + r(270, GROUND - 110, 260, 110, STONE) + "".join(arch_win(292 + i * 48, GROUND - 86, 22, 52) for i in range(5)) +
+            r(372, GROUND - 250, 56, 140, STONE) + c(400, GROUND - 214, 17, "#fffdf8") + r(399, GROUND - 226, 2, 13, WIN) + r(400, GROUND - 214, 9, 2, WIN) +
+            poly([(366, GROUND - 250), (400, GROUND - 330), (434, GROUND - 250)], "#6f9c86") + tenement(110, 100, 86, 3) + tree(600, GROUND - 4, 1.3) + tree(670, GROUND - 4, 1.1))
+def sc_dunfermline():  # Dunfermline Abbey: long nave with round-arched windows, square west tower
+    return (r(180, GROUND - 84, 380, 84, STONE) + poly([(180, GROUND - 84), (370, GROUND - 124), (560, GROUND - 84)], "#8a6a4e") +
+            "".join(arch_win(204 + i * 46, GROUND - 66, 20, 46) for i in range(8)) +
+            r(560, GROUND - 190, 90, 190, STONE) + battlements(560, GROUND - 190, 90, STONE, 8) + arch_win(590, GROUND - 150, 30, 60) + r(556, GROUND - 16, 98, 16, "#8a6a4e") +
+            tree(110, GROUND - 4, 1.3) + tree(700, GROUND - 4, 1.2) + tree(150, GROUND - 4, 1.0))
+def sc_riverpath():  # Livingston: houses among trees beside a river path and footbridge
+    bridge = r(330, GROUND - 40, 150, 8, "#8a6a4e") + r(340, GROUND - 32, 4, 32, "#8a6a4e") + r(466, GROUND - 32, 4, 32, "#8a6a4e") + r(330, GROUND - 60, 150, 3, "#8a6a4e") + r(330, GROUND - 60, 3, 20, "#8a6a4e") + r(477, GROUND - 60, 3, 20, "#8a6a4e")
+    return (water_band(GROUND - 16, 18) + bridge + house(60, 52, 40) + house(130, 46, 34, "#e8d3b0") + house(580, 52, 40) + house(650, 46, 34, "#e8d3b0") + tree(260, GROUND - 4, 1.5) + tree(520, GROUND - 4, 1.5) + tree(30, GROUND - 4, 1.1))
+
 SCENES = {
     "paisley": ("#bfdcea", sc_abbey), "hamilton": ("#bfdcea", sc_mausoleum), "clydebank": ("#c9e1ec", sc_crane), "rutherglen-cambuslang": ("#bfdcea", sc_clocktower),
     "kilmarnock": ("#bfdcea", sc_deancastle), "motherwell-wishaw": ("#c9e1ec", sc_towerhouse), "stirling": ("#c9e1ec", sc_stirling), "falkirk-grangemouth": ("#cfe3ec", sc_kelpies),
     "ayr": ("#bfdcea", sc_bridge), "coatbridge-airdrie": ("#c9e1ec", sc_canal), "greenock-gourock": ("#bfdcea", sc_hillside), "bearsden-milngavie": ("#bfdcea", sc_woodland),
     "newton-mearns-giffnock": ("#bfdcea", sc_glen), "cumbernauld": ("#c9e1ec", sc_newtown), "west-end-glasgow": ("#bfdcea", sc_university), "southside-glasgow": ("#bfdcea", sc_southside),
     "east-kilbride": ("#bfdcea", sc_park),
+    "renfrew": ("#bfdcea", sc_townhall), "dunfermline": ("#c9e1ec", sc_dunfermline), "livingston": ("#bfdcea", sc_riverpath),
 }
 
 def build(slug, sky, fn):
