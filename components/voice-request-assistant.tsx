@@ -28,6 +28,7 @@ import {
   type VoiceStep,
 } from "@/lib/voice-request";
 import { optionLabel, URGENCY_OPTIONS, VISIT_CONCERNS } from "@/lib/visit-request";
+import { containsPersonal, splitSentences } from "@/lib/voice-tts";
 
 /* Minimal typings: the Web Speech API is not in TypeScript's DOM lib. */
 type RecognitionResult = { 0: { transcript: string }; isFinal: boolean; length: number };
@@ -85,6 +86,12 @@ const STEP_LABEL: Record<string, string> = {
 
 const GREETING =
   "Hi, I'm the PhysioOnClick assistant, and we're here to help you. I'll ask a few quick questions to request your home visit, and you just answer out loud. If you can't hear me well, please turn your device volume up.";
+
+/** 0.1s of silence: played on the opening tap so Safari lets later clips play without another tap. */
+const SILENT_WAV = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";
+
+/** Set to 1 only once the Gemini account is on a paid plan: then lines with the patient's details use it too. */
+const GEMINI_FOR_PERSONAL = process.env.NEXT_PUBLIC_VOICE_GEMINI_ALL === "1";
 
 type Phase = "idle" | "running" | "sending" | "sent" | "stopped";
 type Orb = "speaking" | "listening" | "thinking" | "idle";
@@ -147,6 +154,9 @@ export function VoiceRequestAssistant() {
     gen: 0,
   });
   const recognition = useRef<Recognition | null>(null);
+  const audio = useRef<HTMLAudioElement | null>(null);
+  const clips = useRef(new Map<string, Promise<string | null>>());
+  const geminiDownUntil = useRef(0);
   const closeButton = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -165,6 +175,7 @@ export function VoiceRequestAssistant() {
     recognition.current = null;
     setListening(false);
     setHeard("");
+    audio.current?.pause();
     if (typeof window !== "undefined" && "speechSynthesis" in window) window.speechSynthesis.cancel();
     setSpeaking(false);
   }, []);
@@ -187,38 +198,109 @@ export function VoiceRequestAssistant() {
     };
   }, [open]);
 
-  /** Shows the line as a big caption and reads it aloud, a sentence at a time. */
+  /** One sentence as Gemini audio (an object URL), or null if Gemini is unavailable right now. Cached per sentence. */
+  const fetchClip = useCallback((sentence: string): Promise<string | null> => {
+    const cached = clips.current.get(sentence);
+    if (cached) return cached;
+    const job = (async () => {
+      if (Date.now() < geminiDownUntil.current) return null;
+      try {
+        const res = await fetch("/api/voice/speak", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text: sentence }),
+          signal: AbortSignal.timeout(12000),
+        });
+        if (!res.ok) {
+          // Over quota or down: use the device voice for a minute rather than wait on every line.
+          geminiDownUntil.current = Date.now() + 60_000;
+          return null;
+        }
+        return URL.createObjectURL(await res.blob());
+      } catch {
+        geminiDownUntil.current = Date.now() + 30_000;
+        return null;
+      }
+    })();
+    clips.current.set(sentence, job);
+    void job.then((url) => {
+      if (!url) clips.current.delete(sentence);
+    });
+    return job;
+  }, []);
+
+  const playClip = useCallback((url: string) => {
+    const el = audio.current ?? new Audio();
+    audio.current = el;
+    return new Promise<boolean>((resolve) => {
+      const done = (ok: boolean) => {
+        el.removeEventListener("ended", onEnd);
+        el.removeEventListener("pause", onEnd);
+        el.removeEventListener("error", onError);
+        resolve(ok);
+      };
+      const onEnd = () => done(true);
+      const onError = () => done(false);
+      el.addEventListener("ended", onEnd);
+      el.addEventListener("pause", onEnd);
+      el.addEventListener("error", onError);
+      el.src = url;
+      el.volume = 1;
+      el.play().catch(() => done(false));
+    });
+  }, []);
+
+  const browserSpeak = useCallback(async (sentence: string, gen: number) => {
+    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+    const synth = window.speechSynthesis;
+    const voice = await bestVoice();
+    if (flow.current.gen !== gen) return;
+    await new Promise<void>((resolve) => {
+      const u = new SpeechSynthesisUtterance(sentence);
+      u.lang = voice?.lang || "en-GB";
+      u.rate = 0.98;
+      u.pitch = 1;
+      u.volume = 1;
+      if (voice) u.voice = voice;
+      const timer = window.setTimeout(resolve, 14000);
+      const finish = () => {
+        window.clearTimeout(timer);
+        resolve();
+      };
+      u.onend = finish;
+      u.onerror = finish;
+      synth.speak(u);
+    });
+  }, []);
+
+  /**
+   * Shows the line as a big caption and reads it aloud, a sentence at a time: in the
+   * natural Gemini voice for general lines, and in the device's own voice for any line
+   * that repeats what the patient told us (their details are not sent to Gemini just to
+   * be spoken back), or whenever Gemini is unavailable.
+   */
   const say = useCallback(async (text: string) => {
     setCaption(text);
     setTranscript((t) => [...t, { who: "assistant", text }]);
-    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
     const gen = flow.current.gen;
-    const synth = window.speechSynthesis;
-    synth.cancel();
-    const voice = await bestVoice();
-    const sentences = text.match(/[^.!?]+[.!?]*/g)?.map((s) => s.trim()).filter(Boolean) ?? [text];
-    setSpeaking(true);
-    for (const sentence of sentences) {
+    if (typeof window !== "undefined" && "speechSynthesis" in window) window.speechSynthesis.cancel();
+    const sentences = splitSentences(text);
+    const a = flow.current.answers;
+    const pending = flow.current.pending ?? {};
+    const personal = [a.name, firstName(a.name), a.phone, phoneForSpeech(a.phone), a.postcode, postcodeForSpeech(a.postcode), pending.name ?? "", firstName(pending.name ?? ""), pending.phone ?? "", phoneForSpeech(pending.phone ?? ""), pending.postcode ?? "", postcodeForSpeech(pending.postcode ?? "")];
+    const useGemini = (GEMINI_FOR_PERSONAL || !containsPersonal(text, personal)) && Date.now() >= geminiDownUntil.current;
+    // Start making every sentence at once, so the first can play while the rest are still being made.
+    const pieces = useGemini ? sentences.map((s) => fetchClip(s)) : [];
+    for (let i = 0; i < sentences.length; i++) {
       if (!flow.current.alive || flow.current.gen !== gen) break;
-      await new Promise<void>((resolve) => {
-        const u = new SpeechSynthesisUtterance(sentence);
-        u.lang = voice?.lang || "en-GB";
-        u.rate = 0.98;
-        u.pitch = 1;
-        u.volume = 1;
-        if (voice) u.voice = voice;
-        const timer = window.setTimeout(resolve, 14000);
-        const finish = () => {
-          window.clearTimeout(timer);
-          resolve();
-        };
-        u.onend = finish;
-        u.onerror = finish;
-        synth.speak(u);
-      });
+      const url = useGemini ? await pieces[i] : null;
+      if (!flow.current.alive || flow.current.gen !== gen) break;
+      setSpeaking(true);
+      const played = url ? await playClip(url) : false;
+      if (!played && flow.current.gen === gen && flow.current.alive) await browserSpeak(sentences[i], gen);
     }
     if (flow.current.gen === gen) setSpeaking(false);
-  }, []);
+  }, [browserSpeak, fetchClip, playClip]);
 
   const handleAnswerRef = useRef<(text: string) => void>(() => {});
   const repromptRef = useRef<() => void>(() => {});
@@ -543,12 +625,17 @@ export function VoiceRequestAssistant() {
     setVolumeHelp(false);
     setError("");
     setPhase("running");
-    // Opened by a tap, so the browser lets it speak straight away.
+    // Opened by a tap: unlock audio playback now (Safari), and start making the first lines.
+    audio.current ??= new Audio();
+    audio.current.src = SILENT_WAV;
+    void audio.current.play().catch(() => {});
+    void fetchClip("Lovely.");
+    void fetchClip("First, what is your full name?");
     f.step = "hello";
     f.mode = "ask";
     setStep("hello");
     await sayThenListen(`${GREETING} ${promptFor("hello", EMPTY_VOICE_ANSWERS)}`);
-  }, [sayThenListen]);
+  }, [fetchClip, sayThenListen]);
 
   const close = useCallback(() => {
     flow.current.alive = false;
