@@ -89,3 +89,22 @@ describe("voice-tts helpers", () => {
     expect(words.map((w) => wordState(w, 15))).toEqual(["done", "done", "done"]);
   });
 });
+
+describe("weightedChars", () => {
+  it("starts at 0, ends at the end, and never goes backwards", async () => {
+    const { weightedChars } = await import("@/lib/voice-tts");
+    const s = "Hello there, how are you today?";
+    expect(weightedChars(s, 0)).toBe(0);
+    expect(weightedChars(s, 1)).toBeGreaterThanOrEqual(s.length - 1);
+    let last = -1;
+    for (let f = 0; f <= 1; f += 0.05) {
+      const c = weightedChars(s, f);
+      expect(c).toBeGreaterThanOrEqual(last);
+      last = c;
+    }
+  });
+  it("lingers at a comma: the word before it is still current a little longer", async () => {
+    const { weightedChars } = await import("@/lib/voice-tts");
+    expect(weightedChars("Hello there, how are you", 0.3)).toBeLessThanOrEqual("Hello there,".length);
+  });
+});

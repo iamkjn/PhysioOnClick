@@ -31,7 +31,8 @@ import {
 } from "@/lib/voice-request";
 import { optionLabel, URGENCY_OPTIONS, VISIT_CONCERNS } from "@/lib/visit-request";
 import manifest from "@/lib/voice-manifest.json";
-import { captionWords, sentenceOffsets, splitSentences, wordState } from "@/lib/voice-tts";
+import { PAUSE, readBackSequence } from "@/lib/voice-spell";
+import { captionWords, sentenceOffsets, splitSentences, weightedChars, wordState } from "@/lib/voice-tts";
 
 /** Playback speed of the voice (the recordings are a little slow for a phone call). */
 const SPEECH_SPEED = 1.3;
@@ -222,6 +223,8 @@ export function VoiceRequestAssistant() {
   const clips = useRef(new Map<string, Promise<string | null>>());
   const liveDownUntil = useRef(0);
   const deviceVoiceSilent = useRef(false);
+  /** Ends the clip that is playing right now (resolves its promise). Set by playClip. */
+  const clipStop = useRef<(() => void) | null>(null);
   const captionWordsRef = useRef<ReturnType<typeof captionWords>>([]);
   const lastWord = useRef(-1);
   const closeButton = useRef<HTMLButtonElement>(null);
@@ -243,6 +246,7 @@ export function VoiceRequestAssistant() {
     setListening(false);
     setHeard("");
     audio.current?.pause();
+    clipStop.current?.();
     if (typeof window !== "undefined" && "speechSynthesis" in window) window.speechSynthesis.cancel();
     setSpeaking(false);
   }, []);
@@ -326,14 +330,15 @@ export function VoiceRequestAssistant() {
       const done = (ok: boolean) => {
         cancelAnimationFrame(raf);
         el.removeEventListener("ended", onEnd);
-        el.removeEventListener("pause", onEnd);
         el.removeEventListener("error", onError);
+        if (clipStop.current === stop) clipStop.current = null;
         resolve(ok);
       };
+      const stop = () => done(true);
+      clipStop.current = stop;
       const onEnd = () => done(true);
       const onError = () => done(false);
       el.addEventListener("ended", onEnd);
-      el.addEventListener("pause", onEnd);
       el.addEventListener("error", onError);
       el.src = url;
       el.playbackRate = SPEECH_SPEED;
@@ -343,6 +348,25 @@ export function VoiceRequestAssistant() {
       }).catch(() => done(false));
     });
   }, []);
+
+  /** "I heard" + each digit or letter from its recorded clip, with a short pause between the halves. */
+  const playSequence = useCallback(
+    async (seq: string[], alive: () => boolean, onProgress: (fraction: number) => void) => {
+      const wait = (ms: number) => new Promise<void>((r) => window.setTimeout(r, ms));
+      for (let k = 0; k < seq.length; k++) {
+        if (!alive()) return true;
+        if (seq[k] === PAUSE) {
+          await wait(170);
+          continue;
+        }
+        const ok = await playClip(RECORDED[seq[k]], () => {});
+        if (!ok) return k > 0;
+        onProgress((k + 1) / seq.length);
+      }
+      return true;
+    },
+    [playClip],
+  );
 
   const browserSpeak = useCallback(async (sentence: string, gen: number, onProgress: (fraction: number) => void) => {
     if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
@@ -402,7 +426,7 @@ export function VoiceRequestAssistant() {
    * lines); the live Cloudflare voice (lines with the patient's own details); the device's
    * own voice if neither is available.
    */
-  const say = useCallback(async (text: string, shown?: string) => {
+  const say = useCallback(async (text: string, shown?: string, seq?: string[] | null) => {
     // `shown` is what is written on screen when it should differ from what is spoken (a phone number is
     // spoken in pauses but written plainly). Word highlighting only applies when both split the same way.
     const sameShape = !shown || splitSentences(shown).length === splitSentences(text).length;
@@ -418,16 +442,19 @@ export function VoiceRequestAssistant() {
     lastWord.current = -1;
     setUpTo(0);
     // Start making every live sentence at once, so the first can play while the rest are still being made.
-    const live = sentences.map((s) => (RECORDED[s] || Date.now() < liveDownUntil.current ? null : fetchLive(s)));
+    // A phone number or postcode is read from recorded digit/letter clips when every one of them exists.
+    const spelled = !!seq && seq.every((k) => k === PAUSE || !!RECORDED[k]);
+    const live = sentences.map((s, idx) => (RECORDED[s] || (idx === 0 && spelled) || Date.now() < liveDownUntil.current ? null : fetchLive(s)));
     const current = () => flow.current.alive && flow.current.gen === gen;
     for (let i = 0; i < sentences.length; i++) {
       if (!current()) break;
       const sentence = sentences[i];
-      const url = RECORDED[sentence] ?? (await live[i]);
+      const spellThis = i === 0 && spelled;
+      const url = spellThis ? null : (RECORDED[sentence] ?? (await live[i]));
       if (!current()) break;
       setSpeaking(true);
-      const onProgress = (f: number) => mark(offsets[i] + f * shownSentences[i].length);
-      const played = url ? await playClip(url, onProgress) : false;
+      const onProgress = (f: number) => mark(offsets[i] + weightedChars(shownSentences[i], f));
+      const played = spellThis ? await playSequence(seq!, current, onProgress) : url ? await playClip(url, onProgress) : false;
       if (!played && current()) await browserSpeak(sentence, gen, onProgress);
       if (current()) mark(offsets[i] + shownSentences[i].length);
     }
@@ -435,7 +462,7 @@ export function VoiceRequestAssistant() {
       setSpeaking(false);
       setUpTo(null);
     }
-  }, [browserSpeak, fetchLive, mark, playClip]);
+  }, [browserSpeak, fetchLive, mark, playClip, playSequence]);
 
   const handleAnswerRef = useRef<(text: string) => void>(() => {});
   const repromptRef = useRef<() => void>(() => {});
@@ -540,9 +567,9 @@ export function VoiceRequestAssistant() {
   }, [listen]);
 
   const sayThenListen = useCallback(
-    async (text: string, shown?: string) => {
+    async (text: string, shown?: string, seq?: string[] | null) => {
       const epoch = flow.current.epoch;
-      await say(text, shown);
+      await say(text, shown, seq);
       // A newer answer may have interrupted this line: then it is no longer ours to continue.
       if (flow.current.alive && flow.current.epoch === epoch) listen();
     },
@@ -753,10 +780,10 @@ export function VoiceRequestAssistant() {
           if (f.fails >= 2) setShowTyping(true);
           await sayThenListen(message);
         };
-        const confirm = async (pending: Partial<VoiceAnswers>, readBack: string, shownBack = readBack) => {
+        const confirm = async (pending: Partial<VoiceAnswers>, readBack: string, shownBack = readBack, seq?: string[] | null) => {
           f.mode = "confirm";
           f.pending = pending;
-          await sayThenListen(`${readBack} Is that right?`, `${shownBack} Is that right?`);
+          await sayThenListen(`${readBack} Is that right?`, `${shownBack} Is that right?`, seq);
         };
 
         switch (f.step) {
@@ -768,12 +795,12 @@ export function VoiceRequestAssistant() {
           case "phone": {
             const phone = parseSpokenPhone(text);
             if (!phone) return await fail("Sorry, I need a full UK phone number. Please say it digit by digit.");
-            return await confirm({ phone }, `I heard ${phoneForSpeech(phone)}.`, `I heard ${phone}.`);
+            return await confirm({ phone }, `I heard ${phoneForSpeech(phone)}.`, `I heard ${phone}.`, readBackSequence(phone));
           }
           case "postcode": {
             const postcode = parseSpokenPostcode(text);
             if (!postcode) return await fail("Sorry, I need your full postcode. For example, G 7 2, 8 F E.");
-            return await confirm({ postcode }, `I heard ${postcodeForSpeech(postcode)}.`, `I heard ${postcode}.`);
+            return await confirm({ postcode }, `I heard ${postcodeForSpeech(postcode)}.`, `I heard ${postcode}.`, readBackSequence(postcode));
           }
           case "concern": {
             const concern = matchConcern(text);
@@ -848,7 +875,12 @@ export function VoiceRequestAssistant() {
 
   const tapMic = () => {
     if (listening) {
-      stopAudio();
+      // "Listening" doubles as "I'm done": use what was heard so far (or ask again if nothing).
+      try {
+        recognition.current?.stop();
+      } catch {
+        // Already stopped.
+      }
       return;
     }
     flow.current.silence = 0;
@@ -861,6 +893,7 @@ export function VoiceRequestAssistant() {
   const skip = () => {
     flow.current.gen += 1;
     audio.current?.pause();
+    clipStop.current?.();
     if (typeof window !== "undefined" && "speechSynthesis" in window) window.speechSynthesis.cancel();
     setSpeaking(false);
     setUpTo(null);
@@ -879,6 +912,14 @@ export function VoiceRequestAssistant() {
     f.editing = true;
     void goStep(target, "Okay.");
   };
+
+  // Safety net: if nothing is speaking or listening for a few seconds, never leave them waiting: show the mic button.
+  const quiet = phase === "running" && !speaking && !listening && !needsTap && !showTyping;
+  useEffect(() => {
+    if (!quiet) return;
+    const t = window.setTimeout(() => setNeedsTap(true), 3500);
+    return () => window.clearTimeout(t);
+  }, [quiet]);
 
   if (phase === "idle") {
     return (
@@ -913,6 +954,7 @@ export function VoiceRequestAssistant() {
               ? "Tap the microphone when you're ready"
               : "One moment…";
   const currentIdx = VOICE_STEPS.indexOf(step);
+
 
   return (
     <div className="voice-overlay" role="presentation">

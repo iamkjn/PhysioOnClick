@@ -55,3 +55,23 @@ export function wordState(word: { start: number; end: number }, upTo: number): W
   if (word.start <= upTo) return "now";
   return "next";
 }
+
+/**
+ * How far into a sentence the voice is, as a character position, when it is `fraction` of the way through
+ * its audio. Speech is not even: it lingers on long words and pauses at commas, so each word is weighted
+ * by its length plus a pause after a comma, which keeps the highlighted word with the voice.
+ */
+export function weightedChars(sentence: string, fraction: number): number {
+  const f = Math.min(Math.max(fraction, 0), 1);
+  const words = captionWords(sentence);
+  if (words.length === 0) return 0;
+  const weight = (w: { word: string }) => w.word.replace(/[^\p{L}\p{N}']/gu, "").length + 1 + (/[,;:]$/.test(w.word) ? 4 : 0);
+  const total = words.reduce((sum, w) => sum + weight(w), 0);
+  let target = f * total;
+  for (const w of words) {
+    const wt = weight(w);
+    if (target <= wt) return Math.round(w.start + (target / wt) * (w.end - w.start));
+    target -= wt;
+  }
+  return sentence.length;
+}
