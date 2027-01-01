@@ -5,11 +5,13 @@ import { NoSnippet } from "@/components/no-snippet";
 import { QuickQueryForm } from "@/components/quick-query-form";
 import { RequestCollapse } from "@/components/request-collapse";
 import { VisitRequestForm } from "@/components/visit-request-form";
+import { VoiceRequestAssistant } from "@/components/voice-request-assistant";
 import { APPOINTMENT_HOURS } from "@/lib/appointment-hours";
 import { FREE_CHAT_SHORT, LANGUAGES_LINE } from "@/lib/free-chat";
 import { HOME_VISIT_PRICE_NOTE, homeVisitPrices, PAYMENT_CHOICE_EYEBROW } from "@/lib/home-visit-pricing";
 import { PRACTICE_PHONE, PRACTICE_PHONE_HREF } from "@/lib/practice-contact";
 import { founder } from "@/lib/site-data";
+import { VOICE_ASSISTANT_ENABLED } from "@/lib/voice-request";
 
 /**
  * The request page body. Shown at /request-visit and at /book so there is one
@@ -56,6 +58,7 @@ export function RequestPage({
         <div className="request-contact">
           <ContactOptions topic="home-visit" source={contactSource} />
         </div>
+        {VOICE_ASSISTANT_ENABLED ? <VoiceRequestAssistant /> : null}
         <div className="request-layout request-layout--callback-first">
           <div className="request-col">
             <h2>Ask us to call you</h2>

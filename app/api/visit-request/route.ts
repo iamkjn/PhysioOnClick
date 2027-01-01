@@ -33,7 +33,12 @@ function telHref(phone: string) {
   return digits.startsWith("0") ? `+44${digits.slice(1)}` : digits;
 }
 
-async function sendRequestEmail(request: VisitRequest, channel: string, suspect: boolean) {
+async function sendRequestEmail(request: VisitRequest, channel: string, suspect: boolean, byVoice = false) {
+  // The DEV site (built against the dev Firebase project) is for testing: it saves the request but never emails the practice.
+  if (process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID === "physioonclick-dev") {
+    console.info("[visit-request] dev site: request saved, alert email skipped");
+    return { sent: false, reason: "dev-site" };
+  }
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) {
     console.info("[visit-request] RESEND_API_KEY not set; request saved but not emailed", request.postcode);
@@ -47,6 +52,9 @@ async function sendRequestEmail(request: VisitRequest, channel: string, suspect:
     .filter(Boolean)
     .join(" ");
   const kind = request.quick ? "Quick query" : video ? "Video request" : "Home visit request";
+  const viaLine = byVoice
+    ? `<p style="margin: 0 0 12px; color: #0a77a8;"><strong>Made with the voice assistant.</strong> The patient spoke their answers, heard each one read back, and agreed aloud. Check the spelling of the name when you call.</p>`
+    : "";
   const rows: Array<[string, string]> = request.quick
     ? [["Email", request.email]]
     : [
@@ -80,6 +88,7 @@ async function sendRequestEmail(request: VisitRequest, channel: string, suspect:
           <h2 style="margin: 0 0 12px;">Please call back: ${kind.toLowerCase()}</h2>
           <p style="font-size: 18px; margin: 0 0 12px;"><strong>${escapeHtml(request.name)}</strong> ·
             <a href="tel:${escapeHtml(telHref(request.phone))}">${escapeHtml(request.phone)}</a></p>
+          ${viaLine}
           ${rows
             .filter(([, value]) => value)
             .map(([label, value]) => `<p style="margin: 4px 0;"><strong>${label}:</strong> ${escapeHtml(value)}</p>`)
@@ -117,6 +126,7 @@ export async function POST(request: Request) {
   if ("error" in parsed) return NextResponse.json({ error: parsed.error }, { status: 400 });
   const visit = parsed.value;
   const channel = cleanChannel(body.channel) || "direct";
+  const byVoice = body.via === "voice";
 
   const db = getAdminDb();
 
@@ -135,7 +145,8 @@ export async function POST(request: Request) {
     service: quick ? "Quick query" : `${visit.visitType === "video" ? "Video" : "Home visit"}: booking request`,
     message: note,
     kind: "visit-request",
-    source: "visit-request-form",
+    source: byVoice ? "voice-assistant" : "visit-request-form",
+    ...(byVoice ? { viaVoice: true } : {}),
     channel,
     createdAt: FieldValue.serverTimestamp(),
   };
@@ -193,7 +204,7 @@ export async function POST(request: Request) {
     emailSent = true;
   } else {
     try {
-      emailSent = (await sendRequestEmail(visit, channel, suspect)).sent;
+      emailSent = (await sendRequestEmail(visit, channel, suspect, byVoice)).sent;
     } catch (error) {
       console.error("[visit-request] email failed", error);
     }
