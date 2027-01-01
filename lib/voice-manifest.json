@@ -68,5 +68,12 @@
  "I've noted sports injury.": "/voice/67-i-ve-noted-sports-injury.mp3",
  "I've noted joint or arthritis pain.": "/voice/68-i-ve-noted-joint-or-arthritis-pain.mp3",
  "I've noted elderly care.": "/voice/69-i-ve-noted-elderly-care.mp3",
- "I've noted other.": "/voice/70-i-ve-noted-other.mp3"
+ "I've noted other.": "/voice/70-i-ve-noted-other.mp3",
+ "That postcode is outside our home visit area, but we can do an online video assessment instead.": "/voice/71-that-postcode-is-outside-our-home-visit-.mp3",
+ "Would you like that?": "/voice/72-would-you-like-that.mp3",
+ "Say yes, or no.": "/voice/73-say-yes-or-no.mp3",
+ "Would you like an online video assessment instead?": "/voice/74-would-you-like-an-online-video-assessmen.mp3",
+ "Lovely, we'll arrange a video assessment.": "/voice/75-lovely-we-ll-arrange-a-video-assessment.mp3",
+ "No problem, we'll call you to talk it through.": "/voice/76-no-problem-we-ll-call-you-to-talk-it-thr.mp3",
+ "We'll arrange an online video assessment.": "/voice/77-we-ll-arrange-an-online-video-assessment.mp3"
 }

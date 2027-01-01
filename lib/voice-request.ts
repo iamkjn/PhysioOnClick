@@ -33,6 +33,8 @@ export type VoiceAnswers = {
   urgency: string;
   /** Everything the patient said about what is wrong, in their own words. */
   note: string;
+  /** "video" when the postcode is outside the home-visit area and they chose an online video assessment instead. */
+  visit?: "" | "home" | "video";
 };
 
 export const EMPTY_VOICE_ANSWERS: VoiceAnswers = { name: "", phone: "", postcode: "", concern: "", urgency: "", note: "" };
@@ -269,10 +271,11 @@ export function postcodeCovered(postcode: string): boolean {
 
 /** The body sent to /api/visit-request. Mirrors what the full form sends. */
 export function buildVoiceRequestBody(answers: VoiceAnswers, extra: { channel: string; partialId?: string }) {
+  const video = answers.visit === "video";
   const note = answers.note.trim().slice(0, 500);
   return {
     quick: false,
-    visitType: "home" as const,
+    visitType: video ? ("video" as const) : ("home" as const),
     name: answers.name,
     phone: answers.phone,
     email: "",
@@ -287,7 +290,7 @@ export function buildVoiceRequestBody(answers: VoiceAnswers, extra: { channel: s
     emergencyName: "",
     emergencyPhone: "",
     times: [] as string[],
-    note: note ? `Said by voice: ${note}`.slice(0, 500) : "Request made with the voice assistant.",
+    note: `${video ? "Outside the home-visit area: asked for an online video assessment. " : ""}${note ? `Said by voice: ${note}` : "Request made with the voice assistant."}`.slice(0, 500),
     consent: true,
     via: VOICE_CHANNEL_VIA,
     channel: extra.channel,

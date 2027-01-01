@@ -200,7 +200,7 @@ export function VoiceRequestAssistant() {
   // The conversation's working state lives in a ref so speech callbacks never see stale values.
   const flow = useRef({
     step: "hello" as VoiceStep,
-    mode: "ask" as "ask" | "confirm",
+    mode: "ask" as "ask" | "confirm" | "offer",
     pending: null as Partial<VoiceAnswers> | null,
     answers: EMPTY_VOICE_ANSWERS,
     editing: false,
@@ -530,6 +530,8 @@ export function VoiceRequestAssistant() {
         void sayThenListen("I can't hear you yet. If you can hear me, say yes. If not, please turn your volume up.");
       } else if (f.step === "consent") {
         void sayThenListen("Sorry, I didn't hear you. Do you agree? Say I agree, or no.");
+      } else if (f.mode === "offer") {
+        void sayThenListen("Sorry, I didn't hear you. Would you like an online video assessment instead? Say yes, or no.");
       } else if (f.mode === "confirm") {
         void sayThenListen("Sorry, I didn't hear you. Is that right? Please say yes or no.");
       } else {
@@ -550,8 +552,10 @@ export function VoiceRequestAssistant() {
       setNeedsTap(false);
       setStep(next);
       if (next === "consent") {
-        const covered = postcodeCovered(f.answers.postcode);
-        await say(`${lead} Your details are on the screen, so I won't read them out again. Please have a quick look.${covered ? "" : " Your postcode is outside our usual area, but we can still call you."}`.trim());
+        const a = f.answers;
+        const outside = !postcodeCovered(a.postcode);
+        const extra = !outside ? "" : a.visit === "video" ? " We'll arrange an online video assessment." : " Your postcode is outside our usual area, but we can still call you.";
+        await say(`${lead} Your details are on the screen, so I won't read them out again. Please have a quick look.${extra}`.trim());
         if (f.epoch !== epoch) return;
         if (f.alive && f.epoch === epoch)
           await sayThenListen("Saying I agree means you accept our terms and cancellation policy, and our privacy policy, and ask for a visit within 14 days, which you can't cancel once it has taken place. Do you agree?");
@@ -642,7 +646,8 @@ export function VoiceRequestAssistant() {
           return;
         }
         if (command === "repeat") {
-          if (f.mode === "confirm" && f.pending) await sayThenListen("Let me ask again. Is that right? Please say yes or no.");
+          if (f.mode === "offer") await sayThenListen("Would you like an online video assessment instead? Say yes, or no.");
+          else if (f.mode === "confirm" && f.pending) await sayThenListen("Let me ask again. Is that right? Please say yes or no.");
           else await goStep(f.step);
           return;
         }
@@ -668,22 +673,39 @@ export function VoiceRequestAssistant() {
           return;
         }
 
+        if (f.mode === "offer") {
+          const yn = parseYesNo(text);
+          if (yn === null) {
+            await sayThenListen("Would you like an online video assessment instead? Say yes, or no.");
+            return;
+          }
+          const next = { ...f.answers, visit: yn ? ("video" as const) : ("home" as const) };
+          f.answers = next;
+          setAnswers(next);
+          await advance(yn ? "Lovely, we'll arrange a video assessment." : "No problem, we'll call you to talk it through.");
+          return;
+        }
+
         if (f.mode === "confirm" && f.pending) {
           const yn = parseYesNo(text);
           if (yn === true) {
-            const next = { ...f.answers, ...f.pending };
+            const next = { ...f.answers, ...f.pending, ...(f.step === "postcode" ? { visit: "" as const } : {}) };
             f.answers = next;
             setAnswers(next);
             const pendingStep = f.step;
             f.pending = null;
+            if (pendingStep === "postcode" && !postcodeCovered(next.postcode)) {
+              // Outside the home-visit area: offer an online video assessment instead of a dead end.
+              f.mode = "offer";
+              await sayThenListen("That postcode is outside our home visit area, but we can do an online video assessment instead. Would you like that? Say yes, or no.");
+              return;
+            }
             const who = firstName(next.name);
             const lead =
               pendingStep === "name"
                 ? `Nice to meet you${who ? `, ${who}` : ""}.`
                 : pendingStep === "postcode"
-                  ? postcodeCovered(next.postcode)
-                    ? "Good, that's inside our home visit area."
-                    : "That looks outside our usual area, but we can still call you to talk it through."
+                  ? "Good, that's inside our home visit area."
                   : pendingStep === "concern"
                     ? "Thank you. I'm sorry you're dealing with that."
                     : "Got it.";
@@ -906,6 +928,11 @@ export function VoiceRequestAssistant() {
 
         {(answers.name || answers.phone || answers.postcode || answers.concern || answers.urgency) && !done && !stopped ? (
           <ul className="voice-chips" aria-label="What you've told us">
+            {answers.visit === "video" ? (
+              <li>
+                <span>Visit</span> <strong>Online video</strong>
+              </li>
+            ) : null}
             {(["name", "phone", "postcode", "concern", "urgency"] as const).map((k) => {
               const value =
                 k === "concern" ? optionLabel(VISIT_CONCERNS, answers.concern) : k === "urgency" ? optionLabel(URGENCY_OPTIONS, answers.urgency) : answers[k];

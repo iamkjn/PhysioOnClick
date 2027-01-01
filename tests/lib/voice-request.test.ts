@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   buildVoiceRequestBody,
+  postcodeCovered,
   EMPTY_VOICE_ANSWERS,
   matchConcern,
   matchUrgency,
@@ -260,5 +261,30 @@ describe("smart answer cleaning", () => {
   it("reads a postcode or phone said twice", () => {
     expect(parseSpokenPostcode("G72 8FE G72 8FE")).toBe("G72 8FE");
     expect(parseSpokenPhone("07700900123 07700900123")).toBe("07700 900123");
+  });
+});
+
+describe("outside the home-visit area", () => {
+  const base = { name: "Jane Smith", phone: "07700 900123", postcode: "AB10 1AA", concern: "back-neck", urgency: "asap", note: "bad back" };
+  it("sends a home visit by default", () => {
+    const body = buildVoiceRequestBody(base, { channel: "direct" });
+    expect(body.visitType).toBe("home");
+    expect(body.note).toBe("Said by voice: bad back");
+  });
+  it("treats Aberdeen as outside and Glasgow as inside", () => {
+    expect(postcodeCovered("AB10 1AA")).toBe(false);
+    expect(postcodeCovered("G72 8FE")).toBe(true);
+  });
+  it("passes the server's own checks as a video request", () => {
+    const parsed = parseVisitRequest(buildVoiceRequestBody({ ...base, visit: "video" }, { channel: "direct" }));
+    expect("value" in parsed).toBe(true);
+    if ("value" in parsed) expect(parsed.value.visitType).toBe("video");
+  });
+  it("sends an online video assessment when they chose it, and says so in the note", () => {
+    const body = buildVoiceRequestBody({ ...base, visit: "video" }, { channel: "direct" });
+    expect(body.visitType).toBe("video");
+    expect(body.note).toContain("asked for an online video assessment");
+    expect(body.note).toContain("Said by voice: bad back");
+    expect(body.note.length).toBeLessThanOrEqual(500);
   });
 });
