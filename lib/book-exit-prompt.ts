@@ -20,5 +20,3 @@ export function exitReasonLabel(id: unknown): string {
 
 /** Waits this long on the page before the prompt may appear. */
 export const MIN_TIME_ON_PAGE_MS = 12_000;
-/** Phones have no mouse to leave the window with, so they get it after this long without a touch or key press. */
-export const IDLE_MS = 30_000;

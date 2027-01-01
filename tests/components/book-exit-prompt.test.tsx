@@ -30,6 +30,24 @@ describe("BookExitPrompt", () => {
     expect(screen.queryByRole("dialog")).toBeNull();
   });
 
+  it("never pops up over the form on a phone, however long someone sits idle", () => {
+    const original = window.matchMedia;
+    window.matchMedia = ((query: string) => ({
+      matches: query.includes("hover: none"),
+      media: query,
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+    })) as unknown as typeof window.matchMedia;
+    try {
+      render(<BookExitPrompt />);
+      act(() => void vi.advanceTimersByTime(120_000));
+      expect(screen.queryByRole("dialog")).toBeNull();
+      expect(track).not.toHaveBeenCalledWith("booking_exit_prompt_shown", expect.anything());
+    } finally {
+      window.matchMedia = original;
+    }
+  });
+
   it("asks once on exit intent and records a one-tap answer", () => {
     render(<BookExitPrompt />);
     act(() => void vi.advanceTimersByTime(13_000));

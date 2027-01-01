@@ -6,7 +6,6 @@ import { useEffect, useRef, useState } from "react";
 import {
   EXIT_PROMPT_SHOWN_KEY,
   EXIT_REASONS,
-  IDLE_MS,
   MIN_TIME_ON_PAGE_MS,
   REQUEST_SENT_KEY,
 } from "@/lib/book-exit-prompt";
@@ -24,8 +23,9 @@ function stored(key: string) {
 
 /**
  * A small "What stopped you?" card for people about to leave /book without
- * asking for an appointment. Desktop: the mouse heads for the browser's top
- * edge. Phones: no touch or key press for a while. Shown once per visit, never
+ * asking for an appointment. Desktop only: the mouse heads for the browser's top
+ * edge. Phones never get it: it used to appear after a quiet spell and covered
+ * the call-back form, which is on the page itself. Shown once per visit, never
  * after a request was sent, never to people who rejected analytics. One tap
  * answers it; nothing typed is collected.
  */
@@ -66,21 +66,8 @@ export function BookExitPrompt() {
     };
     document.addEventListener("mouseout", onMouseOut);
 
-    let idle: ReturnType<typeof setTimeout> | undefined;
-    const touch = window.matchMedia?.("(hover: none)").matches ?? false;
-    const resetIdle = () => {
-      if (idle) clearTimeout(idle);
-      idle = setTimeout(show, IDLE_MS);
-    };
-    if (touch) {
-      resetIdle();
-      for (const name of ["touchstart", "keydown", "scroll"]) window.addEventListener(name, resetIdle, { passive: true });
-    }
-
     return () => {
       document.removeEventListener("mouseout", onMouseOut);
-      if (idle) clearTimeout(idle);
-      for (const name of ["touchstart", "keydown", "scroll"]) window.removeEventListener(name, resetIdle);
     };
   }, []);
 
