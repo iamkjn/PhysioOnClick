@@ -621,7 +621,7 @@ export function VoiceRequestAssistant() {
         await say(`${lead} Your details are on the screen, so I won't read them out again. Please have a quick look.${extra}`.trim());
         if (f.epoch !== epoch) return;
         if (f.alive && f.epoch === epoch)
-          await sayThenListen("Saying I agree means you accept our terms and cancellation policy, and our privacy policy, and ask for a visit within 14 days, which you can't cancel once it has taken place. Do you agree?");
+          await sayThenListen(RECORDED["Please read the points on the screen. If you accept them, say I agree."] ? "Please read the points on the screen. If you accept them, say I agree." : "Saying I agree means you accept our terms and cancellation policy, and our privacy policy, and ask for a visit within 14 days, which you can't cancel once it has taken place. Do you agree?");
         return;
       }
       await sayThenListen(`${lead} ${promptFor(next, f.answers)}`.trim());
@@ -660,7 +660,7 @@ export function VoiceRequestAssistant() {
       setPhase("sent");
       f.step = "done";
       setStep("done");
-      await say(`Thank you. Your request has been sent. We usually call within a day to agree a time. Take care, goodbye.`);
+      await say(RECORDED["We'll call you within 24 to 48 hours to agree a time."] ? "Thank you. Your request has been sent. We'll call you within 24 to 48 hours to agree a time. Take care, goodbye." : `Thank you. Your request has been sent. We usually call within a day to agree a time. Take care, goodbye.`);
     } catch (e) {
       const message = e instanceof Error ? e.message : "Sorry, that didn't send.";
       setError(message);
@@ -1060,7 +1060,7 @@ export function VoiceRequestAssistant() {
 
         {done ? (
           <p className="voice-result" role="status">
-            Request sent. We usually call within a day from <a href={PRACTICE_PHONE_HREF}>{PRACTICE_PHONE}</a>.
+            Request sent. We&rsquo;ll call you within 24 to 48 hours from <a href={PRACTICE_PHONE_HREF}>{PRACTICE_PHONE}</a>.
             <button type="button" className="button secondary" onClick={close}>Close</button>
           </p>
         ) : null}
