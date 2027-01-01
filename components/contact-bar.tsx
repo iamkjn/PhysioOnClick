@@ -3,13 +3,13 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
-import { PhoneCall } from "lucide-react";
+import { ChevronUp, MessageCircle, Phone, PhoneCall } from "lucide-react";
 
 import { MailIcon, WhatsAppIcon, recordContactTap } from "@/components/contact-options";
 import { useVisitorRegion } from "@/components/region-switch";
 import { trackGrowthEvent } from "@/lib/growth-tracking";
 import { useExistingPatient } from "@/lib/use-existing-patient";
-import { emailHref, topicForPath, whatsappHref } from "@/lib/practice-contact";
+import { PRACTICE_PHONE, PRACTICE_PHONE_HREF, emailHref, topicForPath, whatsappHref } from "@/lib/practice-contact";
 import { VISIT_REQUEST_PATH } from "@/lib/visit-request";
 
 // Every public tab gets the bar, for every reader wherever they are (overseas
@@ -170,6 +170,18 @@ export function ContactBar() {
   // On the home page, phones hold the bar back until the visitor scrolls, so it
   // doesn't cover the hero's button (the CSS does the hiding).
   const [scrolled, setScrolled] = useState(false);
+  // Phones: WhatsApp, Email and Call live in a small sheet behind one
+  // "Message us" button, so the bar shows one main action plus one choice.
+  const [moreOpen, setMoreOpen] = useState(false);
+  useEffect(() => setMoreOpen(false), [pathname]);
+  useEffect(() => {
+    if (!moreOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMoreOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [moreOpen]);
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 200);
     onScroll();
@@ -184,8 +196,18 @@ export function ContactBar() {
   const topic = topicForPath(pathname);
   const message = contactBarMessage(pathname);
 
+  // The booking page already carries the contact options and the form itself,
+  // so phones get no second bar there (the CSS hides it).
+  const classes = ["contact-bar"];
+  if (pathname === "/" && !scrolled) classes.push("contact-bar--waiting");
+  if (pathname === "/book") classes.push("contact-bar--form");
+  if (moreOpen) classes.push("contact-bar--open");
+
   return (
-    <nav className={pathname === "/" && !scrolled ? "contact-bar contact-bar--waiting" : "contact-bar"} aria-label="Contact us">
+    <nav className={classes.join(" ")} aria-label="Contact us">
+      {moreOpen ? (
+        <button type="button" className="contact-bar-backdrop" aria-label="Close contact options" onClick={() => setMoreOpen(false)} />
+      ) : null}
       <div className="contact-bar-inner">
         <p className="contact-bar-lead">
           <strong>{message.title}</strong> <span>{message.text}</span>
@@ -202,24 +224,47 @@ export function ContactBar() {
               Ring me back
             </Link>
           ) : null}
-          <a
-            className="contact-bar-link contact-bar-link--whatsapp"
-            href={whatsappHref(topic)}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={() => recordContactTap("whatsapp", "contact_bar", topic)}
+          <button
+            type="button"
+            className="contact-bar-link contact-bar-link--more"
+            aria-expanded={moreOpen}
+            aria-controls="contact-bar-more"
+            onClick={() => setMoreOpen((v) => !v)}
           >
-            <WhatsAppIcon />
-            WhatsApp
-          </a>
-          <a
-            className="contact-bar-link contact-bar-link--email"
-            href={emailHref(topic)}
-            onClick={() => recordContactTap("email", "contact_bar", topic)}
-          >
-            <MailIcon />
-            Email
-          </a>
+            <MessageCircle className="contact-icon" size={18} aria-hidden="true" />
+            Message us
+            <ChevronUp className="contact-more-chevron" size={16} aria-hidden="true" />
+          </button>
+          <div className="contact-bar-more" id="contact-bar-more">
+            <a
+              className="contact-bar-link contact-bar-link--whatsapp"
+              href={whatsappHref(topic)}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => {
+                recordContactTap("whatsapp", "contact_bar", topic);
+                setMoreOpen(false);
+              }}
+            >
+              <WhatsAppIcon />
+              WhatsApp
+            </a>
+            <a
+              className="contact-bar-link contact-bar-link--email"
+              href={emailHref(topic)}
+              onClick={() => {
+                recordContactTap("email", "contact_bar", topic);
+                setMoreOpen(false);
+              }}
+            >
+              <MailIcon />
+              Email
+            </a>
+            <a className="contact-bar-link contact-bar-link--call" href={PRACTICE_PHONE_HREF} onClick={() => setMoreOpen(false)}>
+              <Phone className="contact-icon" size={18} aria-hidden="true" />
+              Call {PRACTICE_PHONE}
+            </a>
+          </div>
         </div>
       </div>
     </nav>

@@ -17926,6 +17926,18 @@ body:has(.contact-bar) {
   display: none;
 }
 
+/* Phones fold WhatsApp / Email / Call behind one "Message us" button (see the
+   720px block below). Wider screens show WhatsApp and Email in the row. */
+.contact-bar-link--more,
+.contact-bar-link--call,
+.contact-bar-backdrop {
+  display: none;
+}
+
+.contact-bar-more {
+  display: contents;
+}
+
 /* Lift the chat button and its panel, the cookie banner, the exercise
    "My plan" tray and the questionnaire's Back/Next row above the bar. */
 body:has(.contact-bar) .chat-trigger {
@@ -17974,9 +17986,10 @@ body:has(.contact-bar):has(.exlib-tray) .chat-drawer {
 }
 
 @media (max-width: 720px) {
-  /* 6px + 18px message line + 6px + 46px buttons + 8px, plus the 1px top border. */
+  /* 8px + 48px buttons + 8px, plus the 1px top border. One row, no sentence:
+     the page already says what it is for. */
   body:has(.contact-bar) {
-    --contact-bar-h: 85px;
+    --contact-bar-h: 65px;
   }
 
   .contact-bar {
@@ -17984,54 +17997,111 @@ body:has(.contact-bar):has(.exlib-tray) .chat-drawer {
     padding-right: max(12px, env(safe-area-inset-right, 0px));
   }
 
-  .contact-bar-lead {
+  .contact-bar-lead,
+  .contact-bar-note {
     display: none;
   }
 
   .contact-bar-inner {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    justify-content: stretch;
-    gap: 6px;
-    padding: 6px 0 8px;
-    min-height: 0;
-  }
-
-  .contact-bar-note {
+    position: relative;
+    z-index: 1;
     display: block;
-    margin: 0;
-    overflow: hidden;
-    color: var(--ink);
-    font-size: 0.82rem;
-    font-weight: 600;
-    line-height: 18px;
-    text-align: center;
-    white-space: nowrap;
-    text-overflow: ellipsis;
+    padding: 8px 0;
+    min-height: 0;
+    background: var(--color-surface);
   }
 
-  /* "Call me back" takes the width it needs; WhatsApp and Email share the
-     rest equally (the whole row when overseas readers get no call-back). */
+  /* One main action (Ring me back) and one choice (Message us). */
   .contact-bar-actions {
     display: flex;
     gap: 0.5rem;
   }
 
-  .contact-bar-actions .contact-bar-link {
+  .contact-bar-actions > .contact-bar-link {
     flex: 1 1 0;
     min-width: 0;
-  }
-
-  .contact-bar-actions .contact-bar-link--callback {
-    flex: 0 0 auto;
-  }
-
-  .contact-bar-link {
-    min-height: 46px;
+    min-height: 48px;
     padding: 0 0.6rem;
-    font-size: 0.92rem;
-    gap: 0.35rem;
+    font-size: 0.98rem;
+    gap: 0.4rem;
     white-space: nowrap;
+  }
+
+  .contact-bar-actions > .contact-bar-link--callback {
+    flex: 1.25 1 0;
+  }
+
+  .contact-bar-link--more {
+    display: inline-flex;
+    background: #FFFFFF;
+    border-color: var(--color-primary-dark);
+    color: var(--color-primary-dark);
+    font-family: inherit;
+    cursor: pointer;
+  }
+
+  .contact-more-chevron {
+    transition: transform 160ms ease;
+  }
+
+  .contact-bar--open .contact-more-chevron {
+    transform: rotate(180deg);
+  }
+
+  /* The sheet: opens upward from the bar, three full-width rows. */
+  .contact-bar-more {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: calc(100% + 8px);
+    display: none;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 0.6rem;
+    background: var(--color-surface);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    box-shadow: 0 12px 32px rgba(4, 50, 70, 0.22);
+  }
+
+  .contact-bar--open .contact-bar-more {
+    display: flex;
+  }
+
+  .contact-bar-more .contact-bar-link {
+    width: 100%;
+    min-height: 52px;
+    justify-content: flex-start;
+    padding: 0 1rem;
+    font-size: 1rem;
+    gap: 0.7rem;
+  }
+
+  .contact-bar-link--call {
+    display: inline-flex;
+    background: #FFFFFF;
+    border-color: var(--line);
+    color: var(--ink);
+  }
+
+  .contact-bar-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    border: 0;
+    padding: 0;
+    background: rgba(10, 25, 40, 0.4);
+  }
+
+  /* The booking page has the form and its own contact options: no second bar. */
+  .contact-bar--form {
+    display: none;
+  }
+
+  body:has(.contact-bar--form) {
+    --contact-bar-h: 0px;
+    padding-bottom: 0;
   }
 
   /* The chat panel is a full-width sheet on phones; it covers the bar. */
@@ -18254,14 +18324,6 @@ body:has(.contact-bar):has(.exlib-tray) .chat-drawer {
   .visit-request {
     grid-template-columns: minmax(0, 1fr);
     gap: 2rem;
-  }
-}
-
-/* Narrow phones: drop the phone and envelope icons so every label fits on one line. */
-@media (max-width: 400px) {
-  .contact-bar-link--callback .contact-icon,
-  .contact-bar-link--email .contact-icon {
-    display: none;
   }
 }
 
@@ -19276,13 +19338,34 @@ body:has(.cookie-consent) .chat-trigger { bottom: calc(var(--contact-bar-h, 0px)
 .request-quick-jump { display: none; }
 @media (max-width: 760px) {
   .request-quick-jump { display: block; margin: 0 0 0.75rem; font-weight: 600; }
-  .request-card .request-actions {
-    position: sticky;
-    bottom: calc(var(--contact-bar-h, 64px) + 8px + env(safe-area-inset-bottom, 0px));
-    z-index: 5;
-    padding: 0.6rem 0;
-    background: linear-gradient(to top, var(--surface, #fffdf8) 70%, transparent);
+  /* Continue sits right under the questions it belongs to. It used to float
+     at the bottom of the screen, so it showed above fields not yet filled in. */
+  .request-card .request-actions { padding: 0.4rem 0 0; }
+  .request-card .request-actions .primary { max-width: none; min-height: 52px; font-size: 1.05rem; }
+}
+
+/* Booking page on phones: the form is the first thing, the "talk to us" options
+   come after it, and the trust line is a calm tick-line, not loud capitals. */
+@media (max-width: 760px) {
+  .book-page { display: flex; flex-direction: column; }
+  .book-page > .book-contact { order: 2; margin-top: 1.75rem; }
+  .book-page > .book-exit { order: 3; }
+  .request-col > .eyebrow,
+  .request-intro > .eyebrow {
+    display: inline-flex;
+    align-self: flex-start;
+    padding: 0.35rem 0.75rem;
+    border-radius: 999px;
+    background: var(--surface-alt);
+    color: var(--color-primary-dark);
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0;
+    line-height: 1.35;
+    text-transform: none;
   }
+  .contact-options-buttons { flex-direction: column; }
+  .contact-options-buttons .contact-option { width: 100%; min-height: 50px; }
 }
 
 /* Cookie notice on phones: a slim strip at the very top of the page that
