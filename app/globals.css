@@ -19383,6 +19383,17 @@ body:has(.cookie-consent) .chat-trigger { bottom: calc(var(--contact-bar-h, 0px)
   .visit-request-physio > div > p:not(.muted) { grid-column: 1 / -1; margin-top: 0.5rem; font-size: 0.95rem; }
 }
 
+/* Full request on phones: closed behind one button (components/request-collapse.tsx).
+   Wider screens show it open, beside the short form, with no button. */
+.request-collapse-toggle { display: none; }
+@media (max-width: 760px) {
+  .request-collapse-toggle { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; width: 100%; min-height: 52px; font-size: 1.02rem; }
+  .request-collapse-chevron { transition: transform 160ms ease; }
+  .request-collapse--open .request-collapse-chevron { transform: rotate(180deg); }
+  .request-collapse-body { display: none; margin-top: 0.75rem; }
+  .request-collapse--open .request-collapse-body { display: block; }
+}
+
 /* Cookie notice on phones: a slim strip at the very top of the page that
    scrolls away with it, so nothing sits over the buttons. Nothing is accepted
    until the visitor taps Accept. Desktop keeps the fixed bottom bar. */

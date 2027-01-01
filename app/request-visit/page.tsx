@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { ContactOptions } from "@/components/contact-options";
+import { RequestCollapse } from "@/components/request-collapse";
 import { QuickQueryForm } from "@/components/quick-query-form";
 import { VisitRequestForm } from "@/components/visit-request-form";
 import { APPOINTMENT_HOURS } from "@/lib/appointment-hours";
@@ -77,9 +78,11 @@ export default function RequestVisitPage() {
           <div className="request-col">
             <h2>Or send a full request</h2>
             <p>A few quick steps. We call you to agree a day and time.</p>
-            <div className="request-card">
-              <VisitRequestForm source="request_visit_page" />
-            </div>
+            <RequestCollapse label="Start a full request">
+              <div className="request-card">
+                <VisitRequestForm source="request_visit_page" />
+              </div>
+            </RequestCollapse>
           </div>
         </div>
         <div className="request-below">
