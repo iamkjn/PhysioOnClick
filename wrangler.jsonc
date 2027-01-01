@@ -83,6 +83,9 @@
       "observability": {
         "enabled": true
       },
+      // Cloudflare Workers AI: speaks the voice request assistant's live lines
+      // (free daily allowance). DEV only until the voice assistant is approved for prod.
+      "ai": { "binding": "AI" },
       "ratelimits": [
         { "name": "CHAT_RATE_LIMITER", "namespace_id": "2001", "simple": { "limit": 15, "period": 60 } },
         { "name": "FORM_RATE_LIMITER", "namespace_id": "2002", "simple": { "limit": 3, "period": 60 } },

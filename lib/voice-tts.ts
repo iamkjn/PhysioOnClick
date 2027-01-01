@@ -1,69 +1,57 @@
 /**
- * Pure helpers for the Gemini voice used by the voice request assistant.
- * The route (app/api/voice/speak/route.ts) calls Gemini's speech models; the
- * dialog falls back to the device's own voice whenever Gemini is unavailable.
+ * Helpers for the voice request assistant's spoken lines.
+ *
+ * Most lines never change, so they are recorded once and stored as files
+ * (public/voice, listed in lib/voice-manifest.json). The few that do change,
+ * such as reading a name back, are spoken live by Cloudflare Workers AI
+ * (Deepgram Aura, free daily allowance). If that is unavailable, the dialog
+ * uses the device's own voice.
  */
 
-/** Tried in order. The lite model has the smallest free quota, so it goes last. */
-export const TTS_MODELS = ["gemini-3.8-flash-tts", "gemini-3.1-flash-tts-preview", "gemini-3.8-flash-lite-tts"] as const;
-
-/** A warm Gemini voice. The accent and tone come from the bracketed direction below. */
-export const TTS_VOICE = "Sulafat";
-
+export const TTS_MODEL = "@cf/deepgram/aura-1";
+/** Checked by transcribing a sample: a natural British female voice. */
+export const TTS_SPEAKER = "athena";
 export const TTS_MAX_CHARS = 320;
 
-/**
- * Gemini speech models read plain instructions aloud, but treat a bracketed tag
- * as a direction (checked by transcribing the audio). "PhysioOnClick" is spelt
- * out so it is said as three words.
- */
-export function ttsPrompt(text: string): string {
-  const spoken = text.replace(/PhysioOnClick/g, "Physio On Click").replace(/\s*\/\s*/g, " or ");
-  return `[British accent, warm, calm] ${spoken}`;
+/** What is actually sent to the voice: the brand said as three words, and "Back / neck" as "Back or neck". */
+export function spokenText(text: string): string {
+  return text.replace(/PhysioOnClick/g, "Physio On Click").replace(/\s*\/\s*/g, " or ");
 }
 
-/** Wraps raw 16-bit mono PCM (what some Gemini models return) in a WAV header so any browser can play it. */
-export function pcmToWav(pcm: Uint8Array, sampleRate = 24000): Uint8Array {
-  const header = new ArrayBuffer(44);
-  const v = new DataView(header);
-  const write = (offset: number, s: string) => [...s].forEach((c, i) => v.setUint8(offset + i, c.charCodeAt(0)));
-  write(0, "RIFF");
-  v.setUint32(4, 36 + pcm.length, true);
-  write(8, "WAVE");
-  write(12, "fmt ");
-  v.setUint32(16, 16, true);
-  v.setUint16(20, 1, true); // PCM
-  v.setUint16(22, 1, true); // mono
-  v.setUint32(24, sampleRate, true);
-  v.setUint32(28, sampleRate * 2, true);
-  v.setUint16(32, 2, true);
-  v.setUint16(34, 16, true);
-  write(36, "data");
-  v.setUint32(40, pcm.length, true);
-  const out = new Uint8Array(44 + pcm.length);
-  out.set(new Uint8Array(header), 0);
-  out.set(pcm, 44);
-  return out;
-}
-
-export function base64ToBytes(b64: string): Uint8Array {
-  const bin = atob(b64);
-  const out = new Uint8Array(bin.length);
-  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
-  return out;
-}
-
-/** Splits a spoken line into sentences so the first can start playing while the rest are still being made. */
+/** Splits a spoken line into sentences so the first can play while the rest are still being made. */
 export function splitSentences(text: string): string[] {
   return text.match(/[^.!?]+[.!?]*/g)?.map((s) => s.trim()).filter(Boolean) ?? [text];
 }
 
 /**
- * True when the text says something the patient told us (name, phone, postcode).
- * Those lines stay on the device's own voice so personal details are not sent
- * to Gemini just to be spoken back.
+ * Where each sentence of a line starts inside the line, so the caption can be
+ * highlighted word by word as each sentence is spoken.
  */
-export function containsPersonal(text: string, personal: readonly string[]): boolean {
-  const t = text.toLowerCase();
-  return personal.some((p) => p.trim().length >= 2 && t.includes(p.trim().toLowerCase()));
+export function sentenceOffsets(text: string, sentences: readonly string[]): number[] {
+  const offsets: number[] = [];
+  let from = 0;
+  for (const s of sentences) {
+    const at = text.indexOf(s, from);
+    offsets.push(at === -1 ? from : at);
+    from = (at === -1 ? from : at) + s.length;
+  }
+  return offsets;
+}
+
+/** The words of a caption with where each starts and ends, for highlighting. */
+export function captionWords(text: string): Array<{ word: string; start: number; end: number }> {
+  const out: Array<{ word: string; start: number; end: number }> = [];
+  const re = /\S+/g;
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(text))) out.push({ word: m[0], start: m.index, end: m.index + m[0].length });
+  return out;
+}
+
+export type WordState = "done" | "now" | "next";
+
+/** Which words have been spoken: `upTo` is how many characters of the caption are done. */
+export function wordState(word: { start: number; end: number }, upTo: number): WordState {
+  if (word.end <= upTo) return "done";
+  if (word.start <= upTo) return "now";
+  return "next";
 }

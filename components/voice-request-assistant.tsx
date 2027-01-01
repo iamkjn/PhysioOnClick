@@ -28,7 +28,11 @@ import {
   type VoiceStep,
 } from "@/lib/voice-request";
 import { optionLabel, URGENCY_OPTIONS, VISIT_CONCERNS } from "@/lib/visit-request";
-import { containsPersonal, splitSentences } from "@/lib/voice-tts";
+import manifest from "@/lib/voice-manifest.json";
+import { captionWords, sentenceOffsets, splitSentences, wordState } from "@/lib/voice-tts";
+
+/** Lines recorded once and stored on the site (public/voice): sentence -> file. */
+const RECORDED = manifest as Record<string, string>;
 
 /* Minimal typings: the Web Speech API is not in TypeScript's DOM lib. */
 type RecognitionResult = { 0: { transcript: string }; isFinal: boolean; length: number };
@@ -55,15 +59,14 @@ function recognitionCtor(): RecognitionCtor | null {
 const firstName = (name: string) => name.trim().split(/\s+/)[0] ?? "";
 
 /** What the assistant asks at each step. Warmer once it knows the patient's name. */
-function promptFor(step: VoiceStep, a: VoiceAnswers): string {
-  const who = firstName(a.name);
+function promptFor(step: VoiceStep, _a: VoiceAnswers): string {
   switch (step) {
     case "hello":
       return "Can you hear me clearly? Just say yes.";
     case "name":
       return "First, what is your full name?";
     case "phone":
-      return `What is the best phone number to reach you on${who ? `, ${who}` : ""}?`;
+      return "What is the best phone number to reach you on?";
     case "postcode":
       return "And what is the postcode where the visit would be?";
     case "concern":
@@ -89,9 +92,6 @@ const GREETING =
 
 /** 0.1s of silence: played on the opening tap so Safari lets later clips play without another tap. */
 const SILENT_WAV = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";
-
-/** Set to 1 only once the Gemini account is on a paid plan: then lines with the patient's details use it too. */
-const GEMINI_FOR_PERSONAL = process.env.NEXT_PUBLIC_VOICE_GEMINI_ALL === "1";
 
 type Phase = "idle" | "running" | "sending" | "sent" | "stopped";
 type Orb = "speaking" | "listening" | "thinking" | "idle";
@@ -128,6 +128,8 @@ export function VoiceRequestAssistant() {
   const [listening, setListening] = useState(false);
   const [speaking, setSpeaking] = useState(false);
   const [caption, setCaption] = useState("");
+  /** How many characters of the caption have been spoken so far; null when nothing is being spoken. */
+  const [upTo, setUpTo] = useState<number | null>(null);
   const [heard, setHeard] = useState("");
   const [lastYou, setLastYou] = useState("");
   const [transcript, setTranscript] = useState<Array<{ who: "assistant" | "you"; text: string }>>([]);
@@ -156,7 +158,9 @@ export function VoiceRequestAssistant() {
   const recognition = useRef<Recognition | null>(null);
   const audio = useRef<HTMLAudioElement | null>(null);
   const clips = useRef(new Map<string, Promise<string | null>>());
-  const geminiDownUntil = useRef(0);
+  const liveDownUntil = useRef(0);
+  const captionWordsRef = useRef<ReturnType<typeof captionWords>>([]);
+  const lastWord = useRef(-1);
   const closeButton = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -198,12 +202,12 @@ export function VoiceRequestAssistant() {
     };
   }, [open]);
 
-  /** One sentence as Gemini audio (an object URL), or null if Gemini is unavailable right now. Cached per sentence. */
-  const fetchClip = useCallback((sentence: string): Promise<string | null> => {
+  /** One live sentence from the Cloudflare voice (an object URL), or null when it is unavailable. Cached per sentence. */
+  const fetchLive = useCallback((sentence: string): Promise<string | null> => {
     const cached = clips.current.get(sentence);
     if (cached) return cached;
     const job = (async () => {
-      if (Date.now() < geminiDownUntil.current) return null;
+      if (Date.now() < liveDownUntil.current) return null;
       try {
         const res = await fetch("/api/voice/speak", {
           method: "POST",
@@ -212,13 +216,13 @@ export function VoiceRequestAssistant() {
           signal: AbortSignal.timeout(12000),
         });
         if (!res.ok) {
-          // Over quota or down: use the device voice for a minute rather than wait on every line.
-          geminiDownUntil.current = Date.now() + 60_000;
+          // Allowance used up or down: use the device voice for a minute rather than wait on every line.
+          liveDownUntil.current = Date.now() + 60_000;
           return null;
         }
         return URL.createObjectURL(await res.blob());
       } catch {
-        geminiDownUntil.current = Date.now() + 30_000;
+        liveDownUntil.current = Date.now() + 30_000;
         return null;
       }
     })();
@@ -229,11 +233,29 @@ export function VoiceRequestAssistant() {
     return job;
   }, []);
 
-  const playClip = useCallback((url: string) => {
+  /** Moves the caption highlight on, re-rendering only when it reaches a new word. */
+  const mark = useCallback((chars: number) => {
+    const words = captionWordsRef.current;
+    const idx = words.findIndex((w) => w.end > chars);
+    const at = idx === -1 ? words.length : idx;
+    if (at !== lastWord.current) {
+      lastWord.current = at;
+      setUpTo(chars);
+    }
+  }, []);
+
+  /** Plays one clip; `onProgress` gets 0..1 as it plays, for the caption highlight. */
+  const playClip = useCallback((url: string, onProgress: (fraction: number) => void) => {
     const el = audio.current ?? new Audio();
     audio.current = el;
     return new Promise<boolean>((resolve) => {
+      let raf = 0;
+      const tick = () => {
+        if (el.duration > 0) onProgress(Math.min(el.currentTime / el.duration, 1));
+        raf = requestAnimationFrame(tick);
+      };
       const done = (ok: boolean) => {
+        cancelAnimationFrame(raf);
         el.removeEventListener("ended", onEnd);
         el.removeEventListener("pause", onEnd);
         el.removeEventListener("error", onError);
@@ -246,11 +268,13 @@ export function VoiceRequestAssistant() {
       el.addEventListener("error", onError);
       el.src = url;
       el.volume = 1;
-      el.play().catch(() => done(false));
+      el.play().then(() => {
+        raf = requestAnimationFrame(tick);
+      }).catch(() => done(false));
     });
   }, []);
 
-  const browserSpeak = useCallback(async (sentence: string, gen: number) => {
+  const browserSpeak = useCallback(async (sentence: string, gen: number, onProgress: (fraction: number) => void) => {
     if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
     const synth = window.speechSynthesis;
     const voice = await bestVoice();
@@ -262,10 +286,26 @@ export function VoiceRequestAssistant() {
       u.pitch = 1;
       u.volume = 1;
       if (voice) u.voice = voice;
+      // Word positions where the browser reports them; otherwise an even pace (about 65 ms a letter).
+      const startedAt = performance.now();
+      let reported = 0;
+      let raf = 0;
+      const tick = () => {
+        onProgress(Math.max(reported, Math.min((performance.now() - startedAt) / (sentence.length * 65), 0.97)));
+        raf = requestAnimationFrame(tick);
+      };
+      u.onboundary = (e) => {
+        const rest = sentence.slice(e.charIndex);
+        reported = Math.max(reported, Math.min((e.charIndex + (/\S+/.exec(rest)?.[0].length ?? 0)) / sentence.length, 1));
+      };
       const timer = window.setTimeout(resolve, 14000);
       const finish = () => {
+        cancelAnimationFrame(raf);
         window.clearTimeout(timer);
         resolve();
+      };
+      u.onstart = () => {
+        raf = requestAnimationFrame(tick);
       };
       u.onend = finish;
       u.onerror = finish;
@@ -274,10 +314,10 @@ export function VoiceRequestAssistant() {
   }, []);
 
   /**
-   * Shows the line as a big caption and reads it aloud, a sentence at a time: in the
-   * natural Gemini voice for general lines, and in the device's own voice for any line
-   * that repeats what the patient told us (their details are not sent to Gemini just to
-   * be spoken back), or whenever Gemini is unavailable.
+   * Shows the line as a caption, reads it aloud a sentence at a time, and highlights each
+   * word as it is spoken. Each sentence uses, in order: the recorded clip (instant, most
+   * lines); the live Cloudflare voice (lines with the patient's own details); the device's
+   * own voice if neither is available.
    */
   const say = useCallback(async (text: string) => {
     setCaption(text);
@@ -285,22 +325,29 @@ export function VoiceRequestAssistant() {
     const gen = flow.current.gen;
     if (typeof window !== "undefined" && "speechSynthesis" in window) window.speechSynthesis.cancel();
     const sentences = splitSentences(text);
-    const a = flow.current.answers;
-    const pending = flow.current.pending ?? {};
-    const personal = [a.name, firstName(a.name), a.phone, phoneForSpeech(a.phone), a.postcode, postcodeForSpeech(a.postcode), pending.name ?? "", firstName(pending.name ?? ""), pending.phone ?? "", phoneForSpeech(pending.phone ?? ""), pending.postcode ?? "", postcodeForSpeech(pending.postcode ?? "")];
-    const useGemini = (GEMINI_FOR_PERSONAL || !containsPersonal(text, personal)) && Date.now() >= geminiDownUntil.current;
-    // Start making every sentence at once, so the first can play while the rest are still being made.
-    const pieces = useGemini ? sentences.map((s) => fetchClip(s)) : [];
+    const offsets = sentenceOffsets(text, sentences);
+    captionWordsRef.current = captionWords(text);
+    lastWord.current = -1;
+    setUpTo(0);
+    // Start making every live sentence at once, so the first can play while the rest are still being made.
+    const live = sentences.map((s) => (RECORDED[s] || Date.now() < liveDownUntil.current ? null : fetchLive(s)));
+    const current = () => flow.current.alive && flow.current.gen === gen;
     for (let i = 0; i < sentences.length; i++) {
-      if (!flow.current.alive || flow.current.gen !== gen) break;
-      const url = useGemini ? await pieces[i] : null;
-      if (!flow.current.alive || flow.current.gen !== gen) break;
+      if (!current()) break;
+      const sentence = sentences[i];
+      const url = RECORDED[sentence] ?? (await live[i]);
+      if (!current()) break;
       setSpeaking(true);
-      const played = url ? await playClip(url) : false;
-      if (!played && flow.current.gen === gen && flow.current.alive) await browserSpeak(sentences[i], gen);
+      const onProgress = (f: number) => mark(offsets[i] + f * sentence.length);
+      const played = url ? await playClip(url, onProgress) : false;
+      if (!played && current()) await browserSpeak(sentence, gen, onProgress);
+      if (current()) mark(offsets[i] + sentence.length);
     }
-    if (flow.current.gen === gen) setSpeaking(false);
-  }, [browserSpeak, fetchClip, playClip]);
+    if (flow.current.gen === gen) {
+      setSpeaking(false);
+      setUpTo(null);
+    }
+  }, [browserSpeak, fetchLive, mark, playClip]);
 
   const handleAnswerRef = useRef<(text: string) => void>(() => {});
   const repromptRef = useRef<() => void>(() => {});
@@ -629,13 +676,11 @@ export function VoiceRequestAssistant() {
     audio.current ??= new Audio();
     audio.current.src = SILENT_WAV;
     void audio.current.play().catch(() => {});
-    void fetchClip("Lovely.");
-    void fetchClip("First, what is your full name?");
     f.step = "hello";
     f.mode = "ask";
     setStep("hello");
     await sayThenListen(`${GREETING} ${promptFor("hello", EMPTY_VOICE_ANSWERS)}`);
-  }, [fetchClip, sayThenListen]);
+  }, [sayThenListen]);
 
   const close = useCallback(() => {
     flow.current.alive = false;
@@ -739,7 +784,14 @@ export function VoiceRequestAssistant() {
         </div>
         <p className="voice-status" role="status">{statusText}</p>
 
-        <p className="voice-caption" aria-live="polite">{caption}</p>
+        <p className="sr-only" aria-live="polite">{caption}</p>
+        <p className="voice-caption" aria-hidden="true">
+          {upTo === null
+            ? caption
+            : captionWords(caption).map((w) => (
+                <span key={w.start} className={`voice-word voice-word--${wordState(w, upTo)}`}>{w.word} </span>
+              ))}
+        </p>
         <p className={`voice-heard${heard ? " voice-heard--live" : ""}`}>
           {heard ? `“${heard}…”` : lastYou && !done && !stopped ? `You said: “${lastYou}”` : "\u00a0"}
         </p>

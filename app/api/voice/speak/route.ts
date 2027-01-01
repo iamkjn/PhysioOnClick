@@ -1,12 +1,19 @@
+import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { NextResponse } from "next/server";
 
 import { clientIp, isRateLimited } from "@/lib/rate-limit";
-import { base64ToBytes, pcmToWav, TTS_MAX_CHARS, TTS_MODELS, TTS_VOICE, ttsPrompt } from "@/lib/voice-tts";
+import { spokenText, TTS_MAX_CHARS, TTS_MODEL, TTS_SPEAKER } from "@/lib/voice-tts";
+
+type AiBinding = {
+  run(model: string, input: Record<string, unknown>, options?: Record<string, unknown>): Promise<Response>;
+};
 
 /**
- * Speaks one short line in a natural Gemini voice for the voice request
- * assistant. Only on builds with NEXT_PUBLIC_VOICE_ASSISTANT=1 (dev for now).
- * The dialog falls back to the device's own voice on any non-200 answer.
+ * Speaks one short line for the voice request assistant, with Cloudflare Workers
+ * AI (Deepgram Aura, free daily allowance, no data kept). Only on builds with
+ * NEXT_PUBLIC_VOICE_ASSISTANT=1 (dev for now). The dialog falls back to the
+ * device's own voice on any non-200 answer, including when the daily allowance
+ * is used up.
  */
 export async function POST(request: Request) {
   if (process.env.NEXT_PUBLIC_VOICE_ASSISTANT !== "1") return NextResponse.json({ error: "Not found" }, { status: 404 });
@@ -25,46 +32,31 @@ export async function POST(request: Request) {
   const text = typeof body.text === "string" ? body.text.trim() : "";
   if (!text || text.length > TTS_MAX_CHARS) return NextResponse.json({ error: "Text must be 1 to 320 characters." }, { status: 400 });
 
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) return NextResponse.json({ error: "Voice is not configured." }, { status: 503 });
-
-  for (const model of TTS_MODELS) {
-    try {
-      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
-        method: "POST",
-        headers: { "x-goog-api-key": apiKey, "Content-Type": "application/json" },
-        signal: AbortSignal.timeout(12_000),
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: ttsPrompt(text) }] }],
-          generationConfig: {
-            responseModalities: ["AUDIO"],
-            speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: TTS_VOICE } } },
-          },
-        }),
-      });
-      if (!res.ok) {
-        // Quota or overload on this model: try the next one.
-        console.warn("[voice-speak]", model, res.status);
-        continue;
-      }
-      const json = (await res.json()) as {
-        candidates?: Array<{ content?: { parts?: Array<{ inlineData?: { mimeType?: string; data?: string } }> } }>;
-      };
-      const inline = json.candidates?.[0]?.content?.parts?.find((p) => p.inlineData?.data)?.inlineData;
-      if (!inline?.data) continue;
-      let bytes = base64ToBytes(inline.data);
-      const mime = (inline.mimeType ?? "").toLowerCase();
-      if (!mime.includes("wav")) {
-        const rate = Number(/rate=(\d+)/.exec(mime)?.[1] ?? 24000);
-        bytes = pcmToWav(bytes, rate);
-      }
-      return new Response(bytes as unknown as BodyInit, {
-        status: 200,
-        headers: { "Content-Type": "audio/wav", "Cache-Control": "private, max-age=3600" },
-      });
-    } catch (error) {
-      console.warn("[voice-speak]", model, "failed", error instanceof Error ? error.message : error);
-    }
+  let ai: AiBinding | undefined;
+  try {
+    ai = (getCloudflareContext().env as { AI?: AiBinding }).AI;
+  } catch {
+    ai = undefined;
   }
-  return NextResponse.json({ error: "Voice unavailable." }, { status: 503 });
+  if (!ai) return NextResponse.json({ error: "Voice is not available here." }, { status: 503 });
+
+  try {
+    const res = await ai.run(
+      TTS_MODEL,
+      { text: spokenText(text), speaker: TTS_SPEAKER, encoding: "mp3" },
+      { returnRawResponse: true },
+    );
+    if (!res.ok || !res.body) {
+      console.warn("[voice-speak] Workers AI answered", res.status);
+      return NextResponse.json({ error: "Voice unavailable." }, { status: 503 });
+    }
+    return new Response(res.body, {
+      status: 200,
+      headers: { "Content-Type": "audio/mpeg", "Cache-Control": "private, max-age=3600" },
+    });
+  } catch (error) {
+    // Includes the free daily allowance running out.
+    console.warn("[voice-speak] failed", error instanceof Error ? error.message : error);
+    return NextResponse.json({ error: "Voice unavailable." }, { status: 503 });
+  }
 }

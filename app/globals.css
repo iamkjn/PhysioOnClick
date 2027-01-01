@@ -19503,3 +19503,9 @@ body:has(.cookie-consent) .chat-trigger { bottom: calc(var(--contact-bar-h, 0px)
 .voice-transcript summary { cursor: pointer; padding: 0.3rem 0; }
 .voice-transcript ol { margin: 0.4rem 0 0; padding-left: 1.1rem; display: grid; gap: 0.3rem; max-height: 180px; overflow-y: auto; }
 @media (max-width: 560px) { .voice-overlay { padding: 0; } .voice-dialog { width: 100%; max-height: 100dvh; min-height: 100dvh; border-radius: 0; align-content: start; } }
+
+.voice-word { transition: color 120ms ease, background-color 120ms ease; border-radius: 6px; }
+.voice-word--done { color: var(--ink); }
+.voice-word--now { color: var(--ink); background: var(--book-accent-light, #ecf8fd); box-shadow: 0 0 0 3px var(--book-accent-light, #ecf8fd); }
+.voice-word--next { color: var(--muted); opacity: 0.55; }
+@media (prefers-reduced-motion: reduce) { .voice-word { transition: none; } }
