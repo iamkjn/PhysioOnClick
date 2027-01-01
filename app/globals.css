@@ -19349,22 +19349,16 @@ body:has(.cookie-consent) .chat-trigger { bottom: calc(var(--contact-bar-h, 0px)
 .other-towns-list { list-style: none; margin: 0; padding: 0 0 0.5rem; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem 1rem; }
 @media (max-width: 520px) { .other-towns-list { grid-template-columns: minmax(0, 1fr); } }
 
-/* Booking form on phones: keep Continue reachable and offer the short form early */
-.request-quick-jump { display: none; }
+/* Request form on phones: Continue sits right under its questions */
 @media (max-width: 760px) {
-  .request-quick-jump { display: block; margin: 0 0 0.75rem; font-weight: 600; }
   /* Continue sits right under the questions it belongs to. It used to float
      at the bottom of the screen, so it showed above fields not yet filled in. */
   .request-card .request-actions { padding: 0.4rem 0 0; }
   .request-card .request-actions .primary { max-width: none; min-height: 52px; font-size: 1.05rem; }
 }
 
-/* Booking page on phones: the form is the first thing, the "talk to us" options
-   come after it, and the trust line is a calm tick-line, not loud capitals. */
+/* Request page on phones: the trust line is a calm tick-line, not loud capitals. */
 @media (max-width: 760px) {
-  .book-page { display: flex; flex-direction: column; }
-  .book-page > .book-contact { order: 2; margin-top: 1.75rem; }
-  .book-page > .book-exit { order: 3; }
   .request-col > .eyebrow,
   .request-intro > .eyebrow {
     display: inline-flex;

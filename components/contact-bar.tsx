@@ -199,7 +199,7 @@ export function ContactBar() {
   // don't get it. The region is "unknown" in the static HTML and until the
   // browser answers, so UK readers never see the button pop in late.
   // Nor on the call-back form itself, where it would only link to the same page.
-  const showCallBack = region !== "overseas" && pathname !== "/request-visit";
+  const showCallBack = region !== "overseas" && pathname !== "/request-visit" && pathname !== "/book";
   const topic = topicForPath(pathname);
   const message = contactBarMessage(pathname);
 

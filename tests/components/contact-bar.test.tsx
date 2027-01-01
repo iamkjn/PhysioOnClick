@@ -119,7 +119,8 @@ describe("ContactBar", () => {
     expect(screen.getByRole("link", { name: /whatsapp/i })).toHaveAttribute("href", whatsappHref("booking"));
     expect(decodeURIComponent(whatsappHref("booking"))).toMatch(/book .*for me/i);
     expect(screen.getByRole("link", { name: /email/i })).toHaveAttribute("href", emailHref("booking"));
-    expect(screen.getByRole("link", { name: /ring me back/i })).toBeInTheDocument();
+    // The call-back form is on this page now, so the bar doesn't repeat it.
+    expect(screen.queryByRole("link", { name: /ring me back/i })).not.toBeInTheDocument();
   });
 
   it("asks about the appointment after booking, not for help booking", () => {
@@ -197,6 +198,15 @@ describe("ContactBar", () => {
 
   it("on the call-back form itself, offers WhatsApp, Email and Call but no Ring me back", () => {
     pathname = "/request-visit";
+    render(<ContactBar />);
+    expect(screen.queryByRole("link", { name: /ring me back/i })).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /whatsapp/i })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /email/i })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /call 07557/i })).toBeInTheDocument();
+  });
+
+  it("on /book, which now shows the call-back form, offers WhatsApp, Email and Call but no Ring me back", () => {
+    pathname = "/book";
     render(<ContactBar />);
     expect(screen.queryByRole("link", { name: /ring me back/i })).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: /whatsapp/i })).toBeInTheDocument();

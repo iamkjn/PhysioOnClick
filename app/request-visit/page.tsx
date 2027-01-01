@@ -9,7 +9,7 @@ const DESCRIPTION = `Tell us when suits you; ${founder.name}, HCPC-registered ph
 export const metadata: Metadata = {
   title: "Request an Appointment | PhysioOnClick",
   description: DESCRIPTION,
-  alternates: { canonical: "/request-visit" },
+  alternates: { canonical: "/book" },
   // A form, not content: kept out of search results. The home-visits page ranks instead.
   robots: { index: false, follow: true },
   openGraph: {

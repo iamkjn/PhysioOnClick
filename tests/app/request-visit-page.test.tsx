@@ -5,7 +5,7 @@ vi.mock("next/image", () => ({ default: (props: { alt: string }) => <img alt={pr
 vi.mock("@/lib/growth-tracking", () => ({ trackGrowthEvent: vi.fn(), currentVisitSource: () => ({ channel: "direct" }) }));
 vi.mock("@/lib/analytics", () => ({ track: vi.fn() }));
 
-import RequestVisitPage from "@/app/request-visit/page";
+import RequestVisitPage, { metadata } from "@/app/request-visit/page";
 
 const before = (a: Node, b: Node) => Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
 
@@ -64,5 +64,12 @@ describe("/request-visit", () => {
       "A free 15-minute phone or video chat with Shivaliba, an HCPC-registered physiotherapist, before you book.",
     );
     expect(screen.getByRole("button", { name: "Ring me back" })).toBeInTheDocument();
+  });
+});
+
+describe("/request-visit search settings", () => {
+  it("points Google at /book as the main copy and stays out of search results", () => {
+    expect(metadata.alternates?.canonical).toBe("/book");
+    expect(metadata.robots).toEqual({ index: false, follow: true });
   });
 });
