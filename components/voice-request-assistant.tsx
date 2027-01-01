@@ -170,7 +170,7 @@ async function bestVoice(): Promise<SpeechSynthesisVoice | null> {
         resolve();
       };
       synth.addEventListener("voiceschanged", done);
-      window.setTimeout(done, 1500);
+      window.setTimeout(done, 400);
     });
     voices = synth.getVoices();
   }
@@ -221,6 +221,7 @@ export function VoiceRequestAssistant() {
   const audio = useRef<HTMLAudioElement | null>(null);
   const clips = useRef(new Map<string, Promise<string | null>>());
   const liveDownUntil = useRef(0);
+  const deviceVoiceSilent = useRef(false);
   const captionWordsRef = useRef<ReturnType<typeof captionWords>>([]);
   const lastWord = useRef(-1);
   const closeButton = useRef<HTMLButtonElement>(null);
@@ -279,12 +280,12 @@ export function VoiceRequestAssistant() {
         });
         if (!res.ok) {
           // Allowance used up or down: use the device voice for a minute rather than wait on every line.
-          liveDownUntil.current = Date.now() + 60_000;
+          liveDownUntil.current = Date.now() + 5 * 60_000;
           return null;
         }
         return URL.createObjectURL(await res.blob());
       } catch {
-        liveDownUntil.current = Date.now() + 30_000;
+        liveDownUntil.current = Date.now() + 2 * 60_000;
         return null;
       }
     })();
@@ -345,6 +346,9 @@ export function VoiceRequestAssistant() {
 
   const browserSpeak = useCallback(async (sentence: string, gen: number, onProgress: (fraction: number) => void) => {
     if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+    // Some phones (iPhone Safari after the microphone has been used) accept the text and then stay silent
+    // forever. Once that has happened, stop waiting on the device voice: the words are on screen anyway.
+    if (deviceVoiceSilent.current) return;
     const synth = window.speechSynthesis;
     const voice = await bestVoice();
     if (flow.current.gen !== gen) return;
@@ -367,13 +371,23 @@ export function VoiceRequestAssistant() {
         const rest = sentence.slice(e.charIndex);
         reported = Math.max(reported, Math.min((e.charIndex + (/\S+/.exec(rest)?.[0].length ?? 0)) / sentence.length, 1));
       };
-      const timer = window.setTimeout(resolve, 14000);
-      const finish = () => {
+      let started = false;
+      const timer = window.setTimeout(finish, Math.min(9000, 2500 + sentence.length * 110));
+      const watchdog = window.setTimeout(() => {
+        if (started) return;
+        deviceVoiceSilent.current = true;
+        synth.cancel();
+        finish();
+      }, 1500);
+      function finish() {
         cancelAnimationFrame(raf);
         window.clearTimeout(timer);
+        window.clearTimeout(watchdog);
         resolve();
-      };
+      }
       u.onstart = () => {
+        started = true;
+        window.clearTimeout(watchdog);
         raf = requestAnimationFrame(tick);
       };
       u.onend = finish;
@@ -448,13 +462,16 @@ export function VoiceRequestAssistant() {
     const endSoon = () => {
       window.clearTimeout(quietTimer);
       const digits = flow.current.step === "phone" || flow.current.step === "postcode";
+      // A plain yes / no / "I agree" is complete the moment it is heard.
+      const heardNow = `${finalText} ${lastInterim}`.trim();
+      const short = heardNow.split(/\s+/).length <= 3 && (parseYesNo(heardNow) !== null || parseSpokenConsent(heardNow) !== null) && !(flow.current.mode === "ask" && ["name", "phone", "postcode", "concern", "urgency"].includes(flow.current.step));
       quietTimer = window.setTimeout(() => {
         try {
           rec.stop();
         } catch {
           // Already stopped.
         }
-      }, digits ? 2200 : 1500);
+      }, short ? 350 : digits ? 1800 : 1000);
     };
     rec.onresult = (e) => {
       // Rebuild from every result each time (not "add the new bit"): some phones resend what they already heard.
