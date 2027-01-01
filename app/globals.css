@@ -18012,6 +18012,21 @@ body:has(.contact-bar):has(.exlib-tray) .chat-drawer {
     display: none;
   }
 
+  /* While someone is typing, the corner button steps aside: on phones the
+     keyboard pushes a floating button up over the field being filled in. */
+  body:has(input:not([type="checkbox"], [type="radio"], [type="button"], [type="submit"]):focus) .contact-bar,
+  body:has(textarea:focus) .contact-bar,
+  body:has(select:focus) .contact-bar {
+    display: none;
+  }
+
+  /* Room under the footer, so its last line is never stuck beneath the button. */
+  body:has(.contact-bar) .simple-footer::after {
+    content: "";
+    display: block;
+    height: calc(64px + env(safe-area-inset-bottom, 0px));
+  }
+
   /* Confirmation messages sit above the corner button, not behind it. */
   body:has(.contact-bar) .toast-viewport {
     bottom: calc(84px + env(safe-area-inset-bottom, 0px));
