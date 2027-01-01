@@ -40,15 +40,15 @@ describe("POST /api/voice/speak", () => {
     expect(runMock).not.toHaveBeenCalled();
   });
 
-  it("speaks the line with the British voice and returns the audio", async () => {
+  it("speaks the line with the chosen British voice and returns the audio", async () => {
     runMock.mockResolvedValueOnce(new Response(new Uint8Array([1, 2, 3]), { status: 200 }));
     const res = await POST(req({ text: "I heard Jane Smith." }));
     expect(res.status).toBe(200);
     expect(res.headers.get("Content-Type")).toBe("audio/wav");
     expect(new Uint8Array(await res.arrayBuffer())).toEqual(new Uint8Array([1, 2, 3]));
     expect(runMock).toHaveBeenCalledWith(
-      "@cf/deepgram/aura-1",
-      { text: "I heard Jane Smith.", speaker: "athena", encoding: "linear16", container: "wav", sample_rate: 24000 },
+      "@cf/deepgram/aura-2-en",
+      { text: "I heard Jane Smith.", speaker: "draco", encoding: "linear16", container: "wav", sample_rate: 24000 },
       { returnRawResponse: true },
     );
   });

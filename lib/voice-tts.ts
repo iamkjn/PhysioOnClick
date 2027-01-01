@@ -8,9 +8,9 @@
  * uses the device's own voice.
  */
 
-export const TTS_MODEL = "@cf/deepgram/aura-1";
-/** Checked by transcribing a sample: a natural British female voice. */
-export const TTS_SPEAKER = "athena";
+export const TTS_MODEL = "@cf/deepgram/aura-2-en";
+/** Chosen by the owner from samples: Aura 2 "Draco", a British male voice. */
+export const TTS_SPEAKER = "draco";
 export const TTS_MAX_CHARS = 320;
 
 /** What is actually sent to the voice: the brand said as three words, and "Back / neck" as "Back or neck". */

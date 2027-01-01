@@ -60,6 +60,31 @@ function boost(el: HTMLAudioElement) {
   }
 }
 
+/** A soft two-note chime so people know the microphone just opened and it is their turn. */
+function chime() {
+  try {
+    const Ctx = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!Ctx) return;
+    const ctx = new Ctx();
+    const t = ctx.currentTime;
+    [660, 880].forEach((hz, i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.value = hz;
+      gain.gain.setValueAtTime(0.0001, t + i * 0.09);
+      gain.gain.exponentialRampToValueAtTime(0.16, t + i * 0.09 + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + i * 0.09 + 0.16);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(t + i * 0.09);
+      osc.stop(t + i * 0.09 + 0.18);
+    });
+    window.setTimeout(() => void ctx.close(), 600);
+  } catch {
+    // The chime is a nicety.
+  }
+}
+
 /** Lines recorded once and stored on the site (public/voice): sentence -> file. */
 const RECORDED = manifest as Record<string, string>;
 
@@ -401,10 +426,23 @@ export function VoiceRequestAssistant() {
     }
     const rec = new Ctor();
     rec.lang = "en-GB";
-    rec.continuous = false;
+    // Stay open through natural pauses (digits, postcodes) and stop only after a short silence.
+    rec.continuous = true;
     rec.interimResults = true;
     let finalText = "";
     let lastInterim = "";
+    let quietTimer = 0;
+    const endSoon = () => {
+      window.clearTimeout(quietTimer);
+      const digits = flow.current.step === "phone" || flow.current.step === "postcode";
+      quietTimer = window.setTimeout(() => {
+        try {
+          rec.stop();
+        } catch {
+          // Already stopped.
+        }
+      }, digits ? 2200 : 1500);
+    };
     rec.onresult = (e) => {
       let interim = "";
       for (let i = e.resultIndex; i < e.results.length; i++) {
@@ -413,7 +451,8 @@ export function VoiceRequestAssistant() {
         else interim += r[0].transcript;
       }
       if (interim) lastInterim = interim;
-      setHeard(finalText || interim);
+      setHeard(`${finalText} ${interim}`.trim());
+      endSoon();
     };
     rec.onerror = (e) => {
       if (e.error === "not-allowed" || e.error === "service-not-allowed") {
@@ -431,6 +470,7 @@ export function VoiceRequestAssistant() {
       setCanListen(false);
     };
     rec.onend = () => {
+      window.clearTimeout(quietTimer);
       setListening(false);
       if (recognition.current !== rec) return;
       recognition.current = null;
@@ -453,6 +493,7 @@ export function VoiceRequestAssistant() {
     try {
       rec.start();
       setListening(true);
+      chime();
     } catch {
       setListening(false);
     }
@@ -501,13 +542,11 @@ export function VoiceRequestAssistant() {
       setNeedsTap(false);
       setStep(next);
       if (next === "consent") {
-        const a = f.answers;
-        const covered = postcodeCovered(a.postcode);
-        const summary = `Here is your request. Name, ${a.name}. Phone, ${phoneForSpeech(a.phone)}. Postcode, ${postcodeForSpeech(a.postcode)}${covered ? "" : ", which is outside our usual area, but we can still call you"}. Help with, ${optionLabel(VISIT_CONCERNS, a.concern)}. How soon, ${optionLabel(URGENCY_OPTIONS, a.urgency)}.`;
-        await say(`${lead} ${summary}`.trim());
+        const covered = postcodeCovered(f.answers.postcode);
+        await say(`${lead} Your details are on the screen, so I won't read them out again. Please have a quick look.${covered ? "" : " Your postcode is outside our usual area, but we can still call you."}`.trim());
         if (f.epoch !== epoch) return;
-        await say(`Before I send it, please listen to three agreements. ${VOICE_CONSENTS.join(" ")}`);
-        if (f.alive && f.epoch === epoch) await sayThenListen("Do you agree to all three? Say I agree, and I'll send your request. Or say no, or go back, to change something.");
+        if (f.alive && f.epoch === epoch)
+          await sayThenListen("Saying I agree means you accept our terms and cancellation policy, and our privacy policy, and ask for a visit within 14 days, which you can't cancel once it has taken place. Do you agree?");
         return;
       }
       await sayThenListen(`${lead} ${promptFor(next, f.answers)}`.trim());
@@ -680,12 +719,18 @@ export function VoiceRequestAssistant() {
           }
           case "concern": {
             const concern = matchConcern(text);
-            return await confirm({ concern, note: text }, `I've noted this as ${optionLabel(VISIT_CONCERNS, concern)}.`);
+            const next = { ...f.answers, concern, note: text };
+            f.answers = next;
+            setAnswers(next);
+            return await advance(`I'm sorry you're dealing with that. I've noted ${optionLabel(VISIT_CONCERNS, concern).toLowerCase()}.`);
           }
           case "urgency": {
             const urgency = matchUrgency(text);
             if (!urgency) return await fail("Please say as soon as possible, this week, or flexible.");
-            return await confirm({ urgency }, `${optionLabel(URGENCY_OPTIONS, urgency)}.`);
+            const next = { ...f.answers, urgency };
+            f.answers = next;
+            setAnswers(next);
+            return await advance("Got it.");
           }
           default:
             return;

@@ -79,8 +79,16 @@ export function spokenToDigits(text: string): string {
 /** A UK phone number from speech, in the same "07123 456789" shape the form accepts, or "". */
 export function parseSpokenPhone(text: string): string {
   let digits = spokenToDigits(text);
-  if (digits.startsWith("44") && !digits.startsWith("440")) digits = `0${digits.slice(2)}`;
+  // International forms: "+44 7700 900123", "0044 7700...", "+44 (0) 7700...".
+  if (digits.startsWith("0044")) digits = digits.slice(2);
+  if (digits.startsWith("440")) digits = digits.slice(2);
+  else if (digits.startsWith("44") && digits.length >= 12) digits = `0${digits.slice(2)}`;
+  // Ten digits with the leading 0 left off (people often say "7700 900123"): add it for them.
+  // It is read back for them to confirm before it is kept.
+  if (digits.length === 10 && /^[1237]/.test(digits)) digits = `0${digits}`;
   if (!UK_PHONE_RE.test(digits)) return "";
+  // Not a real number: the same digit over and over ("07777 777777").
+  if (new Set(digits.slice(1)).size <= 2) return "";
   return digits.length === 11 ? `${digits.slice(0, 5)} ${digits.slice(5)}` : digits;
 }
 

@@ -32,6 +32,21 @@ describe("spokenToDigits", () => {
 });
 
 describe("parseSpokenPhone", () => {
+  it("adds the leading 0 when someone says only ten digits", () => {
+    expect(parseSpokenPhone("7700 900123")).toBe("07700 900123");
+    expect(parseSpokenPhone("seven seven zero zero nine zero zero one two three")).toBe("07700 900123");
+    expect(parseSpokenPhone("141 496 0123")).toBe("01414 960123");
+  });
+  it("handles +44 with or without the (0), and 0044", () => {
+    expect(parseSpokenPhone("+44 (0) 7700 900123")).toBe("07700 900123");
+    expect(parseSpokenPhone("0044 7700 900123")).toBe("07700 900123");
+  });
+  it("rejects numbers that are too short or obviously made up", () => {
+    expect(parseSpokenPhone("7700 9001")).toBe("");
+    expect(parseSpokenPhone("07777 777777")).toBe("");
+    expect(parseSpokenPhone("9700 900123")).toBe("");
+  });
+
   it("accepts a UK mobile said in words and formats it like the form", () => {
     expect(parseSpokenPhone("oh seven one two three four five six seven eight nine")).toBe("07123 456789");
   });

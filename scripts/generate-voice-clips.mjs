@@ -20,7 +20,7 @@ for (let i = 0; i < lines.length; i++) {
   const line = lines[i];
   const file = `/voice/${String(i + 1).padStart(2, "0")}-${line.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40)}.mp3`;
   if (manifest[line] && fs.existsSync(`public${manifest[line]}`)) continue;
-  const url = `${base}/?model=${encodeURIComponent(`@cf/deepgram/aura-1`)}&speaker=${speaker}&encoding=linear16&container=wav&sample_rate=24000&text=${encodeURIComponent(spoken(line))}`;
+  const url = `${base}/?model=${encodeURIComponent(model)}&speaker=${speaker}&encoding=linear16&container=wav&sample_rate=24000&text=${encodeURIComponent(spoken(line))}`;
   let ok = false;
   for (let attempt = 0; attempt < 3 && !ok; attempt++) {
     const res = await fetch(url, { signal: AbortSignal.timeout(30000) }).catch(() => null);
