@@ -130,7 +130,9 @@ export function ContactForm() {
           <input name="hp_ref" type="text" tabIndex={-1} autoComplete="off" data-1p-ignore data-lpignore="true" />
         </div>
         <label>
-          Full Name <span aria-hidden="true">*</span>
+          <span>
+            Full Name <span aria-hidden="true">*</span>
+          </span>
           <input
             name="name"
             placeholder="Your name"
@@ -142,7 +144,9 @@ export function ContactForm() {
           {errors.name ? <span className="field-error" id="err-name">{errors.name}</span> : null}
         </label>
         <label>
-          Email <span aria-hidden="true">*</span>
+          <span>
+            Email <span aria-hidden="true">*</span>
+          </span>
           <input
             name="email"
             placeholder="your@email.com"
@@ -168,7 +172,9 @@ export function ContactForm() {
           {errors.phone ? <span className="field-error" id="err-phone">{errors.phone}</span> : null}
         </label>
         <label>
-          Service <span aria-hidden="true">*</span>
+          <span>
+            Service <span aria-hidden="true">*</span>
+          </span>
           <select
             name="service"
             required
@@ -185,7 +191,9 @@ export function ContactForm() {
           {errors.service ? <span className="field-error" id="err-service">{errors.service}</span> : null}
         </label>
         <label className="full-span">
-          Message <span aria-hidden="true">*</span>
+          <span>
+            Message <span aria-hidden="true">*</span>
+          </span>
           <textarea
             name="message"
             placeholder="Tell us about your condition or question..."

@@ -18006,6 +18006,17 @@ body:has(.contact-bar):has(.exlib-tray) .chat-drawer {
     box-shadow: none;
   }
 
+  /* The "free chat" pop-up card on exercise pages carries its own WhatsApp and
+     email buttons, so the corner button steps aside while it is showing. */
+  body:has(.quick-chat) .contact-bar {
+    display: none;
+  }
+
+  /* Confirmation messages sit above the corner button, not behind it. */
+  body:has(.contact-bar) .toast-viewport {
+    bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+  }
+
   /* Keep clear of sticky Back/Next rows and trays at the bottom of the screen. */
   body:has(.exlib-tray) .contact-bar,
   body:has(.assessment-wizard__nav) .contact-bar {
@@ -19392,6 +19403,12 @@ body:has(.cookie-consent) .chat-trigger { bottom: calc(var(--contact-bar-h, 0px)
   .request-collapse--open .request-collapse-chevron { transform: rotate(180deg); }
   .request-collapse-body { display: none; margin-top: 0.75rem; }
   .request-collapse--open .request-collapse-body { display: block; }
+}
+
+/* Contact page when the two columns stack: the enquiry form comes first, the
+   information panel (WhatsApp, email, phone, hours) after it. */
+@media (max-width: 960px) {
+  .contact-layout > :last-child { order: -1; }
 }
 
 /* Cookie notice on phones: a slim strip at the very top of the page that
