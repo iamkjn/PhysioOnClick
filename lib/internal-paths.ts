@@ -10,6 +10,7 @@
 // Shared by lib/analytics.ts (Firebase Analytics calls) and components/analytics.tsx
 // (the gtag.js tag, which sends its own automatic page views).
 
+import { INTERNAL_DEVICE_KEY } from "./internal-device";
 import { isPrivateLinkPath } from "./private-paths";
 
 const LIVE_HOSTNAME = "physioonclick.co.uk";
@@ -43,11 +44,14 @@ export function internalVisitGuardScript(measurementIds: string[]): string {
       // load: Google also sends the previous page's address.
       var seenPrivate = false;
       try { seenPrivate = isPrivate(new URL(document.referrer).pathname); } catch (e) {}
+      // The owner's own device (/count-me-out): off for every page of the visit.
+      var ownDevice = false;
+      try { ownDevice = window.localStorage.getItem(${JSON.stringify(INTERNAL_DEVICE_KEY)}) === '1'; } catch (e) {}
       function sync() {
         var path = window.location.pathname;
         seenPrivate = seenPrivate || isPrivate(path);
         var off = window.location.hostname !== ${JSON.stringify(LIVE_HOSTNAME)} ||
-          path === '/admin' || path.indexOf('/admin/') === 0 || seenPrivate;
+          path === '/admin' || path.indexOf('/admin/') === 0 || seenPrivate || ownDevice;
         ids.forEach(function (id) { window['ga-disable-' + id] = off; });
       }
       sync();

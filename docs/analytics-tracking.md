@@ -113,6 +113,7 @@ Below, "custom events" means events beyond these three sitewide ones.
 | `app/contact/page.tsx` | `page_view`. "Book an appointment" CTA: `book_now_click` `{ source: "contact_page" }`. The contact form itself (`components/contact-form.tsx`) is not separately tracked. |
 | `app/search/page.tsx` | `page_view` only. |
 | `app/medical-disclaimer/page.tsx` | `page_view` only. |
+| `app/count-me-out/page.tsx` | No events, and never counted. The owner's "don't count this device" switch (`components/count-me-out.tsx`): sets `poc-internal-device` in that browser's local storage (`lib/internal-device.ts`), after which Growth (`trackGrowthEvent`), Firebase Analytics and the gtag.js guard script all skip that device. Noindex; not linked from the site. |
 | `app/privacy-policy/page.tsx` | `page_view` only. |
 | `app/professional-standards/page.tsx` | `page_view` only. |
 | `app/cancellation-policy/page.tsx` | `page_view` only. |

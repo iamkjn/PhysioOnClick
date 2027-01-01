@@ -19,6 +19,7 @@
 
 import { firebaseApp, firebaseMeasurementId } from "./firebase";
 import { trackGrowthEvent } from "./growth-tracking";
+import { isInternalDevice } from "./internal-device";
 import { isInternalLocation } from "./internal-paths";
 import type { Analytics } from "firebase/analytics";
 
@@ -46,6 +47,7 @@ function analyticsUsable(): boolean {
   return (
     typeof window !== "undefined" &&
     !isInternalLocation(window.location) &&
+    !isInternalDevice() &&
     Boolean(firebaseApp) &&
     Boolean(firebaseMeasurementId) &&
     hasConsent()

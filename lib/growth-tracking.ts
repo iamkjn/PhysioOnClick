@@ -1,5 +1,6 @@
 "use client";
 
+import { isInternalDevice } from "@/lib/internal-device";
 import { maskPrivatePath } from "@/lib/private-paths";
 import { classifyTrafficSource, type TrafficSource } from "@/lib/traffic-source";
 
@@ -164,6 +165,8 @@ export function trackGrowthEvent(event: GrowthEventName, params?: GrowthEventPar
   const path = cleanPath(options?.path ?? window.location.pathname);
   if (path === "/admin" || path.startsWith("/admin/")) return;
   if (rejectedAnalytics()) return;
+  // The owner's own devices (/count-me-out) are never counted.
+  if (isInternalDevice()) return;
   if (CONTACT_TAPS.has(event) && looksAutomated()) return;
 
   const payload = {
