@@ -61,6 +61,15 @@ describe("POST /api/visit-request", () => {
     delete process.env.RESEND_API_KEY;
   });
 
+  it("saves the request but sends no alert email from the dev site", async () => {
+    vi.stubEnv("NEXT_PUBLIC_FIREBASE_PROJECT_ID", "physioonclick-dev");
+    const res = await POST(req({ ...valid, via: "voice" }));
+    expect(await res.json()).toMatchObject({ ok: true, saved: true });
+    expect(addMock).toHaveBeenCalledTimes(1);
+    expect(fetchMock).not.toHaveBeenCalled();
+    vi.unstubAllEnvs();
+  });
+
   it("marks a request made with the voice assistant, in Enquiries and in the alert email", async () => {
     const res = await POST(req({ ...valid, via: "voice" }));
     expect(await res.json()).toMatchObject({ ok: true, saved: true });

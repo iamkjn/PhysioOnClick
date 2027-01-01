@@ -34,6 +34,11 @@ function telHref(phone: string) {
 }
 
 async function sendRequestEmail(request: VisitRequest, channel: string, suspect: boolean, byVoice = false) {
+  // The DEV site (built against the dev Firebase project) is for testing: it saves the request but never emails the practice.
+  if (process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID === "physioonclick-dev") {
+    console.info("[visit-request] dev site: request saved, alert email skipped");
+    return { sent: false, reason: "dev-site" };
+  }
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) {
     console.info("[visit-request] RESEND_API_KEY not set; request saved but not emailed", request.postcode);

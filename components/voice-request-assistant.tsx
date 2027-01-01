@@ -388,14 +388,19 @@ export function VoiceRequestAssistant() {
    * lines); the live Cloudflare voice (lines with the patient's own details); the device's
    * own voice if neither is available.
    */
-  const say = useCallback(async (text: string) => {
-    setCaption(text);
-    setTranscript((t) => [...t, { who: "assistant", text }]);
+  const say = useCallback(async (text: string, shown?: string) => {
+    // `shown` is what is written on screen when it should differ from what is spoken (a phone number is
+    // spoken in pauses but written plainly). Word highlighting only applies when both split the same way.
+    const sameShape = !shown || splitSentences(shown).length === splitSentences(text).length;
+    const display = shown && sameShape ? shown : text;
+    setCaption(display);
+    setTranscript((t) => [...t, { who: "assistant", text: display }]);
     const gen = flow.current.gen;
     if (typeof window !== "undefined" && "speechSynthesis" in window) window.speechSynthesis.cancel();
     const sentences = splitSentences(text);
-    const offsets = sentenceOffsets(text, sentences);
-    captionWordsRef.current = captionWords(text);
+    const shownSentences = splitSentences(display);
+    const offsets = sentenceOffsets(display, shownSentences);
+    captionWordsRef.current = captionWords(display);
     lastWord.current = -1;
     setUpTo(0);
     // Start making every live sentence at once, so the first can play while the rest are still being made.
@@ -407,10 +412,10 @@ export function VoiceRequestAssistant() {
       const url = RECORDED[sentence] ?? (await live[i]);
       if (!current()) break;
       setSpeaking(true);
-      const onProgress = (f: number) => mark(offsets[i] + f * sentence.length);
+      const onProgress = (f: number) => mark(offsets[i] + f * shownSentences[i].length);
       const played = url ? await playClip(url, onProgress) : false;
       if (!played && current()) await browserSpeak(sentence, gen, onProgress);
-      if (current()) mark(offsets[i] + sentence.length);
+      if (current()) mark(offsets[i] + shownSentences[i].length);
     }
     if (flow.current.gen === gen) {
       setSpeaking(false);
@@ -518,9 +523,9 @@ export function VoiceRequestAssistant() {
   }, [listen]);
 
   const sayThenListen = useCallback(
-    async (text: string) => {
+    async (text: string, shown?: string) => {
       const epoch = flow.current.epoch;
-      await say(text);
+      await say(text, shown);
       // A newer answer may have interrupted this line: then it is no longer ours to continue.
       if (flow.current.alive && flow.current.epoch === epoch) listen();
     },
@@ -731,10 +736,10 @@ export function VoiceRequestAssistant() {
           if (f.fails >= 2) setShowTyping(true);
           await sayThenListen(message);
         };
-        const confirm = async (pending: Partial<VoiceAnswers>, readBack: string) => {
+        const confirm = async (pending: Partial<VoiceAnswers>, readBack: string, shownBack = readBack) => {
           f.mode = "confirm";
           f.pending = pending;
-          await sayThenListen(`${readBack} Is that right?`);
+          await sayThenListen(`${readBack} Is that right?`, `${shownBack} Is that right?`);
         };
 
         switch (f.step) {
@@ -746,12 +751,12 @@ export function VoiceRequestAssistant() {
           case "phone": {
             const phone = parseSpokenPhone(text);
             if (!phone) return await fail("Sorry, I need a full UK phone number. Please say it digit by digit.");
-            return await confirm({ phone }, `I heard ${phoneForSpeech(phone)}.`);
+            return await confirm({ phone }, `I heard ${phoneForSpeech(phone)}.`, `I heard ${phone}.`);
           }
           case "postcode": {
             const postcode = parseSpokenPostcode(text);
             if (!postcode) return await fail("Sorry, I need your full postcode. For example, G 7 2, 8 F E.");
-            return await confirm({ postcode }, `I heard ${postcodeForSpeech(postcode)}.`);
+            return await confirm({ postcode }, `I heard ${postcodeForSpeech(postcode)}.`, `I heard ${postcode}.`);
           }
           case "concern": {
             const concern = matchConcern(text);
