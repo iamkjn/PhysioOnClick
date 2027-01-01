@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
-import { ChevronUp, MessageCircle, Phone, PhoneCall } from "lucide-react";
+import { MessageCircle, Phone, PhoneCall, X } from "lucide-react";
 
 import { MailIcon, WhatsAppIcon, recordContactTap } from "@/components/contact-options";
 import { useVisitorRegion } from "@/components/region-switch";
@@ -170,14 +170,19 @@ export function ContactBar() {
   // On the home page, phones hold the bar back until the visitor scrolls, so it
   // doesn't cover the hero's button (the CSS does the hiding).
   const [scrolled, setScrolled] = useState(false);
-  // Phones: WhatsApp, Email and Call live in a small sheet behind one
-  // "Message us" button, so the bar shows one main action plus one choice.
-  const [moreOpen, setMoreOpen] = useState(false);
-  useEffect(() => setMoreOpen(false), [pathname]);
+  // Phones: one floating "Talk to us" button in the corner that fans out
+  // Ring me back, WhatsApp, Email and Call. Wider screens show the bar.
+  // Remembers the page it was opened on, so moving to another page closes it.
+  const [openPath, setOpenPath] = useState<string | null>(null);
+  const moreOpen = openPath === pathname;
+  const setMoreOpen = (open: boolean | ((was: boolean) => boolean)) => {
+    const next = typeof open === "function" ? open(moreOpen) : open;
+    setOpenPath(next ? pathname : null);
+  };
   useEffect(() => {
     if (!moreOpen) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setMoreOpen(false);
+      if (e.key === "Escape") setOpenPath(null);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -196,11 +201,8 @@ export function ContactBar() {
   const topic = topicForPath(pathname);
   const message = contactBarMessage(pathname);
 
-  // The booking page already carries the contact options and the form itself,
-  // so phones get no second bar there (the CSS hides it).
   const classes = ["contact-bar"];
   if (pathname === "/" && !scrolled) classes.push("contact-bar--waiting");
-  if (pathname === "/book") classes.push("contact-bar--form");
   if (moreOpen) classes.push("contact-bar--open");
 
   return (
@@ -214,16 +216,6 @@ export function ContactBar() {
         </p>
         <p className="contact-bar-note">{message.short}</p>
         <div className="contact-bar-actions">
-          {showCallBack ? (
-            <Link
-              className="contact-bar-link contact-bar-link--callback"
-              href={VISIT_REQUEST_PATH}
-              onClick={() => trackGrowthEvent("book_now_click", { source: "contact_bar_callback" })}
-            >
-              <PhoneCall className="contact-icon" size={18} aria-hidden="true" />
-              Ring me back
-            </Link>
-          ) : null}
           <button
             type="button"
             className="contact-bar-link contact-bar-link--more"
@@ -231,11 +223,24 @@ export function ContactBar() {
             aria-controls="contact-bar-more"
             onClick={() => setMoreOpen((v) => !v)}
           >
-            <MessageCircle className="contact-icon" size={18} aria-hidden="true" />
-            Message us
-            <ChevronUp className="contact-more-chevron" size={16} aria-hidden="true" />
+            {moreOpen ? (
+              <X className="contact-icon" size={20} aria-hidden="true" />
+            ) : (
+              <MessageCircle className="contact-icon" size={20} aria-hidden="true" />
+            )}
+            {moreOpen ? "Close" : "Talk to us"}
           </button>
           <div className="contact-bar-more" id="contact-bar-more">
+            {showCallBack ? (
+              <Link
+                className="contact-bar-link contact-bar-link--callback"
+                href={VISIT_REQUEST_PATH}
+                onClick={() => trackGrowthEvent("book_now_click", { source: "contact_bar_callback" })}
+              >
+                <PhoneCall className="contact-icon" size={18} aria-hidden="true" />
+                Ring me back
+              </Link>
+            ) : null}
             <a
               className="contact-bar-link contact-bar-link--whatsapp"
               href={whatsappHref(topic)}

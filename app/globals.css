@@ -17986,15 +17986,29 @@ body:has(.contact-bar):has(.exlib-tray) .chat-drawer {
 }
 
 @media (max-width: 720px) {
-  /* 8px + 48px buttons + 8px, plus the 1px top border. One row, no sentence:
-     the page already says what it is for. */
+  /* Phones get no bar: one floating "Talk to us" button in the corner (like
+     Android's speed-dial) that fans out the ways to reach us. Nothing is
+     reserved at the bottom of the page. */
   body:has(.contact-bar) {
-    --contact-bar-h: 65px;
+    --contact-bar-h: 0px;
+    padding-bottom: 0;
   }
 
   .contact-bar {
-    padding-left: max(12px, env(safe-area-inset-left, 0px));
-    padding-right: max(12px, env(safe-area-inset-right, 0px));
+    left: auto;
+    right: max(14px, env(safe-area-inset-right, 0px));
+    bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+    z-index: 40;
+    padding: 0;
+    background: none;
+    border: 0;
+    box-shadow: none;
+  }
+
+  /* Keep clear of sticky Back/Next rows and trays at the bottom of the screen. */
+  body:has(.exlib-tray) .contact-bar,
+  body:has(.assessment-wizard__nav) .contact-bar {
+    bottom: calc(86px + env(safe-area-inset-bottom, 0px));
   }
 
   .contact-bar-lead,
@@ -18006,62 +18020,42 @@ body:has(.contact-bar):has(.exlib-tray) .chat-drawer {
     position: relative;
     z-index: 1;
     display: block;
-    padding: 8px 0;
+    margin: 0;
     min-height: 0;
-    background: var(--color-surface);
   }
 
-  /* One main action (Ring me back) and one choice (Message us). */
   .contact-bar-actions {
-    display: flex;
-    gap: 0.5rem;
-  }
-
-  .contact-bar-actions > .contact-bar-link {
-    flex: 1 1 0;
-    min-width: 0;
-    min-height: 48px;
-    padding: 0 0.6rem;
-    font-size: 0.98rem;
-    gap: 0.4rem;
-    white-space: nowrap;
-  }
-
-  .contact-bar-actions > .contact-bar-link--callback {
-    flex: 1.25 1 0;
+    display: block;
   }
 
   .contact-bar-link--more {
     display: inline-flex;
-    background: #FFFFFF;
+    min-height: 54px;
+    padding: 0 1.2rem 0 1rem;
+    border-radius: 999px;
+    background: var(--color-primary-dark);
     border-color: var(--color-primary-dark);
-    color: var(--color-primary-dark);
+    color: #FFFFFF;
     font-family: inherit;
+    font-size: 1rem;
     cursor: pointer;
+    box-shadow: 0 8px 24px rgba(4, 50, 70, 0.35);
   }
 
-  .contact-more-chevron {
-    transition: transform 160ms ease;
+  .contact-bar--open .contact-bar-link--more {
+    background: #FFFFFF;
+    color: var(--ink);
   }
 
-  .contact-bar--open .contact-more-chevron {
-    transform: rotate(180deg);
-  }
-
-  /* The sheet: opens upward from the bar, three full-width rows. */
+  /* The options fan out upward, right-aligned, each a labelled pill. */
   .contact-bar-more {
     position: absolute;
-    left: 0;
     right: 0;
-    bottom: calc(100% + 8px);
+    bottom: calc(100% + 12px);
     display: none;
     flex-direction: column;
-    gap: 0.5rem;
-    padding: 0.6rem;
-    background: var(--color-surface);
-    border: 1px solid var(--line);
-    border-radius: 16px;
-    box-shadow: 0 12px 32px rgba(4, 50, 70, 0.22);
+    align-items: flex-end;
+    gap: 0.6rem;
   }
 
   .contact-bar--open .contact-bar-more {
@@ -18069,12 +18063,13 @@ body:has(.contact-bar):has(.exlib-tray) .chat-drawer {
   }
 
   .contact-bar-more .contact-bar-link {
-    width: 100%;
-    min-height: 52px;
-    justify-content: flex-start;
-    padding: 0 1rem;
+    min-height: 50px;
+    padding: 0 1.15rem;
+    border-radius: 999px;
     font-size: 1rem;
-    gap: 0.7rem;
+    gap: 0.6rem;
+    white-space: nowrap;
+    box-shadow: 0 6px 18px rgba(4, 50, 70, 0.28);
   }
 
   .contact-bar-link--call {
@@ -18092,16 +18087,6 @@ body:has(.contact-bar):has(.exlib-tray) .chat-drawer {
     border: 0;
     padding: 0;
     background: rgba(10, 25, 40, 0.4);
-  }
-
-  /* The booking page has the form and its own contact options: no second bar. */
-  .contact-bar--form {
-    display: none;
-  }
-
-  body:has(.contact-bar--form) {
-    --contact-bar-h: 0px;
-    padding-bottom: 0;
   }
 
   /* The chat panel is a full-width sheet on phones; it covers the bar. */

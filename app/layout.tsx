@@ -6,7 +6,6 @@ import { Analytics } from "@/components/analytics";
 import { AnalyticsTracker } from "@/components/analytics-tracker";
 import { TrustpilotInviteScript } from "@/components/trustpilot-invite-script";
 import { ConnectivityOverlay } from "@/components/connectivity-overlay";
-import { ChatWidget } from "@/components/chat-widget";
 import { ContactBar } from "@/components/contact-bar";
 import { CookieConsent } from "@/components/cookie-consent";
 import { PersonProvider } from "@/components/person-provider";
@@ -136,9 +135,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             <Analytics />
             <AnalyticsTracker />
             <TrustpilotInviteScript />
-            {/* Hidden on the live site while the owner improves it (2026-11-25); still on
-                dev and localhost. To bring it back, render <ChatWidget /> unconditionally. */}
-            {process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID === "physioonclick-prod" ? null : <ChatWidget />}
+            {/* The AI chat assistant is hidden everywhere (live since 2026-11-25, dev
+                since 2027-01-01): the contact button replaces it. To bring it back,
+                render <ChatWidget /> here. */}
             <ConnectivityOverlay />
           </ToastProvider>
         </PersonProvider>
