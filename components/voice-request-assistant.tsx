@@ -618,10 +618,14 @@ export function VoiceRequestAssistant() {
         const a = f.answers;
         const outside = !postcodeCovered(a.postcode);
         const extra = !outside ? "" : a.visit === "video" ? " We'll arrange an online video assessment." : " Your postcode is outside our usual area, but we can still call you.";
-        await say(`${lead} Your details are on the screen, so I won't read them out again. Please have a quick look.${extra}`.trim());
-        if (f.epoch !== epoch) return;
-        if (f.alive && f.epoch === epoch)
-          await sayThenListen(RECORDED["Please read the points on the screen. If you accept them, say I agree."] ? "Please read the points on the screen. If you accept them, say I agree." : "Saying I agree means you accept our terms and cancellation policy, and our privacy policy, and ask for a visit within 14 days, which you can't cancel once it has taken place. Do you agree?");
+        // No long speech here: the details and the three points to accept are on the screen, so just show the
+        // prompt and listen at once. "I agree" (or tapping the button) is the consent record.
+        const prompt = `Your details and the points to accept are on the screen. Say "I agree" to send.${extra}`;
+        setCaption(prompt);
+        setTranscript((t) => [...t, { who: "assistant", text: prompt }]);
+        setSpeaking(false);
+        setUpTo(null);
+        if (f.alive && f.epoch === epoch) listen();
         return;
       }
       await sayThenListen(`${lead} ${promptFor(next, f.answers)}`.trim());
@@ -660,7 +664,7 @@ export function VoiceRequestAssistant() {
       setPhase("sent");
       f.step = "done";
       setStep("done");
-      await say(RECORDED["We'll call you within 24 to 48 hours to agree a time."] ? "Thank you. Your request has been sent. We'll call you within 24 to 48 hours to agree a time. Take care, goodbye." : `Thank you. Your request has been sent. We usually call within a day to agree a time. Take care, goodbye.`);
+      await say("Thank you. Your request has been sent. Take care, goodbye.");
     } catch (e) {
       const message = e instanceof Error ? e.message : "Sorry, that didn't send.";
       setError(message);
