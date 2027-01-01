@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Mic, MicOff, Send, Volume2, X } from "lucide-react";
+import { Keyboard, Mic, MicOff, RotateCcw, Send, Volume2, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { currentVisitSource } from "@/lib/growth-tracking";
@@ -19,6 +19,7 @@ import {
   parseSpokenPostcode,
   parseYesNo,
   phoneForSpeech,
+  pickBestVoice,
   postcodeCovered,
   postcodeForSpeech,
   VOICE_CONSENTS,
@@ -50,13 +51,28 @@ function recognitionCtor(): RecognitionCtor | null {
   return w.SpeechRecognition ?? w.webkitSpeechRecognition ?? null;
 }
 
-const PROMPTS: Record<string, string> = {
-  name: "What is your full name?",
-  phone: "What is the best phone number to call you on?",
-  postcode: "What is the postcode where the visit would be?",
-  concern: "In a sentence, what would you like help with?",
-  urgency: "How soon would you like a visit? You can say as soon as possible, this week, or I'm flexible.",
-};
+const firstName = (name: string) => name.trim().split(/\s+/)[0] ?? "";
+
+/** What the assistant asks at each step. Warmer once it knows the patient's name. */
+function promptFor(step: VoiceStep, a: VoiceAnswers): string {
+  const who = firstName(a.name);
+  switch (step) {
+    case "hello":
+      return "Can you hear me clearly? Just say yes.";
+    case "name":
+      return "First, what is your full name?";
+    case "phone":
+      return `What is the best phone number to reach you on${who ? `, ${who}` : ""}?`;
+    case "postcode":
+      return "And what is the postcode where the visit would be?";
+    case "concern":
+      return "In a sentence or two, what would you like help with?";
+    case "urgency":
+      return "How soon would you like a visit? You can say as soon as possible, this week, or I'm flexible.";
+    default:
+      return "";
+  }
+}
 
 const STEP_LABEL: Record<string, string> = {
   name: "Name",
@@ -64,48 +80,74 @@ const STEP_LABEL: Record<string, string> = {
   postcode: "Postcode",
   concern: "Help with",
   urgency: "How soon",
+  consent: "Agree",
 };
 
-type Bubble = { id: number; role: "assistant" | "you"; text: string };
+const GREETING =
+  "Hi, I'm the PhysioOnClick assistant, and we're here to help you. I'll ask a few quick questions to request your home visit, and you just answer out loud. If you can't hear me well, please turn your device volume up.";
+
 type Phase = "idle" | "running" | "sending" | "sent" | "stopped";
+type Orb = "speaking" | "listening" | "thinking" | "idle";
+
+/** Waits (briefly) for the browser to load its list of voices, then picks the most natural one. */
+async function bestVoice(): Promise<SpeechSynthesisVoice | null> {
+  if (typeof window === "undefined" || !("speechSynthesis" in window)) return null;
+  const synth = window.speechSynthesis;
+  let voices = synth.getVoices();
+  if (voices.length === 0) {
+    await new Promise<void>((resolve) => {
+      const done = () => {
+        synth.removeEventListener("voiceschanged", done);
+        resolve();
+      };
+      synth.addEventListener("voiceschanged", done);
+      window.setTimeout(done, 1500);
+    });
+    voices = synth.getVoices();
+  }
+  return pickBestVoice(voices);
+}
 
 /**
- * Talk-through version of the request form. A fixed script, not a free-form AI:
- * one question at a time, each answer read back and confirmed, then the three
- * agreements read out and agreed aloud before anything is sent. Typing always
- * works too, for browsers that cannot listen and for names that get misheard.
+ * Talk-through version of the request form, as a dialog. A fixed script, not a
+ * free-form AI: it greets, checks the patient can hear it, asks one question at
+ * a time, reads each answer back for a yes, then reads the three agreements and
+ * only sends after a spoken (or tapped) "I agree". Typing is a small fallback.
  */
 export function VoiceRequestAssistant() {
   const [phase, setPhase] = useState<Phase>("idle");
-  const [bubbles, setBubbles] = useState<Bubble[]>([]);
   const [answers, setAnswers] = useState<VoiceAnswers>(EMPTY_VOICE_ANSWERS);
-  const [step, setStep] = useState<VoiceStep>("name");
+  const [step, setStep] = useState<VoiceStep>("hello");
   const [listening, setListening] = useState(false);
   const [speaking, setSpeaking] = useState(false);
+  const [caption, setCaption] = useState("");
   const [heard, setHeard] = useState("");
+  const [lastYou, setLastYou] = useState("");
+  const [transcript, setTranscript] = useState<Array<{ who: "assistant" | "you"; text: string }>>([]);
   const [typed, setTyped] = useState("");
-  const [voiceOn, setVoiceOn] = useState(true);
+  const [showTyping, setShowTyping] = useState(false);
   const [micProblem, setMicProblem] = useState("");
   const [canListen, setCanListen] = useState(false);
+  const [needsTap, setNeedsTap] = useState(false);
+  const [volumeHelp, setVolumeHelp] = useState(false);
   const [error, setError] = useState("");
 
   // The conversation's working state lives in a ref so speech callbacks never see stale values.
   const flow = useRef({
-    step: "name" as VoiceStep,
+    step: "hello" as VoiceStep,
     mode: "ask" as "ask" | "confirm",
     pending: null as Partial<VoiceAnswers> | null,
     answers: EMPTY_VOICE_ANSWERS,
     editing: false,
     fails: 0,
     silence: 0,
-    voiceOn: true,
     canListen: false,
     alive: false,
-    busy: false,
+    epoch: 0,
+    gen: 0,
   });
   const recognition = useRef<Recognition | null>(null);
-  const bubbleId = useRef(0);
-  const logEnd = useRef<HTMLDivElement>(null);
+  const closeButton = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     const can = recognitionCtor() !== null;
@@ -113,11 +155,8 @@ export function VoiceRequestAssistant() {
     setCanListen(can);
   }, []);
 
-  useEffect(() => {
-    logEnd.current?.scrollIntoView?.({ block: "nearest" });
-  }, [bubbles]);
-
   const stopAudio = useCallback(() => {
+    flow.current.gen += 1; // Cancels any line still being spoken.
     try {
       recognition.current?.abort();
     } catch {
@@ -125,6 +164,7 @@ export function VoiceRequestAssistant() {
     }
     recognition.current = null;
     setListening(false);
+    setHeard("");
     if (typeof window !== "undefined" && "speechSynthesis" in window) window.speechSynthesis.cancel();
     setSpeaking(false);
   }, []);
@@ -134,52 +174,59 @@ export function VoiceRequestAssistant() {
     stopAudio();
   }, [stopAudio]);
 
-  const addBubble = useCallback((role: Bubble["role"], text: string) => {
-    bubbleId.current += 1;
-    const id = bubbleId.current;
-    setBubbles((b) => [...b, { id, role, text }]);
+  const open = phase !== "idle";
+
+  // Dialog behaviour: no page scroll behind it, focus moves into it.
+  useEffect(() => {
+    if (!open) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    closeButton.current?.focus();
+    return () => {
+      document.body.style.overflow = previous;
+    };
+  }, [open]);
+
+  /** Shows the line as a big caption and reads it aloud, a sentence at a time. */
+  const say = useCallback(async (text: string) => {
+    setCaption(text);
+    setTranscript((t) => [...t, { who: "assistant", text }]);
+    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+    const gen = flow.current.gen;
+    const synth = window.speechSynthesis;
+    synth.cancel();
+    const voice = await bestVoice();
+    const sentences = text.match(/[^.!?]+[.!?]*/g)?.map((s) => s.trim()).filter(Boolean) ?? [text];
+    setSpeaking(true);
+    for (const sentence of sentences) {
+      if (!flow.current.alive || flow.current.gen !== gen) break;
+      await new Promise<void>((resolve) => {
+        const u = new SpeechSynthesisUtterance(sentence);
+        u.lang = voice?.lang || "en-GB";
+        u.rate = 0.98;
+        u.pitch = 1;
+        u.volume = 1;
+        if (voice) u.voice = voice;
+        const timer = window.setTimeout(resolve, 14000);
+        const finish = () => {
+          window.clearTimeout(timer);
+          resolve();
+        };
+        u.onend = finish;
+        u.onerror = finish;
+        synth.speak(u);
+      });
+    }
+    if (flow.current.gen === gen) setSpeaking(false);
   }, []);
 
-  /** Shows the line, and reads it aloud (a sentence at a time) when the voice is on. */
-  const say = useCallback(
-    async (text: string) => {
-      addBubble("assistant", text);
-      if (!flow.current.voiceOn || typeof window === "undefined" || !("speechSynthesis" in window)) return;
-      const synth = window.speechSynthesis;
-      synth.cancel();
-      const voices = synth.getVoices();
-      const voice = voices.find((v) => v.lang === "en-GB") ?? voices.find((v) => v.lang.startsWith("en"));
-      const sentences = text.match(/[^.!?]+[.!?]*/g)?.map((s) => s.trim()).filter(Boolean) ?? [text];
-      setSpeaking(true);
-      for (const sentence of sentences) {
-        if (!flow.current.alive) break;
-        await new Promise<void>((resolve) => {
-          const u = new SpeechSynthesisUtterance(sentence);
-          u.lang = "en-GB";
-          u.rate = 0.95;
-          if (voice) u.voice = voice;
-          const timer = window.setTimeout(resolve, 12000);
-          u.onend = () => {
-            window.clearTimeout(timer);
-            resolve();
-          };
-          u.onerror = () => {
-            window.clearTimeout(timer);
-            resolve();
-          };
-          synth.speak(u);
-        });
-      }
-      setSpeaking(false);
-    },
-    [addBubble],
-  );
-
   const handleAnswerRef = useRef<(text: string) => void>(() => {});
+  const repromptRef = useRef<() => void>(() => {});
+  const listenRef = useRef<() => void>(() => {});
 
   const listen = useCallback(() => {
     const f = flow.current;
-    if (!f.alive || !f.canListen || !f.voiceOn) return;
+    if (!f.alive || !f.canListen) return;
     const Ctor = recognitionCtor();
     if (!Ctor) return;
     try {
@@ -203,26 +250,30 @@ export function VoiceRequestAssistant() {
     };
     rec.onerror = (e) => {
       if (e.error === "not-allowed" || e.error === "service-not-allowed") {
-        setMicProblem("The microphone is blocked. Allow it in your browser, or type your answers below.");
-        flow.current.voiceOn = false;
-        setVoiceOn(false);
+        setMicProblem("The microphone is blocked. Allow it in your browser's address bar, or type below.");
+        setShowTyping(true);
+        flow.current.canListen = false;
+        setCanListen(false);
       }
     };
     rec.onend = () => {
       setListening(false);
-      setHeard("");
       if (recognition.current !== rec) return;
       recognition.current = null;
       const text = finalText.trim();
       if (text) {
         flow.current.silence = 0;
+        setNeedsTap(false);
         handleAnswerRef.current(text);
         return;
       }
-      // Heard nothing: try once more, then wait for the mic button or typing.
+      setHeard("");
       flow.current.silence += 1;
-      if (flow.current.silence === 1 && flow.current.alive) listen();
-      else if (flow.current.silence === 2) addBubble("assistant", "I didn't catch that. Press the microphone to try again, or type your answer below.");
+      const n = flow.current.silence;
+      if (!flow.current.alive || !flow.current.canListen) return;
+      if (n === 1) listenRef.current(); // They may just be thinking: listen once more, quietly.
+      else if (n <= 3) repromptRef.current();
+      else setNeedsTap(true); // Stop nagging: wait for the microphone button.
     };
     recognition.current = rec;
     try {
@@ -231,36 +282,61 @@ export function VoiceRequestAssistant() {
     } catch {
       setListening(false);
     }
-  }, [addBubble]);
+  }, []);
 
-  /** Says the line, then opens the microphone. */
+  useEffect(() => {
+    listenRef.current = listen;
+  }, [listen]);
+
   const sayThenListen = useCallback(
     async (text: string) => {
+      const epoch = flow.current.epoch;
       await say(text);
-      if (flow.current.alive) listen();
+      // A newer answer may have interrupted this line: then it is no longer ours to continue.
+      if (flow.current.alive && flow.current.epoch === epoch) listen();
     },
     [say, listen],
   );
 
+  useEffect(() => {
+    repromptRef.current = () => {
+      const f = flow.current;
+      if (!f.alive) return;
+      if (f.step === "hello") {
+        setVolumeHelp(true);
+        void sayThenListen("I can't hear you yet. If you can hear me, say yes. If not, please turn your volume up.");
+      } else if (f.step === "consent") {
+        void sayThenListen("Sorry, I didn't hear you. Do you agree? Say I agree, or no.");
+      } else if (f.mode === "confirm") {
+        void sayThenListen("Sorry, I didn't hear you. Is that right? Please say yes or no.");
+      } else {
+        void sayThenListen(`Sorry, I didn't catch that. ${promptFor(f.step, f.answers)}`);
+      }
+    };
+  }, [sayThenListen]);
+
   const goStep = useCallback(
     async (next: VoiceStep, lead = "") => {
       const f = flow.current;
+      const epoch = f.epoch;
       f.step = next;
       f.mode = "ask";
       f.pending = null;
       f.fails = 0;
       f.silence = 0;
+      setNeedsTap(false);
       setStep(next);
       if (next === "consent") {
         const a = f.answers;
         const covered = postcodeCovered(a.postcode);
         const summary = `Here is your request. Name, ${a.name}. Phone, ${phoneForSpeech(a.phone)}. Postcode, ${postcodeForSpeech(a.postcode)}${covered ? "" : ", which is outside our usual area, but we can still call you"}. Help with, ${optionLabel(VISIT_CONCERNS, a.concern)}. How soon, ${optionLabel(URGENCY_OPTIONS, a.urgency)}.`;
         await say(`${lead} ${summary}`.trim());
+        if (f.epoch !== epoch) return;
         await say(`Before I send it, please listen to three agreements. ${VOICE_CONSENTS.join(" ")}`);
-        if (f.alive) await sayThenListen("Do you agree to all three? Say I agree, and I'll send your request. Or say no, or go back, to change something.");
+        if (f.alive && f.epoch === epoch) await sayThenListen("Do you agree to all three? Say I agree, and I'll send your request. Or say no, or go back, to change something.");
         return;
       }
-      await sayThenListen(`${lead} ${PROMPTS[next]}`.trim());
+      await sayThenListen(`${lead} ${promptFor(next, f.answers)}`.trim());
     },
     [say, sayThenListen],
   );
@@ -282,9 +358,9 @@ export function VoiceRequestAssistant() {
   const send = useCallback(async () => {
     const f = flow.current;
     stopAudio();
-    f.step = "sending";
     setPhase("sending");
     setError("");
+    setCaption("Sending your request…");
     try {
       const res = await fetch("/api/visit-request", {
         method: "POST",
@@ -296,13 +372,15 @@ export function VoiceRequestAssistant() {
       setPhase("sent");
       f.step = "done";
       setStep("done");
-      await say("Thank you. Your request has been sent. We usually call within a day to agree a time. Goodbye.");
+      const who = firstName(f.answers.name);
+      await say(`Thank you${who ? `, ${who}` : ""}. Your request has been sent. We usually call within a day to agree a time. Take care, goodbye.`);
     } catch (e) {
       const message = e instanceof Error ? e.message : "Sorry, that didn't send.";
       setError(message);
       setPhase("running");
       f.step = "consent";
       f.mode = "ask";
+      setStep("consent");
       await say(`${message} Nothing has been lost: you can press send again, or call ${PRACTICE_PHONE}.`);
     }
   }, [say, stopAudio]);
@@ -311,15 +389,16 @@ export function VoiceRequestAssistant() {
     async (raw: string) => {
       const f = flow.current;
       const text = raw.trim();
-      if (!text || f.busy || !f.alive) return;
-      f.busy = true;
+      if (!text || !f.alive) return;
+      f.epoch += 1; // Whatever was being said is over: this answer takes over.
       stopAudio();
-      addBubble("you", text);
+      setLastYou(text);
+      setTranscript((t) => [...t, { who: "you", text }]);
       try {
         if (isEmergencyText(text)) {
           setPhase("stopped");
           f.alive = false;
-          await say("If someone is badly hurt or in danger, please stop and call 999, or NHS 24 on 111. This form is not for emergencies.");
+          await say("If someone is badly hurt or in danger, please stop and call 999, or NHS 24 on 111. This request is not for emergencies.");
           return;
         }
         const command = parseCommand(text);
@@ -333,29 +412,38 @@ export function VoiceRequestAssistant() {
           f.answers = EMPTY_VOICE_ANSWERS;
           setAnswers(EMPTY_VOICE_ANSWERS);
           f.editing = false;
-          await goStep("name", "Starting again.");
+          await goStep("name", "Of course, let's start again.");
           return;
         }
         if (command === "back") {
-          const idx = VOICE_STEPS.indexOf(f.step);
-          await goStep(VOICE_STEPS[Math.max(idx - 1, 0)], "Going back.");
+          if (f.step === "hello" || f.step === "name") await goStep(f.step, "We're at the beginning.");
+          else await goStep(VOICE_STEPS[Math.max(VOICE_STEPS.indexOf(f.step) - 1, 0)], "Going back.");
           return;
         }
         if (command === "repeat") {
-          if (f.mode === "confirm" && f.pending) await sayThenListen("Let me say that again. Is that right? Say yes or no.");
+          if (f.mode === "confirm" && f.pending) await sayThenListen("Let me ask again. Is that right? Please say yes or no.");
           else await goStep(f.step);
+          return;
+        }
+
+        if (f.step === "hello") {
+          // Any reply shows they can hear us; only a clear "no" means the volume is too low.
+          if (parseYesNo(text) === false || /\b(can'?t|cannot|too quiet|quiet|low)\b/i.test(text)) {
+            setVolumeHelp(true);
+            await sayThenListen("No problem. Please turn your device volume up, or hold it closer. When you can hear me, say yes.");
+          } else {
+            setVolumeHelp(false);
+            await goStep("name", "Lovely.");
+          }
           return;
         }
 
         if (f.step === "consent") {
           const agreed = parseSpokenConsent(text);
-          if (agreed === true) {
-            await send();
-          } else if (agreed === false) {
-            await sayThenListen("That's fine, I have not sent anything. Say go back to change an answer, or stop to leave. You can also call us on " + PRACTICE_PHONE + ".");
-          } else {
-            await sayThenListen("I need a clear answer. Say I agree to send your request, or say no.");
-          }
+          if (agreed === true) await send();
+          else if (agreed === false)
+            await sayThenListen(`That's fine, I haven't sent anything. Say go back to change an answer, or stop to leave. You can also call us on ${PRACTICE_PHONE}.`);
+          else await sayThenListen("I need a clear answer. Say I agree to send your request, or say no.");
           return;
         }
 
@@ -367,16 +455,21 @@ export function VoiceRequestAssistant() {
             setAnswers(next);
             const pendingStep = f.step;
             f.pending = null;
+            const who = firstName(next.name);
             const lead =
-              pendingStep === "postcode"
-                ? postcodeCovered(next.postcode)
-                  ? "Good, that is inside our home visit area."
-                  : "That looks outside our usual area, but we can still call you to talk it through."
-                : "Thank you.";
+              pendingStep === "name"
+                ? `Nice to meet you${who ? `, ${who}` : ""}.`
+                : pendingStep === "postcode"
+                  ? postcodeCovered(next.postcode)
+                    ? "Good, that's inside our home visit area."
+                    : "That looks outside our usual area, but we can still call you to talk it through."
+                  : pendingStep === "concern"
+                    ? "Thank you. I'm sorry you're dealing with that."
+                    : "Got it.";
             await advance(lead);
           } else if (yn === false) {
             f.pending = null;
-            await goStep(f.step, "Sorry about that. Let's try again. You can also type it below.");
+            await goStep(f.step, "Sorry about that, let's try again.");
           } else {
             await sayThenListen("Please say yes, or no.");
           }
@@ -386,8 +479,8 @@ export function VoiceRequestAssistant() {
         // mode === "ask": read the answer back before keeping it.
         const fail = async (message: string) => {
           f.fails += 1;
-          const tip = f.fails >= 2 ? " You can also type it in the box below." : "";
-          await sayThenListen(`${message}${tip}`);
+          if (f.fails >= 2) setShowTyping(true);
+          await sayThenListen(message);
         };
         const confirm = async (pending: Partial<VoiceAnswers>, readBack: string) => {
           f.mode = "confirm";
@@ -403,18 +496,17 @@ export function VoiceRequestAssistant() {
           }
           case "phone": {
             const phone = parseSpokenPhone(text);
-            if (!phone) return await fail("Sorry, I need a full UK phone number, digit by digit.");
+            if (!phone) return await fail("Sorry, I need a full UK phone number. Please say it digit by digit.");
             return await confirm({ phone }, `I heard ${phoneForSpeech(phone)}.`);
           }
           case "postcode": {
             const postcode = parseSpokenPostcode(text);
-            if (!postcode) return await fail("Sorry, I need your full postcode, for example G 7 2, 8 F E.");
+            if (!postcode) return await fail("Sorry, I need your full postcode. For example, G 7 2, 8 F E.");
             return await confirm({ postcode }, `I heard ${postcodeForSpeech(postcode)}.`);
           }
           case "concern": {
             const concern = matchConcern(text);
-            const label = optionLabel(VISIT_CONCERNS, concern);
-            return await confirm({ concern, note: text }, `I've noted this as ${label}.`);
+            return await confirm({ concern, note: text }, `I've noted this as ${optionLabel(VISIT_CONCERNS, concern)}.`);
           }
           case "urgency": {
             const urgency = matchUrgency(text);
@@ -424,11 +516,11 @@ export function VoiceRequestAssistant() {
           default:
             return;
         }
-      } finally {
-        f.busy = false;
+      } catch (e) {
+        console.error("[voice-request]", e);
       }
     },
-    [addBubble, advance, goStep, say, sayThenListen, send, stopAudio],
+    [advance, goStep, say, sayThenListen, send, stopAudio],
   );
 
   useEffect(() => {
@@ -440,18 +532,23 @@ export function VoiceRequestAssistant() {
     f.alive = true;
     f.answers = EMPTY_VOICE_ANSWERS;
     f.editing = false;
-    f.voiceOn = true;
-    setVoiceOn(true);
-    setMicProblem("");
     setAnswers(EMPTY_VOICE_ANSWERS);
-    setBubbles([]);
+    setTranscript([]);
+    setCaption("");
+    setHeard("");
+    setLastYou("");
+    setMicProblem("");
+    setShowTyping(false);
+    setNeedsTap(false);
+    setVolumeHelp(false);
     setError("");
     setPhase("running");
-    await goStep(
-      "name",
-      "Hello, I'm the PhysioOnClick assistant. I'll ask a few quick questions to request your home visit, and read each answer back so you can check it. You can type instead at any time, and say stop to leave.",
-    );
-  }, [goStep]);
+    // Opened by a tap, so the browser lets it speak straight away.
+    f.step = "hello";
+    f.mode = "ask";
+    setStep("hello");
+    await sayThenListen(`${GREETING} ${promptFor("hello", EMPTY_VOICE_ANSWERS)}`);
+  }, [sayThenListen]);
 
   const close = useCallback(() => {
     flow.current.alive = false;
@@ -459,16 +556,31 @@ export function VoiceRequestAssistant() {
     setPhase("idle");
   }, [stopAudio]);
 
-  const toggleMic = () => {
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") close();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open, close]);
+
+  const tapMic = () => {
     if (listening) {
       stopAudio();
       return;
     }
-    flow.current.voiceOn = true;
-    setVoiceOn(true);
-    setMicProblem("");
+    flow.current.silence = 0;
+    setNeedsTap(false);
     stopAudio();
     listen();
+  };
+
+  const replay = () => {
+    stopAudio();
+    flow.current.alive = true;
+    if (flow.current.step === "hello") void sayThenListen(`${GREETING} ${promptFor("hello", flow.current.answers)}`);
+    else repromptRef.current();
   };
 
   const edit = (target: VoiceStep) => {
@@ -480,12 +592,12 @@ export function VoiceRequestAssistant() {
 
   if (phase === "idle") {
     return (
-      <div className="voice-assistant voice-assistant--closed">
-        <button type="button" className="voice-assistant-open" onClick={() => void start()}>
-          <Mic size={20} aria-hidden="true" />
+      <div className="voice-launch">
+        <button type="button" className="voice-launch-button" onClick={() => void start()}>
+          <span className="voice-launch-icon"><Mic size={22} aria-hidden="true" /></span>
           <span>
-            <strong>Request by voice</strong>
-            <small>Speak your answers instead of typing. About two minutes.</small>
+            <strong>Use voice request</strong>
+            <small>Just talk. We&rsquo;ll ask a few questions and listen. About two minutes.</small>
           </span>
         </button>
       </div>
@@ -494,125 +606,168 @@ export function VoiceRequestAssistant() {
 
   const done = phase === "sent";
   const stopped = phase === "stopped";
+  const sending = phase === "sending";
   const atConsent = step === "consent" && phase === "running";
+  const orb: Orb = speaking ? "speaking" : listening ? "listening" : sending ? "thinking" : "idle";
+  const statusText = done
+    ? "All done"
+    : stopped
+      ? "Nothing was sent"
+      : sending
+        ? "Sending…"
+        : speaking
+          ? "Speaking…"
+          : listening
+            ? "I'm listening…"
+            : needsTap
+              ? "Tap the microphone when you're ready"
+              : "One moment…";
+  const currentIdx = VOICE_STEPS.indexOf(step);
 
   return (
-    <section className="voice-assistant" aria-label="Voice request assistant">
-      <header className="voice-assistant-head">
-        <h2>
-          <Volume2 size={18} aria-hidden="true" /> Voice request
-        </h2>
-        <button type="button" className="voice-assistant-close" onClick={close} aria-label="Close voice assistant">
-          <X size={18} aria-hidden="true" />
-        </button>
-      </header>
+    <div className="voice-overlay" role="presentation">
+      <div className="voice-dialog" role="dialog" aria-modal="true" aria-labelledby="voice-dialog-title">
+        <header className="voice-dialog-head">
+          <h2 id="voice-dialog-title">PhysioOnClick assistant</h2>
+          <button ref={closeButton} type="button" className="voice-dialog-close" onClick={close} aria-label="Close voice request">
+            <X size={20} aria-hidden="true" />
+          </button>
+        </header>
 
-      <ol className="voice-assistant-steps" aria-label="Progress">
-        {VOICE_STEPS.map((s) => {
-          const idx = VOICE_STEPS.indexOf(s);
-          const current = VOICE_STEPS.indexOf(step);
-          const state = done || idx < current ? "done" : s === step ? "now" : "todo";
-          return <li key={s} data-state={state} aria-current={state === "now" ? "step" : undefined}>{s === "consent" ? "Agree" : STEP_LABEL[s]}</li>;
-        })}
-      </ol>
-
-      <div className="voice-assistant-log" aria-live="polite">
-        {bubbles.map((b) => (
-          <p key={b.id} className={`voice-bubble voice-bubble--${b.role}`}>{b.text}</p>
-        ))}
-        {heard ? <p className="voice-bubble voice-bubble--you voice-bubble--live">{heard}…</p> : null}
-        <div ref={logEnd} />
-      </div>
-
-      {(answers.name || answers.phone || answers.postcode || answers.concern || answers.urgency) && !done ? (
-        <dl className="voice-assistant-summary">
-          {(["name", "phone", "postcode", "concern", "urgency"] as const).map((k) => {
-            const value =
-              k === "concern" ? optionLabel(VISIT_CONCERNS, answers.concern) : k === "urgency" ? optionLabel(URGENCY_OPTIONS, answers.urgency) : answers[k];
-            if (!value) return null;
+        <ol className="voice-progress" aria-label="Progress">
+          {VOICE_STEPS.map((s, idx) => {
+            const state = done || idx < currentIdx ? "done" : s === step ? "now" : "todo";
             return (
-              <div key={k}>
-                <dt>{STEP_LABEL[k]}</dt>
-                <dd>
-                  {value}{" "}
-                  {!stopped ? (
-                    <button type="button" onClick={() => edit(k)} className="voice-link">Change</button>
-                  ) : null}
-                </dd>
-              </div>
+              <li key={s} data-state={state} aria-current={state === "now" ? "step" : undefined}>
+                {STEP_LABEL[s]}
+              </li>
             );
           })}
-        </dl>
-      ) : null}
+        </ol>
 
-      {atConsent ? (
-        <div className="voice-assistant-consent">
-          <ul>
-            <li>You agree to our <Link href="/terms">terms</Link> and <Link href="/cancellation-policy">cancellation policy</Link>.</li>
-            <li>You have read our <Link href="/privacy-policy">privacy policy</Link>, which explains how your information, including health information, is used to provide your care.</li>
-            <li>You ask for your appointment within 14 days if that suits, and understand that once it has taken place you can&rsquo;t cancel it.</li>
-          </ul>
-          <button type="button" className="button primary" onClick={() => void send()}>
-            <Send size={16} aria-hidden="true" /> I agree, send my request
-          </button>
+        <div className={`voice-orb voice-orb--${orb}`} aria-hidden="true">
+          <span className="voice-orb-ring" />
+          <span className="voice-orb-ring voice-orb-ring--2" />
+          <span className="voice-orb-core">{listening ? <Mic size={34} /> : <Volume2 size={34} />}</span>
         </div>
-      ) : null}
+        <p className="voice-status" role="status">{statusText}</p>
 
-      {done ? (
-        <p className="voice-assistant-done" role="status">
-          Request sent. We usually call within a day from <a href={PRACTICE_PHONE_HREF}>{PRACTICE_PHONE}</a>.
+        <p className="voice-caption" aria-live="polite">{caption}</p>
+        <p className={`voice-heard${heard ? " voice-heard--live" : ""}`}>
+          {heard ? `“${heard}…”` : lastYou && !done && !stopped ? `You said: “${lastYou}”` : "\u00a0"}
         </p>
-      ) : null}
-      {stopped ? (
-        <p className="voice-assistant-done" role="status">
-          Nothing has been sent. Call us on <a href={PRACTICE_PHONE_HREF}>{PRACTICE_PHONE}</a>, or use the forms below. In an emergency call 999 or NHS 24 on 111.
-        </p>
-      ) : null}
-      {error ? <p className="voice-assistant-error" role="alert">{error}</p> : null}
-      {micProblem ? <p className="voice-assistant-error" role="alert">{micProblem}</p> : null}
-      {!canListen && !done && !stopped ? (
-        <p className="voice-assistant-note">This browser can&rsquo;t listen, so I&rsquo;ll speak and you type your answers below. Chrome or Safari can also listen.</p>
-      ) : null}
 
-      {!done && !stopped ? (
-        <form
-          className="voice-assistant-input"
-          onSubmit={(e) => {
-            e.preventDefault();
-            const value = typed;
-            setTyped("");
-            void handleAnswer(value);
-          }}
-        >
-          {canListen ? (
-            <button
-              type="button"
-              className={`voice-mic${listening ? " voice-mic--on" : ""}`}
-              onClick={toggleMic}
-              aria-pressed={listening}
-              aria-label={listening ? "Stop listening" : "Start listening"}
-              disabled={phase === "sending"}
-            >
-              {listening ? <Mic size={22} aria-hidden="true" /> : <MicOff size={22} aria-hidden="true" />}
+        {(step === "hello" || volumeHelp) && !done && !stopped ? (
+          <div className="voice-tip" role="note">
+            <Volume2 size={18} aria-hidden="true" />
+            <span>Can&rsquo;t hear me? Turn your device volume up, then press play again.</span>
+            <button type="button" onClick={replay}>Play again</button>
+            {step === "hello" ? <button type="button" onClick={() => void handleAnswer("yes")}>I can hear you</button> : null}
+          </div>
+        ) : null}
+
+        {(answers.name || answers.phone || answers.postcode || answers.concern || answers.urgency) && !done && !stopped ? (
+          <ul className="voice-chips" aria-label="What you've told us">
+            {(["name", "phone", "postcode", "concern", "urgency"] as const).map((k) => {
+              const value =
+                k === "concern" ? optionLabel(VISIT_CONCERNS, answers.concern) : k === "urgency" ? optionLabel(URGENCY_OPTIONS, answers.urgency) : answers[k];
+              if (!value) return null;
+              return (
+                <li key={k}>
+                  <span>{STEP_LABEL[k]}</span> <strong>{value}</strong>
+                  <button type="button" onClick={() => edit(k)} aria-label={`Change ${STEP_LABEL[k]}`}>Change</button>
+                </li>
+              );
+            })}
+          </ul>
+        ) : null}
+
+        {atConsent ? (
+          <div className="voice-consent">
+            <ul>
+              <li>You agree to our <Link href="/terms">terms</Link> and <Link href="/cancellation-policy">cancellation policy</Link>.</li>
+              <li>You have read our <Link href="/privacy-policy">privacy policy</Link>, which explains how your information, including health information, is used to provide your care.</li>
+              <li>You ask for your appointment within 14 days if that suits, and understand that once it has taken place you can&rsquo;t cancel it.</li>
+            </ul>
+            <button type="button" className="button primary" onClick={() => void send()}>
+              <Send size={16} aria-hidden="true" />&nbsp;I agree, send my request
             </button>
-          ) : null}
-          <label className="sr-only" htmlFor="voice-typed">Type your answer</label>
-          <input
-            id="voice-typed"
-            value={typed}
-            onChange={(e) => setTyped(e.target.value)}
-            placeholder={listening ? "Listening… or type here" : speaking ? "Speaking…" : "Type your answer"}
-            autoComplete="off"
-            disabled={phase === "sending"}
-          />
-          <button type="submit" className="button secondary" disabled={!typed.trim() || phase === "sending"}>Answer</button>
-        </form>
-      ) : null}
+          </div>
+        ) : null}
 
-      <p className="voice-assistant-note">
-        Your browser turns your voice into text and may use its own speech service to do it. We don&rsquo;t record your voice; only the answers you confirm are sent.
-        {voiceOn ? null : " Voice is off."}
-      </p>
-    </section>
+        {done ? (
+          <p className="voice-result" role="status">
+            Request sent. We usually call within a day from <a href={PRACTICE_PHONE_HREF}>{PRACTICE_PHONE}</a>.
+            <button type="button" className="button secondary" onClick={close}>Close</button>
+          </p>
+        ) : null}
+        {stopped ? (
+          <p className="voice-result" role="status">
+            Nothing has been sent. Call us on <a href={PRACTICE_PHONE_HREF}>{PRACTICE_PHONE}</a>, or use the forms on the page. In an emergency call 999, or NHS 24 on 111.
+            <button type="button" className="button secondary" onClick={close}>Close</button>
+          </p>
+        ) : null}
+        {error ? <p className="voice-error" role="alert">{error}</p> : null}
+        {micProblem ? <p className="voice-error" role="alert">{micProblem}</p> : null}
+        {!canListen && !done && !stopped ? (
+          <p className="voice-note">This browser can&rsquo;t listen. I&rsquo;ll speak, and you can type your answers. Chrome, Edge or Safari can also listen.</p>
+        ) : null}
+
+        {!done && !stopped ? (
+          <div className="voice-controls">
+            {canListen ? (
+              <button
+                type="button"
+                className={`voice-mic${listening ? " voice-mic--on" : ""}`}
+                onClick={tapMic}
+                aria-pressed={listening}
+                aria-label={listening ? "Stop listening" : "Tap to speak"}
+                disabled={sending}
+              >
+                {listening ? <Mic size={24} aria-hidden="true" /> : <MicOff size={24} aria-hidden="true" />}
+                <span>{listening ? "Listening" : "Tap to speak"}</span>
+              </button>
+            ) : null}
+            <button type="button" className="voice-ghost" onClick={replay} disabled={sending}>
+              <RotateCcw size={16} aria-hidden="true" /> Say that again
+            </button>
+            <button type="button" className="voice-ghost" onClick={() => setShowTyping((v) => !v)} aria-expanded={showTyping}>
+              <Keyboard size={16} aria-hidden="true" /> {showTyping ? "Hide typing" : "Type instead"}
+            </button>
+          </div>
+        ) : null}
+
+        {showTyping && !done && !stopped ? (
+          <form
+            className="voice-typing"
+            onSubmit={(e) => {
+              e.preventDefault();
+              const value = typed;
+              setTyped("");
+              void handleAnswer(value);
+            }}
+          >
+            <label className="sr-only" htmlFor="voice-typed">Type your answer</label>
+            <input id="voice-typed" value={typed} onChange={(e) => setTyped(e.target.value)} placeholder="Type your answer" autoComplete="off" disabled={sending} />
+            <button type="submit" className="button secondary" disabled={!typed.trim() || sending}>Answer</button>
+          </form>
+        ) : null}
+
+        {transcript.length > 0 ? (
+          <details className="voice-transcript">
+            <summary>See the conversation</summary>
+            <ol>
+              {transcript.map((t, i) => (
+                <li key={i} data-who={t.who}><strong>{t.who === "you" ? "You" : "Assistant"}:</strong> {t.text}</li>
+              ))}
+            </ol>
+          </details>
+        ) : null}
+
+        <p className="voice-note">
+          Your browser turns your voice into text and may use its own speech service to do it. We don&rsquo;t record your voice; only the answers you confirm are sent.
+        </p>
+      </div>
+    </div>
   );
 }
