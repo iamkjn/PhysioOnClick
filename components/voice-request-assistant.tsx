@@ -35,7 +35,7 @@ import { PAUSE, readBackSequence } from "@/lib/voice-spell";
 import { captionWords, sentenceOffsets, splitSentences, weightedChars, wordState } from "@/lib/voice-tts";
 
 /** Playback speed of the voice (the recordings are a little slow for a phone call). */
-const SPEECH_SPEED = 1.3;
+const SPEECH_SPEED = 1.08;
 /** Extra volume on top of the recordings, held below clipping by a limiter. */
 const VOICE_GAIN = 1.8;
 
@@ -446,6 +446,8 @@ export function VoiceRequestAssistant() {
     const spelled = !!seq && seq.every((k) => k === PAUSE || !!RECORDED[k]);
     const live = sentences.map((s, idx) => (RECORDED[s] || (idx === 0 && spelled) || Date.now() < liveDownUntil.current ? null : fetchLive(s)));
     const current = () => flow.current.alive && flow.current.gen === gen;
+    // Let the audio output settle after a stop/skip, so the first word is not swallowed.
+    await new Promise<void>((r) => window.setTimeout(r, 180));
     for (let i = 0; i < sentences.length; i++) {
       if (!current()) break;
       const sentence = sentences[i];
@@ -790,17 +792,17 @@ export function VoiceRequestAssistant() {
           case "name": {
             const name = parseSpokenName(text);
             if (!name) return await fail("Sorry, I didn't catch your name. Please say your first and last name.");
-            return await confirm({ name }, `I heard ${name}.`);
+            return await confirm({ name }, `${name}.`);
           }
           case "phone": {
             const phone = parseSpokenPhone(text);
             if (!phone) return await fail("Sorry, I need a full UK phone number. Please say it digit by digit.");
-            return await confirm({ phone }, `I heard ${phoneForSpeech(phone)}.`, `I heard ${phone}.`, readBackSequence(phone));
+            return await confirm({ phone }, `${phoneForSpeech(phone)}.`, `${phone}.`, readBackSequence(phone));
           }
           case "postcode": {
             const postcode = parseSpokenPostcode(text);
             if (!postcode) return await fail("Sorry, I need your full postcode. For example, G 7 2, 8 F E.");
-            return await confirm({ postcode }, `I heard ${postcodeForSpeech(postcode)}.`, `I heard ${postcode}.`, readBackSequence(postcode));
+            return await confirm({ postcode }, `${postcodeForSpeech(postcode)}.`, `${postcode}.`, readBackSequence(postcode));
           }
           case "concern": {
             const concern = matchConcern(text);

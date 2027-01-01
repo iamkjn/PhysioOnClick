@@ -21,7 +21,7 @@ export const PAUSE = "|";
 
 /** Every line that has to be recorded for read-backs. */
 export function spellClipLines(): string[] {
-  return Array.from(new Set([HEARD_CLIP, ...DIGIT_WORDS, ...Object.values(LETTER_WORDS)]));
+  return Array.from(new Set([...DIGIT_WORDS, ...Object.values(LETTER_WORDS)]));
 }
 
 /**
@@ -31,7 +31,7 @@ export function spellClipLines(): string[] {
 export function readBackSequence(value: string): string[] | null {
   const groups = value.trim().toLowerCase().split(/\s+/).filter(Boolean);
   if (groups.length === 0) return null;
-  const out: string[] = [HEARD_CLIP];
+  const out: string[] = [];
   for (let g = 0; g < groups.length; g++) {
     if (g > 0) out.push(PAUSE);
     for (const ch of groups[g]) {
