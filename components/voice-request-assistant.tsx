@@ -31,6 +31,35 @@ import { optionLabel, URGENCY_OPTIONS, VISIT_CONCERNS } from "@/lib/visit-reques
 import manifest from "@/lib/voice-manifest.json";
 import { captionWords, sentenceOffsets, splitSentences, wordState } from "@/lib/voice-tts";
 
+/** Playback speed of the voice (the recordings are a little slow for a phone call). */
+const SPEECH_SPEED = 1.15;
+/** Extra volume on top of the recordings, held below clipping by a limiter. */
+const VOICE_GAIN = 1.8;
+
+/** Routes an audio element through a gain + limiter once, so the assistant is easy to hear. Silently skipped where unsupported. */
+const boosted = new WeakSet<HTMLAudioElement>();
+function boost(el: HTMLAudioElement) {
+  if (boosted.has(el)) return;
+  boosted.add(el);
+  try {
+    const Ctx = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!Ctx) return;
+    const ctx = new Ctx();
+    const gain = ctx.createGain();
+    gain.gain.value = VOICE_GAIN;
+    const limiter = ctx.createDynamicsCompressor();
+    limiter.threshold.value = -6;
+    limiter.knee.value = 3;
+    limiter.ratio.value = 20;
+    limiter.attack.value = 0.003;
+    limiter.release.value = 0.15;
+    ctx.createMediaElementSource(el).connect(gain).connect(limiter).connect(ctx.destination);
+    void ctx.resume();
+  } catch {
+    // Plain playback still works.
+  }
+}
+
 /** Lines recorded once and stored on the site (public/voice): sentence -> file. */
 const RECORDED = manifest as Record<string, string>;
 
@@ -248,6 +277,12 @@ export function VoiceRequestAssistant() {
   const playClip = useCallback((url: string, onProgress: (fraction: number) => void) => {
     const el = audio.current ?? new Audio();
     audio.current = el;
+    // A little brisker than the recording, pitch unchanged; and louder through a soft limiter.
+    // Browsers reset the rate when a new clip loads, so set the default rate too.
+    el.defaultPlaybackRate = SPEECH_SPEED;
+    el.playbackRate = SPEECH_SPEED;
+    el.preservesPitch = true;
+    boost(el);
     return new Promise<boolean>((resolve) => {
       let raf = 0;
       const tick = () => {
@@ -267,6 +302,7 @@ export function VoiceRequestAssistant() {
       el.addEventListener("pause", onEnd);
       el.addEventListener("error", onError);
       el.src = url;
+      el.playbackRate = SPEECH_SPEED;
       el.volume = 1;
       el.play().then(() => {
         raf = requestAnimationFrame(tick);
@@ -282,7 +318,7 @@ export function VoiceRequestAssistant() {
     await new Promise<void>((resolve) => {
       const u = new SpeechSynthesisUtterance(sentence);
       u.lang = voice?.lang || "en-GB";
-      u.rate = 0.98;
+      u.rate = 1.08;
       u.pitch = 1;
       u.volume = 1;
       if (voice) u.voice = voice;
@@ -291,7 +327,7 @@ export function VoiceRequestAssistant() {
       let reported = 0;
       let raf = 0;
       const tick = () => {
-        onProgress(Math.max(reported, Math.min((performance.now() - startedAt) / (sentence.length * 65), 0.97)));
+        onProgress(Math.max(reported, Math.min((performance.now() - startedAt) / (sentence.length * 58), 0.97)));
         raf = requestAnimationFrame(tick);
       };
       u.onboundary = (e) => {
@@ -368,6 +404,7 @@ export function VoiceRequestAssistant() {
     rec.continuous = false;
     rec.interimResults = true;
     let finalText = "";
+    let lastInterim = "";
     rec.onresult = (e) => {
       let interim = "";
       for (let i = e.resultIndex; i < e.results.length; i++) {
@@ -375,21 +412,29 @@ export function VoiceRequestAssistant() {
         if (r.isFinal) finalText += r[0].transcript;
         else interim += r[0].transcript;
       }
+      if (interim) lastInterim = interim;
       setHeard(finalText || interim);
     };
     rec.onerror = (e) => {
       if (e.error === "not-allowed" || e.error === "service-not-allowed") {
         setMicProblem("The microphone is blocked. Allow it in your browser's address bar, or type below.");
-        setShowTyping(true);
-        flow.current.canListen = false;
-        setCanListen(false);
+      } else if (e.error === "network" || e.error === "language-not-supported") {
+        // Some browsers (Chromium-based ones without Google's speech service) cannot turn speech into text at all.
+        setMicProblem("This browser can't hear speech. Please open this page in Chrome, Edge or Safari, or type your answers below.");
+      } else if (e.error === "audio-capture") {
+        setMicProblem("I can't find a microphone on this device. You can type your answers below.");
+      } else {
+        return;
       }
+      setShowTyping(true);
+      flow.current.canListen = false;
+      setCanListen(false);
     };
     rec.onend = () => {
       setListening(false);
       if (recognition.current !== rec) return;
       recognition.current = null;
-      const text = finalText.trim();
+      const text = (finalText || lastInterim).trim();
       if (text) {
         flow.current.silence = 0;
         setNeedsTap(false);
@@ -674,6 +719,7 @@ export function VoiceRequestAssistant() {
     setPhase("running");
     // Opened by a tap: unlock audio playback now (Safari), and start making the first lines.
     audio.current ??= new Audio();
+    boost(audio.current); // Inside the tap, so the browser lets the volume boost run.
     audio.current.src = SILENT_WAV;
     void audio.current.play().catch(() => {});
     f.step = "hello";

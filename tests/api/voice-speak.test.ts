@@ -44,11 +44,11 @@ describe("POST /api/voice/speak", () => {
     runMock.mockResolvedValueOnce(new Response(new Uint8Array([1, 2, 3]), { status: 200 }));
     const res = await POST(req({ text: "I heard Jane Smith." }));
     expect(res.status).toBe(200);
-    expect(res.headers.get("Content-Type")).toBe("audio/mpeg");
+    expect(res.headers.get("Content-Type")).toBe("audio/wav");
     expect(new Uint8Array(await res.arrayBuffer())).toEqual(new Uint8Array([1, 2, 3]));
     expect(runMock).toHaveBeenCalledWith(
       "@cf/deepgram/aura-1",
-      { text: "I heard Jane Smith.", speaker: "athena", encoding: "mp3" },
+      { text: "I heard Jane Smith.", speaker: "athena", encoding: "linear16", container: "wav", sample_rate: 24000 },
       { returnRawResponse: true },
     );
   });

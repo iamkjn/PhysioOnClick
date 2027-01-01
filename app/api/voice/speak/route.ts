@@ -43,7 +43,7 @@ export async function POST(request: Request) {
   try {
     const res = await ai.run(
       TTS_MODEL,
-      { text: spokenText(text), speaker: TTS_SPEAKER, encoding: "mp3" },
+      { text: spokenText(text), speaker: TTS_SPEAKER, encoding: "linear16", container: "wav", sample_rate: 24000 },
       { returnRawResponse: true },
     );
     if (!res.ok || !res.body) {
@@ -52,7 +52,7 @@ export async function POST(request: Request) {
     }
     return new Response(res.body, {
       status: 200,
-      headers: { "Content-Type": "audio/mpeg", "Cache-Control": "private, max-age=3600" },
+      headers: { "Content-Type": "audio/wav", "Cache-Control": "private, max-age=3600" },
     });
   } catch (error) {
     // Includes the free daily allowance running out.
