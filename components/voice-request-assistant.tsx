@@ -35,7 +35,9 @@ import { PAUSE, readBackSequence } from "@/lib/voice-spell";
 import { captionWords, sentenceOffsets, splitSentences, weightedChars, wordState } from "@/lib/voice-tts";
 
 /** Playback speed of the voice (the recordings are a little slow for a phone call). */
-const SPEECH_SPEED = 1.08;
+const SPEECH_SPEED = 1.0;
+/** A calm gap between sentences, so nothing sounds rushed. */
+const SENTENCE_PAUSE_MS = 450;
 /** Extra volume on top of the recordings, held below clipping by a limiter. */
 const VOICE_GAIN = 1.8;
 
@@ -135,7 +137,10 @@ function promptFor(step: VoiceStep, _a: VoiceAnswers): string {
     case "concern":
       return "In a sentence or two, what would you like help with?";
     case "urgency":
-      return "How soon would you like a visit? You can say: as soon as possible. This week. Or, I'm flexible.";
+      // The three-option wording is used once its clips are recorded; until then the older recorded line plays.
+      return RECORDED["Please choose one of these."] && RECORDED["As soon as possible."]
+        ? "How soon would you like a visit? Please choose one of these. As soon as possible. This week. Or, I'm flexible."
+        : "How soon would you like a visit? You can say as soon as possible, this week, or I'm flexible.";
     default:
       return "";
   }
@@ -459,6 +464,7 @@ export function VoiceRequestAssistant() {
       const played = spellThis ? await playSequence(seq!, current, onProgress) : url ? await playClip(url, onProgress) : false;
       if (!played && current()) await browserSpeak(sentence, gen, onProgress);
       if (current()) mark(offsets[i] + shownSentences[i].length);
+      if (current() && i < sentences.length - 1) await new Promise<void>((r) => window.setTimeout(r, SENTENCE_PAUSE_MS));
     }
     if (flow.current.gen === gen) {
       setSpeaking(false);
@@ -1005,6 +1011,16 @@ export function VoiceRequestAssistant() {
             <span>Can&rsquo;t hear me? Turn your device volume up, then press play again.</span>
             <button type="button" onClick={replay}>Play again</button>
             {step === "hello" ? <button type="button" onClick={() => void handleAnswer("yes")}>I can hear you</button> : null}
+          </div>
+        ) : null}
+
+        {step === "urgency" && phase === "running" && !done ? (
+          <div className="voice-options" role="group" aria-label="How soon would you like a visit?">
+            {["As soon as possible", "This week", "I'm flexible"].map((label) => (
+              <button key={label} type="button" onClick={() => void handleAnswer(label)}>
+                {label}
+              </button>
+            ))}
           </div>
         ) : null}
 

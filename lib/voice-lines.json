@@ -18,9 +18,6 @@
   "And what is the postcode where the visit would be?",
   "In a sentence or two, what would you like help with?",
   "How soon would you like a visit?",
-  "You can say: as soon as possible.",
-  "This week.",
-  "Or, I'm flexible.",
   "Lovely.",
   "Got it.",
   "Thank you.",
@@ -115,6 +112,9 @@
   "double you",
   "ex",
   "why",
-  "zed"
+  "zed",
+  "Please choose one of these.",
+  "Or, I'm flexible.",
+  "You can say as soon as possible, this week, or I'm flexible."
  ]
 }
