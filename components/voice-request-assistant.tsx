@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Keyboard, Mic, MicOff, RotateCcw, Send, Volume2, X } from "lucide-react";
+import { ChevronRight, Keyboard, Mic, MicOff, RotateCcw, Send, Volume2, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { currentVisitSource } from "@/lib/growth-tracking";
@@ -34,7 +34,7 @@ import manifest from "@/lib/voice-manifest.json";
 import { captionWords, sentenceOffsets, splitSentences, wordState } from "@/lib/voice-tts";
 
 /** Playback speed of the voice (the recordings are a little slow for a phone call). */
-const SPEECH_SPEED = 1.15;
+const SPEECH_SPEED = 1.3;
 /** Extra volume on top of the recordings, held below clipping by a limiter. */
 const VOICE_GAIN = 1.8;
 
@@ -351,7 +351,7 @@ export function VoiceRequestAssistant() {
     await new Promise<void>((resolve) => {
       const u = new SpeechSynthesisUtterance(sentence);
       u.lang = voice?.lang || "en-GB";
-      u.rate = 1.08;
+      u.rate = 1.2;
       u.pitch = 1;
       u.volume = 1;
       if (voice) u.voice = voice;
@@ -835,6 +835,15 @@ export function VoiceRequestAssistant() {
     listen();
   };
 
+  /** Moves on once they have read the line on screen: stops the voice and opens the microphone. */
+  const skip = () => {
+    flow.current.gen += 1;
+    audio.current?.pause();
+    if (typeof window !== "undefined" && "speechSynthesis" in window) window.speechSynthesis.cancel();
+    setSpeaking(false);
+    setUpTo(null);
+  };
+
   const replay = () => {
     stopAudio();
     flow.current.alive = true;
@@ -997,6 +1006,11 @@ export function VoiceRequestAssistant() {
               >
                 {listening ? <Mic size={24} aria-hidden="true" /> : <MicOff size={24} aria-hidden="true" />}
                 <span>{listening ? "Listening" : "Tap to speak"}</span>
+              </button>
+            ) : null}
+            {speaking ? (
+              <button type="button" className="voice-skip" onClick={skip}>
+                Skip <ChevronRight size={16} aria-hidden="true" />
               </button>
             ) : null}
             <button type="button" className="voice-ghost" onClick={replay} disabled={sending}>
