@@ -17981,6 +17981,11 @@ body:has(.contact-bar):has(.exlib-tray) .chat-drawer {
   }
 }
 
+@media (min-width: 721px) {
+  .contact-bar--phone-only { display: none; }
+  body:has(.contact-bar--phone-only) { --contact-bar-h: 0px; padding-bottom: 0; }
+}
+
 @media (max-width: 720px) {
   /* Phones get no bar: one floating "Talk to us" button in the corner (like
      Android's speed-dial) that fans out the ways to reach us. Nothing is
@@ -18589,6 +18594,9 @@ body:has(.contact-bar):has(.exlib-tray) .chat-drawer {
 .request-intro { max-width: 640px; margin: 0 0 2rem; display: flex; flex-direction: column; gap: 0.8rem; }
 .request-intro h1 { margin: 0; font-size: clamp(1.6rem, 3vw, 2.1rem); }
 .request-intro .contact-options { margin: 0; }
+.request-contact { max-width: 640px; margin: 0 0 2rem; }
+.request-contact .contact-options { margin: 0; }
+.request-intro { margin-bottom: 0.8rem; }
 .request-layout--callback-first { grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); }
 @media (max-width: 900px) { .request-layout { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 520px) {
@@ -19347,6 +19355,32 @@ body:has(.cookie-consent) .chat-trigger { bottom: calc(var(--contact-bar-h, 0px)
   }
   .contact-options-buttons { flex-direction: column; }
   .contact-options-buttons .contact-option { width: 100%; min-height: 50px; }
+}
+
+/* Request page on phones: a compact "who you'll see" card, the forms straight
+   after it, and the WhatsApp / email / phone options under the forms. */
+@media (max-width: 760px) {
+  .request-page { display: flex; flex-direction: column; }
+  .request-page > .request-intro { order: 1; margin-bottom: 1.25rem; }
+  .request-page > .request-layout { order: 2; }
+  .request-page > .request-contact { order: 3; margin-top: 2rem; }
+  .request-page > .request-below { order: 4; }
+  .visit-request-physio {
+    grid-template-columns: 64px minmax(0, 1fr);
+    gap: 0.25rem 0.85rem;
+    align-items: center;
+  }
+  .visit-request-physio > div { display: contents; }
+  .visit-request-physio .visit-request-photo {
+    grid-row: 1 / span 2;
+    width: 64px;
+    height: 64px;
+    border-radius: 999px;
+    object-position: center 20%;
+  }
+  .visit-request-physio > div > strong { grid-column: 2; align-self: end; }
+  .visit-request-physio > div > p.muted { grid-column: 2; align-self: start; margin: 0; font-size: 0.92rem; line-height: 1.35; }
+  .visit-request-physio > div > p:not(.muted) { grid-column: 1 / -1; margin-top: 0.5rem; font-size: 0.95rem; }
 }
 
 /* Cookie notice on phones: a slim strip at the very top of the page that

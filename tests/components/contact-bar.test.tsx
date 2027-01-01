@@ -40,6 +40,7 @@ const BAR_PAGES = [
   "/online-physiotherapy-scotland",
   "/book",
   "/book/success",
+  "/request-visit",
   "/exercises",
   "/exercises/spanish-squat",
   "/exercises/area/knee",
@@ -60,7 +61,6 @@ describe("showContactBar", () => {
     "/admin",
     "/patient",
     "/plan",
-    "/request-visit",
     "/embed/exercises/clam-shell",
     "/privacy-policy",
     "/auth/verify",
@@ -193,6 +193,15 @@ describe("ContactBar", () => {
     pathname = "/exercises/clam-shell";
     render(<ContactBar />);
     expect(screen.getByRole("link", { name: /ring me back/i })).toBeInTheDocument();
+  });
+
+  it("on the call-back form itself, offers WhatsApp, Email and Call but no Ring me back", () => {
+    pathname = "/request-visit";
+    render(<ContactBar />);
+    expect(screen.queryByRole("link", { name: /ring me back/i })).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /whatsapp/i })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /email/i })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /call 07557/i })).toBeInTheDocument();
   });
 
   it("doesn't promise a call back in the contact page message", () => {

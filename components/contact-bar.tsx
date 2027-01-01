@@ -38,6 +38,7 @@ const BAR_PATHS = new Set([
   "/cancellation-policy",
   "/book",
   "/book/success",
+  "/request-visit",
   "/exercises",
   "/blog",
   "/guides",
@@ -197,12 +198,15 @@ export function ContactBar() {
   // "Call me back" leads to the Glasgow home-visit form, so overseas readers
   // don't get it. The region is "unknown" in the static HTML and until the
   // browser answers, so UK readers never see the button pop in late.
-  const showCallBack = region !== "overseas";
+  // Nor on the call-back form itself, where it would only link to the same page.
+  const showCallBack = region !== "overseas" && pathname !== "/request-visit";
   const topic = topicForPath(pathname);
   const message = contactBarMessage(pathname);
 
   const classes = ["contact-bar"];
   if (pathname === "/" && !scrolled) classes.push("contact-bar--waiting");
+  // The call-back form page already lists every way to reach us on wide screens.
+  if (pathname === "/request-visit") classes.push("contact-bar--phone-only");
   if (moreOpen) classes.push("contact-bar--open");
 
   return (

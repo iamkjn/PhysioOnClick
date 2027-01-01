@@ -35,7 +35,7 @@ export const metadata: Metadata = {
 export default function RequestVisitPage() {
   return (
     <div className="site-shell">
-      <section className="page-section">
+      <section className="page-section request-page">
         {/* Most people arrive here cold from a post, so: who, what it costs and
             the easiest ways to ask come before the full form. */}
         <div className="request-intro">
@@ -61,6 +61,9 @@ export default function RequestVisitPage() {
               </p>
             </div>
           </div>
+        </div>
+        {/* Phones: the forms come first and this sits under them (CSS order). */}
+        <div className="request-contact">
           <ContactOptions topic="home-visit" source="request_visit_page" />
         </div>
         <div className="request-layout request-layout--callback-first">
