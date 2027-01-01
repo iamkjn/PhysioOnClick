@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { ChevronRight, Keyboard, Mic, MicOff, RotateCcw, Send, Volume2, X } from "lucide-react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 
 import { currentVisitSource } from "@/lib/growth-tracking";
 import { PRACTICE_PHONE, PRACTICE_PHONE_HREF } from "@/lib/practice-contact";
@@ -135,7 +135,7 @@ function promptFor(step: VoiceStep, _a: VoiceAnswers): string {
     case "concern":
       return "In a sentence or two, what would you like help with?";
     case "urgency":
-      return "How soon would you like a visit? You can say as soon as possible, this week, or I'm flexible.";
+      return "How soon would you like a visit? You can say: as soon as possible. This week. Or, I'm flexible.";
     default:
       return "";
   }
@@ -654,8 +654,7 @@ export function VoiceRequestAssistant() {
       setPhase("sent");
       f.step = "done";
       setStep("done");
-      const who = firstName(f.answers.name);
-      await say(`Thank you${who ? `, ${who}` : ""}. Your request has been sent. We usually call within a day to agree a time. Take care, goodbye.`);
+      await say(`Thank you. Your request has been sent. We usually call within a day to agree a time. Take care, goodbye.`);
     } catch (e) {
       const message = e instanceof Error ? e.message : "Sorry, that didn't send.";
       setError(message);
@@ -757,10 +756,9 @@ export function VoiceRequestAssistant() {
               await sayThenListen("That postcode is outside our home visit area, but we can do an online video assessment instead. Would you like that? Say yes, or no.");
               return;
             }
-            const who = firstName(next.name);
             const lead =
               pendingStep === "name"
-                ? `Nice to meet you${who ? `, ${who}` : ""}.`
+                ? "Thank you."
                 : pendingStep === "postcode"
                   ? "Good, that's inside our home visit area."
                   : pendingStep === "concern"
@@ -991,7 +989,10 @@ export function VoiceRequestAssistant() {
           {upTo === null
             ? caption
             : captionWords(caption).map((w) => (
-                <span key={w.start} className={`voice-word voice-word--${wordState(w, upTo)}`}>{w.word} </span>
+                <Fragment key={w.start}>
+                    <span className={`voice-word voice-word--${wordState(w, upTo)}`}>{w.word} </span>
+                    {/[.?!]$/.test(w.word) ? <span className="voice-gap" aria-hidden="true" /> : null}
+                  </Fragment>
               ))}
         </p>
         <p className={`voice-heard${heard ? " voice-heard--live" : ""}`}>
