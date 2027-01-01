@@ -62,6 +62,12 @@ function boost(el: HTMLAudioElement) {
   }
 }
 
+/** The person's own words for the chip, kept short. The category behind it is only for sorting at the practice. */
+function shortWords(text: string): string {
+  const t = text.trim();
+  return t.length > 44 ? `${t.slice(0, 43).trimEnd()}…` : t;
+}
+
 /** A soft two-note chime so people know the microphone just opened and it is their turn. */
 function chime() {
   try {
@@ -752,7 +758,7 @@ export function VoiceRequestAssistant() {
             const next = { ...f.answers, concern, note: cleanConcernNote(text) };
             f.answers = next;
             setAnswers(next);
-            return await advance(`I'm sorry you're dealing with that. I've noted ${optionLabel(VISIT_CONCERNS, concern).toLowerCase()}.`);
+            return await advance("I'm sorry you're dealing with that.");
           }
           case "urgency": {
             const urgency = matchUrgency(text);
@@ -935,7 +941,7 @@ export function VoiceRequestAssistant() {
             ) : null}
             {(["name", "phone", "postcode", "concern", "urgency"] as const).map((k) => {
               const value =
-                k === "concern" ? optionLabel(VISIT_CONCERNS, answers.concern) : k === "urgency" ? optionLabel(URGENCY_OPTIONS, answers.urgency) : answers[k];
+                k === "concern" ? shortWords(answers.note) || optionLabel(VISIT_CONCERNS, answers.concern) : k === "urgency" ? optionLabel(URGENCY_OPTIONS, answers.urgency) : answers[k];
               if (!value) return null;
               return (
                 <li key={k}>
