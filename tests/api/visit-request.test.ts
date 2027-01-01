@@ -61,6 +61,22 @@ describe("POST /api/visit-request", () => {
     delete process.env.RESEND_API_KEY;
   });
 
+  it("marks a request made with the voice assistant, in Enquiries and in the alert email", async () => {
+    const res = await POST(req({ ...valid, via: "voice" }));
+    expect(await res.json()).toMatchObject({ ok: true, saved: true });
+    expect(addMock.mock.calls[0][0]).toMatchObject({ source: "voice-assistant", viaVoice: true });
+    const email = JSON.parse(fetchMock.mock.calls[0][1].body as string);
+    expect(email.html).toContain("Made with the voice assistant");
+  });
+
+  it("does not mark an ordinary form request as voice", async () => {
+    await POST(req(valid));
+    expect(addMock.mock.calls[0][0]).toMatchObject({ source: "visit-request-form" });
+    expect(addMock.mock.calls[0][0]).not.toHaveProperty("viaVoice");
+    const email = JSON.parse(fetchMock.mock.calls[0][1].body as string);
+    expect(email.html).not.toContain("voice assistant");
+  });
+
   it("saves the request to Enquiries and emails hello@ with a tap-to-call number", async () => {
     const res = await POST(req(valid));
     expect(await res.json()).toMatchObject({ ok: true, saved: true, emailSent: true, covered: true });
