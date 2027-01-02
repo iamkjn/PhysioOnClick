@@ -12,30 +12,26 @@ import { breadcrumbs, practiceRef } from "@/lib/structured-data";
 export const metadata: Metadata = {
   alternates: { canonical: "/how-online-physiotherapy-works" },
   title: "How Online Physiotherapy Works | PhysioOnClick",
-  description: `How a video physio appointment works: book a live slot (no GP referral), a video assessment, then a personalised exercise plan and insurance-ready invoice.`
+  description: `How a video physio appointment works: send an appointment request, agree a time and price, attend your assessment and pay after your session.`
 };
 
-// Steps mirror the real booking flow (components/booking-flow.tsx) and payment/
-// assessment pipeline (app/api/payments/webhook, functions/src/index.ts), not
-// generic telehealth marketing copy. Session lengths and pricing come from
-// lib/cal-services.ts rather than being restated by hand, so this page can't
-// drift out of sync with what the booking flow actually does.
+// Steps describe the appointment request journey shown on /book and /request-visit.
 const steps = [
   {
-    title: "Choose your service and a time",
-    body: "Pick from an initial assessment or a follow-up, then choose an available slot. Everything runs on UK time and updates in real time as slots are booked."
+    title: "Send your appointment request",
+    body: "Choose a home visit or video appointment and submit your contact details. You can tell us what you need and what time suits you. There is nothing to pay at this stage."
   },
   {
-    title: "Complete a short assessment as you book",
-    body: "Before you pay, you fill in a short assessment as part of booking, so your physiotherapist has the full picture before your session."
-  },
-  {
-    title: "Pay securely and get your receipt",
-    body: "Payment is handled by Stripe before the appointment is confirmed. A payment receipt and a PDF invoice — suitable for a health insurance claim — are emailed automatically."
+    title: "We call to confirm your appointment",
+    body: "We call to discuss your needs, agree a suitable day and time, and confirm the price before you decide to book."
   },
   {
     title: "Attend your video consultation or home visit",
-    body: "For a video appointment, your confirmation email includes a secure video link for your appointment time, and no separate app or account is required to join. If you chose a home visit in the Glasgow area, your physiotherapist comes to you at the booked time, and our receipt email shows the visit address."
+    body: "For a video appointment, your confirmation email includes a secure video link for your appointment time, and no separate app or account is required to join. For a home visit in the Glasgow area, your physiotherapist comes to you at the agreed time."
+  },
+  {
+    title: "Pay after your session and get your receipt",
+    body: "Pay by secure payment link after your session, or in cash for a home visit. Every paid session comes with a receipt and PDF invoice that you can submit to your insurer if your policy covers physiotherapy."
   },
   {
     title: "Get your plan and keep it in one place",
@@ -67,7 +63,7 @@ const practicalQuestions = [
   {
     question: "How quickly can I be seen compared with the NHS?",
     answer:
-      "Usually within days — you choose a live slot when you book. In NHS Scotland, only 52.4% of musculoskeletal patients were seen within the four-week target between August 2025 and March 2026 (Public Health Scotland, June 2026).",
+      "We call to confirm availability and agree a time with you. In NHS Scotland, only 52.4% of musculoskeletal patients were seen within the four-week target between August 2025 and March 2026 (Public Health Scotland, June 2026).",
     sourceUrl:
       "https://www.publichealthscotland.scot/publications/allied-health-professionals-musculoskeletal-waiting-times-in-nhs-scotland/allied-health-professionals-musculoskeletal-waiting-times-in-nhs-scotland-quarterly-and-monthly-data-to-31-march-2026/"
   },
@@ -172,7 +168,7 @@ export default function HowOnlinePhysiotherapyWorksPage() {
             source="how_it_works_page"
             event="book_now_click"
           >
-            Reserve your time
+            Request an appointment
           </TrackedBookLink>
         </div>
       </section>
