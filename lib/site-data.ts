@@ -93,7 +93,8 @@ export const invoiceIssuer = {
   tradingName: "PhysioOnClick",
   hcpcNumber: "PH155757",
   cspNumber: "128230",
-  addressLines: ["7 Springfield Gardens", "Glasgow", "G31 4HS", "United Kingdom"],
+  // Service-based: no street address or postcode is published anywhere.
+  addressLines: ["Glasgow", "United Kingdom"],
   vatStatus: "Physiotherapy services are exempt from VAT (healthcare).",
   contactEmail: PRACTICE_EMAIL,
   contactPhone: "" // TODO optional

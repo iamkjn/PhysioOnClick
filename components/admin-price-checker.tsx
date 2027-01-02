@@ -9,7 +9,7 @@ import { formatPounds, sessionPricePence } from "@/lib/home-visit-pricing";
 export function PostcodePrice({ postcode }: { postcode: string }) {
   const district = outwardCode(postcode);
   if (!district) {
-    return <p className="muted owner-price__hint">Enter a full postcode, for example G31 4HS.</p>;
+    return <p className="muted owner-price__hint">Enter a full postcode, for example G12 8QQ.</p>;
   }
   const band = homeVisitBand(postcode);
   if (band === null) {

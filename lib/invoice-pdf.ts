@@ -213,12 +213,10 @@ export async function generateInvoicePdf(input: InvoicePdfInput): Promise<Uint8A
   const ix = MARGIN + cardW + cardGap + 18;
   label("Issued by", ix, by);
   textAt(invoiceIssuer.legalName, ix, by - 24, { f: bold, size: 14 });
-  // Static 4-line site address collapsed to 3 display lines (street / city +
-  // postcode / country), matching how a real letterhead groups them.
-  const [street, city, postcode, country] = invoiceIssuer.addressLines;
-  textAt(street, ix, by - 44, { size: 10, color: MUTED });
-  textAt(`${city}, ${postcode}`, ix, by - 60, { size: 10, color: MUTED });
-  textAt(country, ix, by - 76, { size: 10, color: MUTED });
+  // Service-based practice: only town and country are shown, never a street.
+  const [city, country] = invoiceIssuer.addressLines;
+  textAt(city, ix, by - 44, { size: 10, color: MUTED });
+  textAt(country, ix, by - 60, { size: 10, color: MUTED });
   textAt(`HCPC ${issuerField(invoiceIssuer.hcpcNumber)}  |  CSP ${issuerField(invoiceIssuer.cspNumber)}`, ix, by - 100, {
     size: 9.2,
   });

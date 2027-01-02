@@ -96,9 +96,8 @@ export function practiceNode() {
     areaServed: AREA_SERVED_HOME_VISITS,
     address: {
       "@type": "PostalAddress",
-      streetAddress: "7 Springfield Gardens",
       addressLocality: "Glasgow",
-      postalCode: "G31 4HS",
+      addressRegion: "Scotland",
       addressCountry: "GB"
     },
     // The Google Business Profile (service-area listing, address hidden there).

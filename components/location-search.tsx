@@ -19,7 +19,7 @@ export function LocationSearch() {
       <input
         id="location-search"
         type="search"
-        placeholder="e.g. Paisley or G31 4HS"
+        placeholder="e.g. Paisley or G12 8QQ"
         autoComplete="off"
         value={query}
         onChange={(e) => setQuery(e.target.value)}

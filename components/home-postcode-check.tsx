@@ -55,7 +55,7 @@ export function HomePostcodeCheck({ children }: { children?: ReactNode }) {
               id="home-postcode"
               autoComplete="postal-code"
               autoCapitalize="characters"
-              placeholder="G31 4HS"
+              placeholder="G12 8QQ"
               maxLength={10}
               value={postcode}
               onChange={(e) => setPostcode(e.target.value)}
