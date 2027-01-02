@@ -160,16 +160,16 @@ export default async function HomePage() {
               <span>It takes a minute and there is nothing to pay.</span>
             </li>
             <li>
-              <strong>We agree a time</strong>
-              <span>Any day, 9am to 9pm, evenings and weekends included.</span>
+              <strong>We agree a time and price</strong>
+              <span>We confirm your appointment and price before you book. Appointments are available any day, 9am to 9pm.</span>
             </li>
             <li>
               <strong>Shivaliba visits you</strong>
               <span>We talk about what&rsquo;s bothering you, watch how you move around your own home, and you leave with a simple plan. Family are welcome to join in.</span>
             </li>
             <li>
-              <strong>You pay when it suits you</strong>
-              <span>Online when you book, or in cash or by secure link after the visit. Your choice.</span>
+              <strong>You pay after your session</strong>
+              <span>Pay by secure link, or in cash for a home visit.</span>
             </li>
           </ol>
         </div>
@@ -267,7 +267,7 @@ export default async function HomePage() {
           <Reveal direction="up" delay={0}>
             <article className="simple-service-card">
               <h3>1. Reserve your visit</h3>
-              <p>Reserve your time for a home visit or video, with nothing to pay up front. Tell us what&rsquo;s going on so the first session starts with useful context.</p>
+              <p>Request an appointment for a home visit or video, with nothing to pay up front. Tell us what&rsquo;s going on so the first session starts with useful context.</p>
             </article>
           </Reveal>
           <Reveal direction="up" delay={75}>
