@@ -66,7 +66,7 @@ export function RequestPage({
           </div>
           <div className="request-col">
             <h2>Or send a full request</h2>
-            <p>A few quick steps. We call you to agree a day and time.</p>
+            <p>A few quick steps. We call you to agree a day and time and confirm your price.</p>
             <RequestCollapse label="Start a full request">
               <div className="request-card">
                 <VisitRequestForm source={source} />
@@ -82,10 +82,10 @@ export function RequestPage({
                 We call you from <a href={PRACTICE_PHONE_HREF}>{PRACTICE_PHONE}</a>, usually within a day, to hear
                 what&rsquo;s going on.
               </li>
-              <li>We confirm a day and time that suits you, {APPOINTMENT_HOURS.phrase}.</li>
+              <li>We confirm a day and time that suits you, {APPOINTMENT_HOURS.phrase}, and confirm the price before you book.</li>
               <li>The visit, then your exercise plan with pictures, online and printed.</li>
               <li>
-                Pay before or after your session, whichever suits you: online when you book, or for a home visit in cash or by secure link afterwards. A home visit is{" "}
+                Pay after your session by secure link, or in cash for a home visit. A home visit is{" "}
                 <NoSnippet>{homeVisitPrices.initial}</NoSnippet> for the first visit (about an hour) and{" "}
                 <NoSnippet>{homeVisitPrices.followUp}</NoSnippet> for follow-ups. {HOME_VISIT_PRICE_NOTE}
               </li>
